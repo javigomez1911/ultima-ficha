@@ -1,5 +1,5 @@
 // Conexión directa entre computadoras (malla WebRTC). Cada pueblo tiene un nombre: el primero en llegar lo abre y reparte; si se va, lo toma el siguiente.
-import { Peer } from 'peerjs'; const PRE = 'ultima-ficha-v3-', espera = ms => new Promise(r => setTimeout(r, ms));
+import { Peer } from 'peerjs'; const PRE = 'ultima-ficha-v4-', espera = ms => new Promise(r => setTimeout(r, ms));
 export class Red {
   constructor(jid) { this.jid = jid; this.con = {}; this.lista = []; this.on = {}; this.flujo = null; this.lla = new Set(); this.max = 8; }
   emite(e, ...a) { this.on[e]?.(...a); }

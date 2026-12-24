@@ -14,6 +14,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 08 | [Ruleta y sonido](08-ruleta-sonido-musica.md) | Giro, sonido de la bola y música tranquila |
 | 09 | [Trabajos y bots](09-trabajos-y-bots.md) | Tres trabajos mejorados, dos nuevos y más gente |
 | 10 | [Celular](10-celular.md) | Que se juegue como un juego hecho para el teléfono |
+| 11 | [Fichas, historial y sonido](11-fichas-historial-y-sonido.md) | Barra de apuestas, estadísticas de baccarat y golpes reales de la bola |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

@@ -1,5 +1,5 @@
 // La partida: quién está, cuánto trae y qué pasa en cada mesa. Corre sólo en el aparato del anfitrión.
-import * as G from './reglas.js'; import * as HE from './holdem.js'; import * as CZ from './crazymath.js'; import { nuevos, mueve } from './bots.js'; import { evaluatePerfectPairs, evaluate21Plus3 } from './sidebets.js';
+import { anota } from './caminos.js'; import * as G from './reglas.js'; import * as HE from './holdem.js'; import * as CZ from './crazymath.js'; import { nuevos, mueve } from './bots.js'; import { evaluatePerfectPairs, evaluate21Plus3 } from './sidebets.js';
 export const REG = { inicio: 1000, entrada: 200, minimo: 5, compra: 100000, topeJug: 8 };
 /** Límites de cada mesa. `lado`: apuestas secundarias. `jp`: apuesta fija del jackpot. `zo`: en qué zona está. */
 export const MESAS = {
@@ -23,12 +23,14 @@ export function idDe(k) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i 
 export const MANOS = 3; export const duen = q => q.split('~')[0], misManos = (o, id) => Object.keys(o || {}).filter(q => duen(q) === id);
 /** Lugar principal de una persona en una mesa, y todos los suyos */
 export const asiento = (v, id) => v?.pri?.[id] ?? (v ? v.as.indexOf(id) : -1), lugares = (v, id) => v.as.map((x, i) => x === id ? i : -1).filter(i => i >= 0);
+/** Una mano de baccarat para el historial */
+const anotaBac = (g, j, b) => { const x = G.puntos(g === 'j' ? j : b); return anota(g, G.valor(j[0]) === G.valor(j[1]), G.valor(b[0]) === G.valor(b[1]), g !== 'e' && (g === 'j' ? j : b).length === 2 && x >= 8 ? x : 0); };
 const suma = o => { let s = 0; for (const k in o) s += o[k]; return s; };
 
 const limpiaC = c => { if (!c || typeof c !== 'object') return null; const n = (x, m = 1e12) => Number.isFinite(+x) ? Math.min(m, Math.max(0, Math.floor(+x * 2) / 2)) : 0, exp = {}; for (const k in TRAB) if (+c.exp?.[k] > 0) exp[k] = Math.floor(n(c.exp[k], 9999)); return { fichas: n(c.fichas), pesos: Math.floor(n(c.pesos)), exp, racha: Math.floor(n(c.racha, 999)), turnos: Math.floor(n(c.turnos, 1e6)), max: n(c.max), rev: Math.floor(n(c.rev)) }; };
 export class Partida {
   /** o: { bots: hay clientes del casino, mundo: { dueno, pozo } guardado de otra vez } */
-  constructor(t = 0, o = {}) { this.t = t; this.mesas = MESAS; this.J = {}; this.dueno = o.mundo?.dueno || null; this.pozo = {}; for (const k in MESAS) if (MESAS[k].jp) { const se = HE.jackpotSeed(MESAS[k].jp); this.pozo[k] = Math.min(HE.JACKPOT.cap * MESAS[k].jp, Math.max(se, Math.floor(+o.mundo?.pozo?.[k] || 0))); } this.sucio = new Set([...Object.keys(MESAS), 'J']); this.ev = []; this.M = {}; for (const k in MESAS) this.M[k] = this.nueva(k); this.zap = {}; for (const k in MESAS) if (/[bc]/.test(k[0])) this.zap[k] = []; this.ped = []; this.sec = 1; this.bots = o.bots ? nuevos() : null; }
+  constructor(t = 0, o = {}) { this.t = t; this.mesas = MESAS; this.J = {}; this.dueno = o.mundo?.dueno || null; this.pozo = {}; for (const k in MESAS) if (MESAS[k].jp) { const se = HE.jackpotSeed(MESAS[k].jp); this.pozo[k] = Math.min(HE.JACKPOT.cap * MESAS[k].jp, Math.max(se, Math.floor(+o.mundo?.pozo?.[k] || 0))); } this.sucio = new Set([...Object.keys(MESAS), 'J']); this.ev = []; this.M = {}; for (const k in MESAS) this.M[k] = this.nueva(k); this.zap = {}; for (const k in MESAS) if (/[bc]/.test(k[0])) this.zap[k] = []; this.ped = []; this.sec = 1; this.bots = o.bots ? nuevos() : null; if (o.bots) for (const k in MESAS) if (k[0] === 'c') this.rueda(k, 12 + G.azar(20)); }
   nueva(k) { const t = k[0]; return { fase: 'espera', fin: 0, as: Array(MESAS[k].lug).fill(null), pri: {}, ap: {}, li: {}, hist: [], ron: 0, res: {}, ...(t === 'r' ? { n: null, ini: 0, sem: 0 } : t === 'b' ? { D: [], H: {}, tu: null, seg: {}, lu: {} } : t === 'c' ? { Pj: [], Pb: [], gana: null } : t === 'h' ? { C: {}, com: [], D: [], dec: {}, pas: {}, et: null, jug: [] } : { seg: null, top: null, ini: 0, sem: 0, b: null }) }; }
   /** Personas de verdad que están conectadas */
   gentes(menos) { return Object.values(this.J).filter(j => j.aqui && !j.bot && j.id !== menos); }
@@ -84,6 +86,7 @@ export class Partida {
         if (j.trab === 'tacos') { for (const p of this.ped) { prop += TACOS; this.avisa({ e: 'tacos', id: p.id, de: id }); } const com = this.ped.map(p => p.id); this.ped = []; this.revisaQuiebra(com); } const v = base + racha + comp + prop; j.pesos += v; j.exp = { ...j.exp, [j.trab]: (j.exp?.[j.trab] || 0) + (q >= .5 ? 1 : 0) }; j.racha = q >= .5 ? (j.racha || 0) + 1 : 0; const tr = j.trab; j.trab = null; j.turnos++; this.avisa({ e: 'sueldo', id, v, tr, base, racha, comp, prop, q, n: j.racha }); this.marca('J'); return; }
       case 'apuesta': return this.apuesta(id, a.m, a.z, +a.v);
       case 'fija': return this.fija(id, a.ap);
+      case 'apuestas': return this.cambiaAp(id, a.m, a.ap);
       case 'borra': return this.borra(id, a.m);
       case 'listo': if (M && M.fase === 'apuesta' && M.ap[id]) { M.li[id] = 1; this.marca(a.m); this.revisaListos(a.m); } return;
       case 'bj': return j.mesa?.[0] === 'b' ? this.jugadaBJ(id, a.x, j.mesa, a) : undefined;
@@ -110,6 +113,14 @@ export class Partida {
   /** Crazy Time: deja la apuesta completa como la pide (deshacer, repetir, doblar) */
   fija(id, ap) { const M = this.M.z; if (!M.as.includes(id) || !ap || typeof ap !== 'object') return; if (M.fase !== 'espera' && M.fase !== 'apuesta') return 'Las apuestas están cerradas.'; const N = {}; for (const k of CZ.TIPOS) { const v = Math.floor(+ap[k] || 0); if (v < 0) return; if (v > MESAS.z.max) return `El máximo por casilla es ${MESAS.z.max.toLocaleString('es-MX')}.`; if (v) N[k] = v; } const de = suma(M.ap[id] || {}), a = suma(N); if (this.J[id].fichas + de < a) return 'No te alcanzan las fichas.'; this.J[id].fichas += de - a; if (a) M.ap[id] = N; else delete M.ap[id]; delete M.li[id]; if (a && M.fase === 'espera') this.abreZ(); this.marca('z', 'J'); }
   borra(id, m) { const M = Object.hasOwn(this.M, m) && this.M[m]; if (!M || M.fase !== 'apuesta' || !M.ap[id]) return; for (const q of misManos(M.ap, id)) { this.cobra(id, suma(M.ap[q])); delete M.ap[q]; if (M.lu) delete M.lu[q]; } delete M.li[id]; if (m !== 'z') { if (!Object.keys(M.ap).length) { M._f = null; this.fase(m, 'espera'); } else this.revisaListos(m); } this.marca(m); }
+  /** Deshacer, doblar y repetir: deja la apuesta completa como se pide, o no toca nada si algo no cabe */
+  cambiaAp(id, m, ap) {
+    if (!Object.hasOwn(MESAS, m) || m === 'z' || !ap || typeof ap !== 'object') return; const M = this.M[m], j = this.J[id], t = m[0]; if (M.fase !== 'espera' && M.fase !== 'apuesta') return 'Las apuestas están cerradas.'; if (!lugares(M, id).length) return 'Toma un lugar para apostar.';
+    const l = Object.keys(ap).filter(z => Object.hasOwn(ZON[t], z) && +ap[z] > 0).sort((a, b) => (b === 'a') - (a === 'a')); if (l.length > 160 || l.some(z => +ap[z] % 5)) return; if (!l.length) return this.borra(id, m);
+    const f = j.fichas, fase = M.fase, va = misManos(M.ap, id).map(q => [q, M.ap[q], M.lu?.[q]]); for (const [q, A] of va) { j.fichas += suma(A); delete M.ap[q]; if (M.lu) delete M.lu[q]; }
+    for (const z of l) { const e = this.apuesta(id, m, z, +ap[z]); if (!e) continue; for (const q of misManos(M.ap, id)) { delete M.ap[q]; if (M.lu) delete M.lu[q]; } for (const [q, A, i] of va) { M.ap[q] = A; if (M.lu && i !== undefined) M.lu[q] = i; } j.fichas = f; if (fase === 'espera' && M.fase !== 'espera') { M._f = null; this.fase(m, 'espera'); } this.marca(m, 'J'); return e; }
+    this.marca(m, 'J');
+  }
   /** Si todos los que apostaron ya dijeron "listo", no se espera el reloj */
   revisaListos(m) { const M = this.M[m]; if (M.fase !== 'apuesta' || m === 'z') return; const l = [...new Set(Object.keys(M.ap).map(duen))]; if (l.length && l.every(x => M.li[x] || !M.as.includes(x))) { if (M.as.some(x => x && !M.ap[x] && !this.J[x]?.bot)) { if (M.fin - this.t > 10000) { M.fin = this.t + 10000; this.en(m, 10000, () => this.arranca(m)); this.marca(m); } return; } // se espera un momento a quien está sentado y no ha apostado
     M.fin = this.t + 600; this.en(m, 600, () => this.arranca(m)); this.marca(m); } }
@@ -120,7 +131,7 @@ export class Partida {
   cierra(m, pagos, ms) { const M = this.M[m]; for (const id in pagos) { this.cobra(id, pagos[id].v); M.res[id] = pagos[id]; } this.fase(m, 'pago', ms); this.avisa({ e: 'pago', m, p: pagos }); this.en(m, ms, () => { const ids = Object.keys(pagos), h = M.hist, as = M.as; this.M[m] = { ...this.nueva(m), hist: h, as, pri: M.pri, ron: M.ron, ...(m[0] === 'r' ? { n: M.n, sem: M.sem, ini: M.ini } : m === 'z' ? { seg: M.seg, sem: M.sem, ini: M.ini } : {}) }; this.marca(m, 'J'); this.revisaQuiebra(ids); }); }
 
   /* ----- ruleta ----- */
-  gira(m) { const M = this.M[m]; M.n = G.azar(37); M.sem = G.azar(1e6); M.ini = this.t; this.fase(m, 'giro', 13500); this.en(m, 13500, () => { M.hist = [M.n, ...M.hist].slice(0, 20); const P = {}; for (const id in M.ap) { let v = 0; for (const k in M.ap[id]) v += G.pagaRuleta(k, M.ap[id][k], M.n); P[id] = { v, a: suma(M.ap[id]) }; } this.cierra(m, P, 6500); }); }
+  gira(m) { const M = this.M[m]; M.n = G.azar(37); M.sem = G.azar(1e6); M.ini = this.t; this.fase(m, 'giro', 13500); this.en(m, 13500, () => { M.hist = [M.n, ...M.hist].slice(0, 100); const P = {}; for (const id in M.ap) { let v = 0; for (const k in M.ap[id]) v += G.pagaRuleta(k, M.ap[id][k], M.n); P[id] = { v, a: suma(M.ap[id]) }; } this.cierra(m, P, 6500); }); }
 
   /* ----- blackjack: se reparte y se juega de derecha a izquierda, vista la mesa desde los jugadores ----- */
   reparteBJ(m) {
@@ -157,9 +168,12 @@ export class Partida {
   pagaBJ(m) { const M = this.M[m], D = this.vals(M.D), dt = G.sumaBJ(D).t, db = G.esBJ(D), P = {}; for (const id of M.ord) { let v = 0, a = 0; for (const h of M.H[id]) { const t = G.sumaBJ(this.vals(h.c)).t; let x = 0, r = 'pierde'; if (h.rinde) r = 'retira'; else if (h.bj) { if (db) { x = h.ap; r = 'empate'; } else { x = h.ap * 2.5; r = 'blackjack'; } } else if (t > 21) r = 'pasa'; else if (db) r = 'pierde'; else if (dt > 21 || t > dt) { x = h.ap * 2; r = 'gana'; } else if (t === dt) { x = h.ap; r = 'empate'; } h.res = r; h.pg = x; v += x; a += h.ap; } if (M.seg[id]) { a += M.seg[id]; if (db) v += M.seg[id] * 3; } const p = P[duen(id)] ||= { v: 0, a: 0 }; p.v += v; p.a += a; } this.cierra(m, P, 5500); }
 
   /* ----- baccarat ----- */
+  zapato(m) { this.zap[m] = G.barajas(8); const q = G.vbac(this.saca(m)) || 10; for (let i = 0; i < q; i++) this.saca(m); }
+  /** La mesa ya llevaba un rato abierta: se reparten manos de verdad con el mismo zapato, para que haya historial */
+  rueda(m, n) { this.zapato(m); const M = this.M[m]; for (let i = 0; i < n; i++) { const s = () => this.saca(m), j = [s()], b = [s()]; j.push(s()); b.push(s()); if (G.puntos(j) < 8 && G.puntos(b) < 8) { let t; if (G.pideJ(j)) j.push(t = s()); if (G.pideB(b, t)) b.push(s()); } M.hist.push(anotaBac(G.ganaBac(j, b), j, b)); } }
   reparteBac(m) {
-    const M = this.M[m]; if (this.zap[m].length < 60) { this.zap[m] = G.barajas(8); const q = G.vbac(this.saca(m)) || 10; for (let i = 0; i < q; i++) this.saca(m); this.avisa({ e: 'baraja', m }); M.hist = []; }
-    this.fase(m, 'reparto'); const da = k => { M[k].push(this.carta(this.saca(m))); this.marca(m); }, fin = () => this.en(m, 1300, () => { const j = this.vals(M.Pj), b = this.vals(M.Pb), P = {}; M.gana = G.ganaBac(j, b); M.hist = [...M.hist, M.gana].slice(-90); for (const id in M.ap) { let v = 0; for (const z in M.ap[id]) v += G.pagaBac(z, M.ap[id][z], j, b); P[id] = { v, a: suma(M.ap[id]) }; } this.cierra(m, P, 6000); });
+    const M = this.M[m]; if (this.zap[m].length < 60) { this.zapato(m); this.avisa({ e: 'baraja', m }); M.hist = []; }
+    this.fase(m, 'reparto'); const da = k => { M[k].push(this.carta(this.saca(m))); this.marca(m); }, fin = () => this.en(m, 1300, () => { const j = this.vals(M.Pj), b = this.vals(M.Pb), P = {}; M.gana = G.ganaBac(j, b); M.hist = [...M.hist, anotaBac(M.gana, j, b)].slice(-96); for (const id in M.ap) { let v = 0; for (const z in M.ap[id]) v += G.pagaBac(z, M.ap[id][z], j, b); P[id] = { v, a: suma(M.ap[id]) }; } this.cierra(m, P, 6000); });
     const pasos = ['Pj', 'Pb', 'Pj', 'Pb']; const sig = () => { const k = pasos.shift(); if (k) { da(k); return this.en(m, 900, sig); } const j = this.vals(M.Pj), b = this.vals(M.Pb); if (G.puntos(j) >= 8 || G.puntos(b) >= 8) return fin(); this.en(m, 700, () => { let t; if (G.pideJ(j)) { da('Pj'); t = M.Pj[2][0]; } const pb = () => { if (G.pideB(b, t)) { da('Pb'); } fin(); }; t === undefined ? pb() : this.en(m, 1300, pb); }); }; sig();
   }
 

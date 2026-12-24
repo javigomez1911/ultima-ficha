@@ -37,3 +37,11 @@ node herramientas/servidor.mjs 8140 publico
 ```
 
 Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el servidor encendido: `invitado.mjs` (dos personas con clics), `cuentas.mjs` (una cuenta en dos aparatos), `show.mjs` (Crazy Time) y `trabajos.mjs tacos|autos|cajas|taxi|luz`.
+
+## Barra de apuestas, historial y sonido de la ruleta
+
+- **Barra:** `Deshacer`, fichas y `×2 Doblar` (o `Repetir` si no has apostado). En el celular se ve una ficha y al tocarla se abren las demás. Cada cambio llega a la partida como una sola petición (`apuestas`): se aplica completa o no toca nada.
+- **Baccarat:** `src/caminos.js` lleva las cuentas y los cinco caminos (plato, grande, ojo grande, chico y cucaracha). El historial se borra al cambiar de zapato.
+- **Ruleta:** la bola sólo suena cuando golpea: juntas de la pista, rombo y separadores, en el momento en que se ven. No hay ruido continuo.
+- **Crazy Time:** el retorno de cada casilla es el que se publica del juego real (94.3 % a 96.1 %) y una prueba lo calcula.
+- **Probar la barra:** `node pruebas/barra.mjs`, `node pruebas/barra.mjs 390x844`.

@@ -1,23 +1,24 @@
 // Crazy Time: tablas, sorteos y pagos. Todo sale de azar criptográfico; la pantalla sólo lo representa.
-// Los pesos marcados "original" son los de la especificación; con ellos el 10 regresaba 101.8 % y Cash Hunt más de 200 %.
+// Los pesos marcados "original" son los de la especificación; con ellos Cash Hunt regresaba más de 200 %.
 import { azar } from './reglas.js';
 export const TIPOS = ['1', '2', '5', '10', 'cf', 'ch', 'pa', 'ct'], NUM = { 1: 1, 2: 2, 5: 5, 10: 10 };
 export const NOMC = { 1: '1', 2: '2', 5: '5', 10: '10', cf: 'Coin Flip', ch: 'Cash Hunt', pa: 'Pachinko', ct: 'Crazy Time' };
 export const WHEEL_SEGMENTS = 'ct 1 2 5 1 2 pa 1 5 1 2 1 cf 1 2 1 10 2 ch 1 2 1 5 1 cf 1 5 2 10 1 pa 1 2 5 1 2 cf 1 10 1 5 1 ch 1 2 5 1 2 cf 2 1 10 2 1'.split(' ');
 export const CONTEO = { 1: 21, 2: 13, 5: 7, 10: 4, cf: 4, ch: 2, pa: 2, ct: 1 };
-/** Top Slot. original: 35, 25, 15, 10, 6, 4, 2.5, 1.5, .7, .3 */
-export const TOP = { alinea: 65, pesos: [[2, 5200], [3, 2200], [4, 1000], [5, 700], [7, 400], [10, 250], [15, 120], [20, 80], [25, 35], [50, 15]] };
+/** Top Slot. `pesos` es la tabla original. `por` la afina en cada casilla para que el retorno sea el que se publica del juego real: 1, 96.08 %; 2, 95.95 %; 5, 95.78 %; 10, 95.73 %; Coin Flip, 95.70 %; Cash Hunt, 95.27 %; Pachinko, 94.33 %; Crazy Time, 94.41 %. */
+const UNO = [[2, 2207], [3, 2067], [4, 1503], [5, 1163], [7, 874], [10, 739], [15, 606], [20, 440], [25, 239], [50, 162]], DOS = [[2, 2113], [3, 2019], [4, 1489], [5, 1165], [7, 890], [10, 767], [15, 641], [20, 473], [25, 259], [50, 183]], CORTO = [[2, 4636], [3, 2580], [4, 1297], [5, 754], [7, 368], [10, 197], [15, 96], [20, 48], [25, 19], [50, 5]];
+export const TOP = { alinea: 65, pesos: [[2, 3500], [3, 2500], [4, 1500], [5, 1000], [7, 600], [10, 400], [15, 250], [20, 150], [25, 70], [50, 30]], por: { 1: UNO, 2: DOS, 10: CORTO, cf: CORTO, ch: CORTO, pa: CORTO, ct: CORTO } };
 /** Coin Flip: un lado bajo y uno alto */
 export const COIN = { bajo: [[2, 50], [3, 28], [4, 12], [5, 7], [7, 2], [10, 1]], alto: [[15, 800], [20, 140], [25, 40], [50, 15], [100, 5]] };
 /** Cash Hunt, 108 casillas: [cuántas, valores]. original: 40, 35, 20, 10, 3 */
 export const CASH = [[76, [5, 6, 7, 8, 10]], [21, [15, 20, 25]], [7, [50, 75]], [3, [100, 150, 200]], [1, [250, 500]]], FIL = 9, COLS = 12, ICONOS = ['diana', 'estrella', 'sombrero', 'regalo', 'gallina', 'cactus', 'diamante'];
-export const PACH = { valores: [7, 7, 7, 7, 10, 10, 10, 10, 15, 15, 15, 20, 25, 50], raros: [[50, 70], [100, 25], [200, 5]], tope: 10000 };
+export const PACH = { valores: [7, 7, 7, 7, 10, 10, 10, 10, 15, 15, 15, 20, 25, 50], raros: [[50, 80], [100, 17], [200, 3]], tope: 10000 };
 export const RUEDA = { valores: [[15, 20], [20, 14], [25, 9], [50, 6], [100, 2], [200, 1]], doble: 8, triple: 4, tope: 20000 }, PUNT = ['v', 'a', 'm']; // verde, azul, amarillo
 export const NPUNT = { v: 'Verde', a: 'Azul', m: 'Amarillo' };
 export function pesa(l) { let t = 0; for (const x of l) t += x[1]; let r = azar(t); for (const [v, p] of l) if ((r -= p) < 0) return v; }
 export const revuelve = l => { for (let i = l.length - 1; i > 0; i--) { const j = azar(i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 /** Un giro completo: casilla y Top Slot */
-export function giro() { const seg = azar(54), top = { o: TIPOS[azar(8)], x: pesa(TOP.pesos), ok: azar(100) < TOP.alinea }; const r = WHEEL_SEGMENTS[seg]; return { seg, r, top, mul: top.ok && top.o === r ? top.x : 1 }; }
+export function giro() { const seg = azar(54), o = TIPOS[azar(8)], top = { o, x: pesa(TOP.por[o] || TOP.pesos), ok: azar(100) < TOP.alinea }; const r = WHEEL_SEGMENTS[seg]; return { seg, r, top, mul: top.ok && top.o === r ? top.x : 1 }; }
 export const moneda = mul => { const b = pesa(COIN.bajo) * mul, a = pesa(COIN.alto) * mul, r = azar(2); return { rojo: r ? a : b, azul: r ? b : a, cae: azar(2) ? 'rojo' : 'azul' }; };
 export function caza(mul) { const l = []; for (const [n, v] of CASH) for (let i = 0; i < n; i++) l.push(v[azar(v.length)] * mul); const antes = revuelve(l), orden = revuelve([...Array(108).keys()]); return { antes, ico: Array.from({ length: 108 }, () => azar(7)), orden, val: orden.map(i => antes[i]) }; } // la casilla k de la segunda vista trae lo que estaba en orden[k]
 /** Tablero de pachinko. 0 = DOUBLE */
