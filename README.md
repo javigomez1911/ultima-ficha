@@ -12,7 +12,9 @@ Cada carta y cada giro salen de `crypto.getRandomValues`. Nada de lo que hagas, 
 
 ## Dónde se guardan las fichas
 
-En el navegador de cada persona, no en un servidor. Por eso la cuenta es por aparato y se pierde si se borran los datos del sitio. Quien sepa programar puede editarla: para un lanzamiento con cuentas hace falta una base de datos.
+Sin cuenta, en el navegador de ese aparato. Con cuenta (usuario y contraseña), en una base de datos de Supabase, y te siguen a cualquier aparato. Sólo un aparato a la vez puede guardar, para que no se dupliquen fichas. La base está en `base/cuentas.sql`: las tablas no se pueden leer desde la API, las contraseñas van cifradas con bcrypt y los intentos están limitados.
+
+Las partidas corren entre los aparatos de quienes juegan, así que el servidor no comprueba cómo se ganó cada ficha: quien sepa programar puede inflar su propia cuenta.
 
 ## Cómo está hecho
 
@@ -34,4 +36,4 @@ node herramientas/construye.mjs
 node herramientas/servidor.mjs 8140 publico
 ```
 
-Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el servidor encendido: `invitado.mjs` (dos personas con clics), `show.mjs` (Crazy Time) y `trabajos.mjs tacos|autos|cajas|taxi|luz`.
+Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el servidor encendido: `invitado.mjs` (dos personas con clics), `cuentas.mjs` (una cuenta en dos aparatos), `show.mjs` (Crazy Time) y `trabajos.mjs tacos|autos|cajas|taxi|luz`.

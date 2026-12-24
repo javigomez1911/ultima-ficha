@@ -1,16 +1,18 @@
 // El pueblo: quien lo abre lleva la partida; los demás piden y dibujan. Si se va, otra persona la toma.
 // Cada quien guarda su cuenta en su propio aparato y la trae consigo a donde vaya.
-import { Red } from './red.js'; import { Partida, idDe, MESAS } from './sim.js';
+import { nube } from './nube.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS } from './sim.js';
 const copia = x => structuredClone(x), KC = 'uf-cuenta', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 /** Reloj que no se duerme aunque la pestaña quede atrás */
 const latido = f => { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = f; return () => w.terminate(); };
 /** Fichas, pesos y experiencia guardados en este aparato */
-export function cuenta(clave) { const c = lee(KC); if (c) return c; const n = lee('uf-noche'), j = n?.g?.J?.find(x => x.id === idDe(clave)); if (!j) return null; const m = { fichas: j.fichas + (j.ej || 0), pesos: j.pesos, exp: j.exp, racha: j.racha, turnos: j.turnos, max: j.max, rev: 1, cu: n.cu }; pon(KC, m); return m; } // la noche guardada de la versión anterior se conserva
+export function cuenta(clave) { if (nube.on) return nube.est; const c = lee(KC); if (c) return c; const n = lee('uf-noche'), j = n?.g?.J?.find(x => x.id === idDe(clave)); if (!j) return null; const m = { fichas: j.fichas + (j.ej || 0), pesos: j.pesos, exp: j.exp, racha: j.racha, turnos: j.turnos, max: j.max, rev: 1, cu: n.cu }; pon(KC, m); return m; } // la noche guardada de la versión anterior se conserva
+/** Lo que había sin cuenta ya se pasó a una cuenta */
+export const olvidaCuenta = () => { try { localStorage.removeItem(KC); localStorage.removeItem('uf-noche'); } catch { } };
 /** Nombre válido para un pueblo */
 export const nombreMundo = x => { const n = String(x || '').normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 14); return n.length >= 4 ? n : null; };
 export class Sala {
   /** on: { yo(id), gente(g), mesa(m, v, ya), evento(e), aviso(txt), pos(j, d), chat(j, x), gesto(j, n), red(l), voz(j, flujo), fuera(motivo) } */
-  constructor(clave, ficha, on) { this.clave = clave; this.ficha = ficha; this.on = on; this.v = {}; this.g = null; this.off = 0; this.mejor = -1e15; this.red = null; this.P = null; this.cod = null; this.para = latido(() => this.tic()); this.ult = 0; }
+  constructor(clave, ficha, on) { this.clave = clave; this.nub = nube.on; this.ficha = ficha; this.on = on; this.v = {}; this.g = null; this.off = 0; this.mejor = -1e15; this.red = null; this.P = null; this.cod = null; this.para = latido(() => this.tic()); this.ult = 0; }
   reloj() { return performance.now() + this.off; }
   /** La clave se mezcla con el nombre del pueblo: quien reparte en uno no puede usarla en otro */
   llave(cod) { return idDe(this.clave + '|' + cod) + idDe(cod + '|' + this.clave + 'x'); }
@@ -36,7 +38,7 @@ export class Sala {
       if (d.t === 'a') { const j = r.de(id); if (!j) return; const x = this.P.accion(j, d.a); if (x) r.manda({ t: 'avi', x }, id); return; }
     } else if (id === r.anf) {
       if (d.t === 'e') { const o = d.h - performance.now(); if (o > this.mejor || Math.abs(o - this.mejor) > 1500) this.mejor = o; else this.mejor -= .5; this.off = this.mejor; if (d.g) { this.g = d.g; this.guarda(); this.on.gente(d.g); } for (const m in d.m || {}) { this.v[m] = d.m[m]; this.on.mesa(m, d.m[m], d.ya); } return; }
-      if (d.t === 'av') { for (const e of d.l) this.on.evento(e); return; } if (d.t === 'avi') return this.on.aviso?.(String(d.x)); if (d.t === 'doble') { this.cierra(); return this.on.fuera?.('doble'); }
+      if (d.t === 'av') { for (const e of d.l) this.on.evento(e); return; } if (d.t === 'avi') return this.on.aviso?.(String(d.x)); if (d.t === 'doble') { if (nube.on && (this.nd = (this.nd || 0) + 1) < 14) { if (this.nd === 1) this.on.aviso?.('Cerrando tu cuenta en el otro aparato'); return; } /* el otro aparato suelta la cuenta en unos segundos y hola() insiste */ this.cierra(); return this.on.fuera?.('doble'); }
     }
     const j = r.de(id); if (!j) return; if (d.t === 'p') this.on.pos?.(j, d); if (d.t === 'chat') this.on.chat?.(j, String(d.x).slice(0, 140)); if (d.t === 'gesto') this.on.gesto?.(j, d.n | 0);
   }
@@ -44,7 +46,7 @@ export class Sala {
   /** Manda la partida completa a alguien que acaba de llegar */
   ms(j, id, ya) { const m = {}; for (const k in MESAS) m[k] = this.P.vista(k, j); this.red.manda({ t: 'e', h: this.P.t, g: this.P.gente(), m, ya }, id); }
   /** Lo tuyo se guarda en este aparato: sirve en cualquier pueblo y la próxima vez que entres */
-  guarda(ya) { const n = performance.now(); if (!ya && n - (this.tg || -9e9) < 900) { this.pend ??= setTimeout(() => { this.pend = null; this.guarda(true); }, 950); return; } this.tg = n; const g = this.P ? this.P.gente() : this.g, j = g?.J.find(x => x.id === this.yo); if (!j) return; pon(KC, { fichas: j.fichas + (j.ej || 0), pesos: j.pesos, exp: j.exp, racha: j.racha, turnos: j.turnos, max: j.max, rev: j.rev, cu: Date.now() }); pon('uf-mundo-' + this.cod, { dueno: g.dueno, pozo: g.pozo }); }
+  guarda(ya) { const n = performance.now(); if (!ya && n - (this.tg || -9e9) < 900) { this.pend ??= setTimeout(() => { this.pend = null; this.guarda(true); }, 950); return; } this.tg = n; const g = this.P ? this.P.gente() : this.g, j = g?.J.find(x => x.id === this.yo); if (!j) return; const e = { fichas: j.fichas + (j.ej || 0), pesos: j.pesos, exp: j.exp, racha: j.racha, turnos: j.turnos, max: j.max, rev: j.rev, cu: Date.now() }; if (nube.on) nube.pon(e); else if (!this.nub) pon(KC, e); pon('uf-mundo-' + this.cod, { dueno: g.dueno, pozo: g.pozo }); }
   tic() {
     this.red?.latido(); const P = this.P; if (!P) return; P.tic(this.reloj()); const s = P.sucio, now = performance.now();
     if (s.size || now - this.ult > 2000) { this.ult = now; const l = [...s].filter(k => k !== 'J'), hj = s.has('J'), g = hj ? P.gente() : null; s.clear(); if (hj) { this.g = copia(g); this.guarda(); this.on.gente(this.g); } for (const k of l) { this.v[k] = copia(P.vista(k, this.yo)); this.on.mesa(k, this.v[k], false); }

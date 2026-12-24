@@ -86,8 +86,8 @@ export class Partida {
       case 'fija': return this.fija(id, a.ap);
       case 'borra': return this.borra(id, a.m);
       case 'listo': if (M && M.fase === 'apuesta' && M.ap[id]) { M.li[id] = 1; this.marca(a.m); this.revisaListos(a.m); } return;
-      case 'bj': return j.mesa?.[0] === 'b' ? this.jugadaBJ(id, a.x, j.mesa) : undefined;
-      case 'he': return j.mesa?.[0] === 'h' ? this.holdem(id, a.x, j.mesa) : undefined;
+      case 'bj': return j.mesa?.[0] === 'b' ? this.jugadaBJ(id, a.x, j.mesa, a) : undefined;
+      case 'he': if (a.et !== undefined && j.mesa && this.M[j.mesa].et !== a.et) return; return j.mesa?.[0] === 'h' ? this.holdem(id, a.x, j.mesa) : undefined;
       case 'cz': return this.eligeZ(id, a.x);
     }
   }
@@ -146,8 +146,9 @@ export class Partida {
   sigueBJ(m) { const M = this.M[m]; for (const id of M.ord) for (let k = 0; k < M.H[id].length; k++) { const h = M.H[id][k]; if (h.fin) continue; if (!M.as.includes(duen(id))) { h.fin = 1; continue; } if (h.c.length < 2) h.c.push(this.carta(this.saca(m))); if (h.ases || G.sumaBJ(this.vals(h.c)).t === 21) { h.fin = 1; continue; } const d = duen(id), nu = M.tu?.q !== id || M.tu?.k !== k; M.tu = { id: d, q: id, k }; this.fase(m, 'turnos', 25000); this.en(m, 25000, () => { h.fin = 1; this.sigueBJ(m); }); if (nu) this.avisa({ e: 'turno', m, id: d }); return; } M.tu = null; this.fase(m, 'dealer'); this.en(m, 900, () => { M.tapada = false; this.marca(m); const vivo = M.ord.some(id => M.H[id].some(h => !h.bj && !h.rinde && G.sumaBJ(this.vals(h.c)).t <= 21)); this.en(m, 1100, () => vivo ? this.dealerBJ(m) : this.pagaBJ(m)); }); }
   dealerBJ(m) { const M = this.M[m]; if (G.sumaBJ(this.vals(M.D)).t < 17) { M.D.push(this.carta(this.saca(m))); this.marca(m); this.en(m, 1100, () => this.dealerBJ(m)); } else this.en(m, 500, () => this.pagaBJ(m)); }
   puedeBJ(id, m) { const M = this.M[m], r = {}; if (M.fase === 'seguro') { if (M.H[id] && M.seg[id] === undefined) { r.vseg = misManos(M.H, id).reduce((s, q) => s + M.H[q][0].ap / 2, 0); r.seguro = this.J[id].fichas >= r.vseg; r.sinseguro = true; } return r; } if (M.fase !== 'turnos' || M.tu?.id !== id) return r; const H = M.H[M.tu.q], h = H[M.tu.k], f = this.J[id].fichas; r.pide = r.planta = true; r.dobla = h.c.length === 2 && f >= h.ap; r.divide = h.c.length === 2 && G.vbj(h.c[0][0]) === G.vbj(h.c[1][0]) && H.length < 4 && f >= h.ap; r.rinde = h.c.length === 2 && H.length === 1; return r; }
-  jugadaBJ(id, x, m) {
-    const M = this.M[m]; if (!M.H[id] || !this.puedeBJ(id, m)[x]) return x === 'dobla' || x === 'divide' || x === 'seguro' || x === 'rinde' ? 'No se puede en este momento.' : undefined;
+  /** de: la mano que veía quien tocó { q, k, n cartas }. Si ya no es esa, el toque llegó tarde y no cuenta */
+  jugadaBJ(id, x, m, de) {
+    const M = this.M[m]; if (de?.q !== undefined && M.fase !== 'seguro' && (de.q !== M.tu?.q || de.k !== M.tu.k || de.n !== M.H[de.q]?.[de.k]?.c.length)) return; if (!M.H[id] || !this.puedeBJ(id, m)[x]) return x === 'dobla' || x === 'divide' || x === 'seguro' || x === 'rinde' ? 'No se puede en este momento.' : undefined;
     if (x === 'seguro' || x === 'sinseguro') { for (const q of misManos(M.H, id)) { const v = x === 'seguro' ? M.H[q][0].ap / 2 : 0; if (v) this.gasta(id, v); M.seg[q] = v; } this.marca(m); if (M.ord.every(q => M.seg[q] !== undefined)) this.en(m, 500, () => this.asoma(m)); return; }
     const k = M.tu.k, H = M.H[M.tu.q], h = H[k]; if (x === 'planta') h.fin = 1; if (x === 'rinde') { h.ap /= 2; h.rinde = h.fin = 1; this.cobra(id, h.ap); this.avisa({ e: 'rinde', id, v: h.ap }); } if (x === 'dobla') { this.gasta(id, h.ap); h.ap *= 2; h.dob = 1; h.c.push(this.carta(this.saca(m))); h.fin = 1; } if (x === 'pide') { h.c.push(this.carta(this.saca(m))); if (G.sumaBJ(this.vals(h.c)).t >= 21) h.fin = 1; }
     if (x === 'divide') { this.gasta(id, h.ap); const c = h.c.pop(), as = G.vbj(c[0]) === 11 ? 1 : 0; h.div = 1; const n = { c: [c], ap: h.ap, div: 1 }; if (as) h.ases = n.ases = 1; H.splice(k + 1, 0, n); }
