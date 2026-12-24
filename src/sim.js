@@ -64,8 +64,8 @@ export class Partida {
   apuesta(id, m, z, v, i) {
     if (!Object.hasOwn(MESAS, m)) return; const M = this.M[m], C = MESAS[m], Z = { r: G.APR, b: { a: 1, pp: 1, t3: 1 }, c: { j: 1, b: 1, e: 1, pj: 1, pb: 1 }, h: { a: 1, x: 1 } }[m]; if (!M.as.includes(id)) return 'Siéntate para apostar.'; if (!Object.hasOwn(Z, z) || !(v > 0) || v % 5) return;
     if (M.fase !== 'espera' && M.fase !== 'apuesta') return 'Las apuestas están cerradas.'; let k = id;
-    if (m === 'b' && i !== undefined && i !== M.as.indexOf(id)) { // otra mano, en un lugar vacío
-      if (!Number.isInteger(i) || i < 0 || i >= M.as.length) return; if (M.as[i] || Object.keys(M.lu).some(q => M.lu[q] === i && duen(q) !== id)) return 'Ese lugar es de otra persona.'; if (!M.ap[id]?.a) return 'Primero apuesta en tu lugar.'; k = `${id}~${i}`; if (!M.ap[k] && misManos(M.ap, id).length >= MANOS) return `Puedes jugar hasta ${MANOS} manos.`; }
+    if (m === 'b' && i != null && i !== M.as.indexOf(id)) { // otra mano, en un lugar vacío; por la red, un dato vacío llega como null
+      if (!Number.isInteger(i) || i < 0 || i >= M.as.length) return 'Ese lugar no existe.'; if (M.as[i] || Object.keys(M.lu).some(q => M.lu[q] === i && duen(q) !== id)) return 'Ese lugar es de otra persona.'; if (!M.ap[id]?.a) return 'Primero apuesta en tu lugar.'; k = `${id}~${i}`; if (!M.ap[k] && misManos(M.ap, id).length >= MANOS) return `Puedes jugar hasta ${MANOS} manos.`; }
     const A = M.ap[k] || {}, ya = A[z] || 0, L = m === 'b' && z !== 'a' ? LADO : C; if (L === LADO && !A.a) return 'Primero pon tu apuesta principal.'; if (ya + v > L.max) return `El máximo aquí es ${L.max.toLocaleString('es-MX')}.`; if (ya + v < L.min) return `El mínimo aquí es ${L.min}.`;
     if (m === 'h') { if (z === 'x' && !A.a) return 'Primero pon tu ante.'; const falta = z === 'a' ? v + 2 * (ya + v) : v + 2 * A.a; if (this.J[id].fichas < falta) return 'Guarda fichas para poder ir: cuesta dos veces el ante.'; }
     if (m === 'c' && ((z === 'j' && A.b) || (z === 'b' && A.j))) return 'Elige Jugador o Banca, no los dos.'; if (!this.gasta(id, v)) return 'No te alcanzan las fichas.';
