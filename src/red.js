@@ -1,5 +1,5 @@
 // Conexión directa entre computadoras (malla WebRTC). Quien crea la sala reparte; si se va, la toma el siguiente.
-import { Peer } from 'peerjs'; const PRE = 'ultima-ficha-v1-', ABC = 'BCDFGHJKLMNPRSTVWXZ'; export const codigo = () => Array.from(crypto.getRandomValues(new Uint32Array(5)), x => ABC[x % 19]).join('');
+import { Peer } from 'peerjs'; const PRE = 'ultima-ficha-v2-', ABC = 'BCDFGHJKLMNPRSTVWXZ'; export const codigo = () => Array.from(crypto.getRandomValues(new Uint32Array(5)), x => ABC[x % 19]).join('');
 export class Red {
   constructor(jid) { this.jid = jid; this.con = {}; this.lista = []; this.on = {}; this.flujo = null; this.lla = new Set(); this.max = 8; }
   emite(e, ...a) { this.on[e]?.(...a); }

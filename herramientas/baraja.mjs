@@ -1,0 +1,18 @@
+// Baraja de índice grande, como la de los casinos: node herramientas/baraja.mjs
+// Los dibujos del centro son de Byron Knoll (dominio público); las esquinas se dibujan aquí.
+import sharp from 'sharp';
+const V = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'queen', 'king', 'ace'], I = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], P = ['spades', 'hearts', 'clubs', 'diamonds'], W = 384, H = 540;
+const PA = { // en un cuadro de 100 x 100
+  hearts: 'M50 96C22 70 4 52 4 31C4 15 16 5 29 5C39 5 46 11 50 20C54 11 61 5 71 5C84 5 96 15 96 31C96 52 78 70 50 96Z', diamonds: 'M50 2C60 20 72 36 86 50C72 64 60 80 50 98C40 80 28 64 14 50C28 36 40 20 50 2Z',
+  spades: 'M50 3C60 24 95 42 95 65C95 78 85 86 74 86C65 86 58 81 54 74C55 84 59 92 66 98H34C41 92 45 84 46 74C42 81 35 86 26 86C15 86 5 78 5 65C5 42 40 24 50 3Z', clubs: 'M50 3C62 3 72 12 72 25C72 32 69 38 64 43C67 41 71 40 75 40C88 40 97 50 97 62C97 75 88 84 75 84C66 84 58 79 54 71C55 82 59 91 66 98H34C41 91 45 82 46 71C42 79 34 84 25 84C12 84 3 75 3 62C3 50 12 40 25 40C29 40 33 41 36 43C31 38 28 32 28 25C28 12 38 3 50 3Z' };
+// dónde va cada figura del 2 al 10: [columna, altura]; de la mitad para abajo van de cabeza
+const Y3 = [0, .5, 1], Y4 = [0, 1 / 3, 2 / 3, 1], lad = l => l.flatMap(y => [[-1, y], [1, y]]), PIN = { 2: [[0, 0], [0, 1]], 3: Y3.map(y => [0, y]), 4: lad([0, 1]), 5: [...lad([0, 1]), [0, .5]], 6: lad(Y3), 7: [...lad(Y3), [0, .25]], 8: [...lad(Y3), [0, .25], [0, .75]], 9: [...lad(Y4), [0, .5]], 10: [...lad(Y4), [0, 1 / 6], [0, 5 / 6]] };
+const una = async (v, x, p, y) => {
+  const fig = v.length > 2 && v !== 'ace', c = y % 2 ? '#bd0014' : '#0b0b0d', capas = [];
+  if (fig || v === 'ace') { const src = await sharp(`recursos/cartas/${v}_of_${p}${fig ? '2' : ''}.svg`, { density: 300 }).resize(768, 1080, { fit: 'fill' }).flatten({ background: '#fff' }).png().toBuffer(), [l, t, w, h] = fig ? [110, 114, 548, 852] : [138, 180, 492, 720], aw = fig ? 292 : 236, ah = Math.round(aw * h / w); capas.push({ input: await sharp(src).extract({ left: l, top: t, width: w, height: h }).resize(aw, ah).png().toBuffer(), left: Math.round((W - aw) / 2), top: Math.round((H - ah) / 2) }); }
+  const pin = (PIN[v] || []).map(([a, b]) => { const k = +v > 8 ? .56 : .66; return `<path transform="translate(${W / 2 + a * 45} ${108 + b * (H - 216)}) rotate(${b > .5 ? 180 : 0}) scale(${k}) translate(-50 -50)" fill="${c}" d="${PA[p]}"/>`; }).join('');
+  const esq = `<g>${fig ? '<path d="M0 0H150V128H126V226Q126 238 114 238H0Z" fill="#fff"/>' : ''}<g transform="translate(64 118) scale(${v === '10' ? '.7 1' : v === 'queen' ? '.93 1' : '1 1'})"><text text-anchor="middle" font-family="Arial" font-weight="700" font-size="138" letter-spacing="${v === '10' ? -8 : 0}" fill="${c}">${I[x]}</text></g><path transform="translate(26 136) scale(.76)" fill="${c}" d="${PA[p]}"/></g>`;
+  capas.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${pin}${esq}<g transform="rotate(180 ${W / 2} ${H / 2})">${esq}</g><rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="25" fill="none" stroke="#8d8a84" stroke-width="3"/></svg>`) });
+  return { input: await sharp({ create: { width: W, height: H, channels: 3, background: '#fff' } }).composite(capas).png().toBuffer(), left: x * W, top: y * H };
+};
+const L = await Promise.all(P.flatMap((p, y) => V.map((v, x) => una(v, x, p, y)))); await sharp({ create: { width: 13 * W, height: 4 * H, channels: 3, background: '#fff' } }).composite(L).webp({ quality: 92 }).toFile('publico/mat/cartas.webp'); console.log('cartas', L.length);
