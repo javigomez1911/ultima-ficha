@@ -104,9 +104,9 @@ def luz(x, y, z, w, col, r=.12, tipo='POINT', tam=None, dir=None, viva=1):
     o = bpy.data.objects.new('l', l); sc.collection.objects.link(o); o.location = (x, -z, y)
     if dir: o.rotation_euler = Vector((dir[0], -dir[2], dir[1])).to_track_quat('-Z', 'Y').to_euler()
     if viva: LUC.append([round(x, 2), round(y, 2), round(z, 2), round(w * viva, 1), *[round(c, 2) for c in col], *([round(v, 2) for v in dir] if dir else [0, 0, 0])])
-exec(open(f'herramientas/zona_{ZONA}.py', encoding='utf-8').read())
+exec(open('herramientas/muebles.py', encoding='utf-8').read()); exec(open(f'herramientas/zona_{ZONA}.py', encoding='utf-8').read())
 # --- acomoda cada rectángulo en el mapa de luz
-T = 2048 if RAP else 3072; q = sorted(range(len(Q)), key=lambda i: -min(Q[i][3], Q[i][4]))
+T = 2048 if RAP else 4096 if ZONA == 'casino' else 3072; q = sorted(range(len(Q)), key=lambda i: -min(Q[i][3], Q[i][4]))
 def acomoda(d):
     R = {}; x = y = h = 0
     for i in q:

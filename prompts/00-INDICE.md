@@ -1,0 +1,24 @@
+# Prompts de la versión 2
+
+Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su propia lista de comprobación.
+
+| # | Prompt | Qué resuelve |
+|---|---|---|
+| 01 | [Mundo abierto](01-mundo-abierto.md) | Entrar sin crear sala y conservar las fichas |
+| 02 | [Dar fichas](02-dar-fichas.md) | Pasarle fichas o pesos a un amigo |
+| 03 | [Blackjack](03-blackjack-asientos.md) | Pedir varias cartas, asientos con monito y apuestas en espejo |
+| 04 | [Hold'em](04-holdem-trips-jackpot.md) | Ultimate Texas Hold'em, Trips y Jackpot, con el paño nuevo |
+| 05 | [Baccarat](05-baccarat.md) | Paño nuevo y Super 6 |
+| 06 | [Casino y dealers](06-casino-y-dealers.md) | Casino más grande, dos mesas por juego, trajes y reparto de cartas |
+| 07 | [Crazy Time](07-crazy-time.md) | La rueda, el Top Slot y los cuatro shows |
+| 08 | [Ruleta y sonido](08-ruleta-sonido-musica.md) | Giro, sonido de la bola y música tranquila |
+| 09 | [Trabajos y bots](09-trabajos-y-bots.md) | Tres trabajos mejorados, dos nuevos y más gente |
+| 10 | [Celular](10-celular.md) | Que se juegue como un juego hecho para el teléfono |
+
+## Reglas que valen para todos
+1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.
+2. Las fichas son de juguete. No se compran ni se cambian por dinero.
+3. Quien hospeda el mundo decide; los demás piden y dibujan. Un invitado nunca puede hacer menos que el anfitrión.
+4. Las tablas de pago viven en un solo lugar y de ahí salen el paño, las reglas en pantalla y las pruebas.
+5. Nada chueco, nada encimado, nada que se salga de la pantalla.
+6. Cada cambio se prueba con clics reales: solo, como anfitrión y como invitado, en computadora y en celular.

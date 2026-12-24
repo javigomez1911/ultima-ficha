@@ -38,10 +38,10 @@ export const pideJ = j => puntos(j) <= 5;
 /** Tabla real de la tercera carta de la Banca */
 export function pideB(b, tercera) { const p = puntos(b); if (tercera === undefined) return p <= 5; const t = vbac(tercera); return p <= 2 || (p === 3 && t !== 8) || (p === 4 && t >= 2 && t <= 7) || (p === 5 && t >= 4 && t <= 7) || (p === 6 && (t === 6 || t === 7)); }
 export const ganaBac = (j, b) => { const x = puntos(j), y = puntos(b); return x > y ? 'j' : y > x ? 'b' : 'e'; };
-export function pagaBac(z, v, j, b) { const g = ganaBac(j, b); if (z === 'j') return g === 'j' ? v * 2 : g === 'e' ? v : 0; if (z === 'b') return g === 'b' ? v * 2 - v / 20 : g === 'e' ? v : 0; if (z === 'e') return g === 'e' ? v * 9 : 0; const m = z === 'pj' ? j : b; return valor(m[0]) === valor(m[1]) ? v * 12 : 0; }
+export function pagaBac(z, v, j, b) { const g = ganaBac(j, b); if (z === 'j') return g === 'j' ? v * 2 : g === 'e' ? v : 0; if (z === 'b') return g === 'b' ? v * 2 - v / 20 : g === 'e' ? v : 0; if (z === 'e') return g === 'e' ? v * 9 : 0; if (z === 's6') return g === 'b' && puntos(b) === 6 ? v * 13 : 0; const m = z === 'pj' ? j : b; return valor(m[0]) === valor(m[1]) ? v * 12 : 0; }
 
 /* ---------- Póker ---------- */
-export const JUGADAS = ['Carta alta', 'Pareja', 'Doble pareja', 'Tercia', 'Escalera', 'Color', 'Full', 'Póker', 'Escalera de color', 'Flor imperial'];
+export const JUGADAS = ['Carta alta', 'Pareja', 'Doble pareja', 'Tercia', 'Escalera', 'Color', 'Full', 'Póker', 'Escalera de color', 'Escalera real'];
 const esc = m => { for (let h = 12; h >= 4; h--) if (((m >> (h - 4)) & 31) === 31) return h; return (m & 0x100f) === 0x100f ? 3 : -1; }; // As-2-3-4-5 termina en 5
 /** Mejor mano de 5 a 7 cartas. Mayor número gana. La jugada es Math.floor(r / 2**20). */
 export function evalua(cs) {
@@ -55,9 +55,5 @@ export function evalua(cs) {
 }
 export const jugada = r => Math.floor(r / 1048576), parDe = r => Math.floor(r / 65536) % 16;
 export const nomJugada = r => { const j = jugada(r), v = parDe(r), P = ['doses', 'treses', 'cuatros', 'cincos', 'seises', 'sietes', 'ochos', 'nueves', 'dieces', 'jotas', 'reinas', 'reyes', 'ases']; return j === 1 ? `Pareja de ${P[v]}` : j === 3 ? `Tercia de ${P[v]}` : j === 7 ? `Póker de ${P[v]}` : JUGADAS[j]; };
-export const ANTE = [1, 1, 1, 1, 1, 2, 3, 10, 20, 100];
-/** El dealer califica con pareja de cuatros o mejor */
-export const califica = r => jugada(r) > 1 || (jugada(r) === 1 && parDe(r) >= 2);
-/** Ante + ir (2 veces el ante) contra el dealer. Regresa lo que vuelve al jugador. */
-export function pagaHoldem(ante, mia, suya) { const ir = ante * 2, a = ante * (1 + ANTE[jugada(mia)]); if (!califica(suya)) return a + ir; if (mia > suya) return a + ir * 2; return mia === suya ? ante + ir : 0; }
-export function pagaAses(v, cinco) { const r = evalua(cinco), j = jugada(r); const x = j === 9 ? 100 : j === 8 ? 50 : j === 7 ? 40 : j === 6 ? 30 : j === 5 ? 20 : j >= 2 || (j === 1 && parDe(r) === 12) ? 7 : 0; return x ? v * (x + 1) : 0; }
+/** Jugada que ya está en la mesa con 3 a 5 cartas comunitarias */
+export const jugada5 = cs => { if (cs.length >= 5) return jugada(evalua(cs)); const n = {}; for (const c of cs) n[valor(c)] = (n[valor(c)] || 0) + 1; const m = Math.max(...Object.values(n)); return m >= 3 ? 3 : m === 2 ? 1 : 0; };
