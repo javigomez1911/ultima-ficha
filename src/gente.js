@@ -1,13 +1,15 @@
 // Personas realistas: modelo, ropa del color elegido, animación capturada, mezcla de poses e IK de brazos.
-import { hornea, encoge, terco, trae } from './mundo.js'; import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { hornea, encoge, terco, trae, lig, LIG } from './mundo.js'; import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { clone } from 'three/addons/utils/SkeletonUtils.js';
 /** 0-19 se pueden elegir; 20-26 son los dealers, de traje */
 export const N = 20, MUJERES = [0, 1, 2, 3, 4, 5, 6, 7, 21, 23, 26];
 const tl = new T.TextureLoader(), gl = new GLTFLoader(), v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), v4 = new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion();
 let CL = null, HU = null, NH = 0; const carga = (async () => { const [m, b] = await Promise.all([trae('gente/clips.json'), trae('gente/clips.bin', 'arrayBuffer')]); HU = m.huesos; NH = HU.length; CL = {}; for (const [n, c] of Object.entries(m.clips)) CL[n] = { ...c, n: c.n, dur: (c.n - 1) / c.fps, Q: new Int16Array(b, c.q, c.n * NH * 4), P: new Float32Array(b, c.p, c.n * 3) }; })();
 export const clip = n => CL[n];
 const mod = new Map();
-const tex = async (f, color) => { const t = await terco(() => tl.loadAsync('gente/' + f + '.webp')); if (color) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return encoge(t, color ? 2 : 4); };
-export function modelo(i) { if (!mod.has(i)) { mod.set(i, (async () => { const [g] = await Promise.all([terco(() => gl.loadAsync(`gente/${i}.glb`)), carga]); let op = false; g.scene.traverse(m => { m.name = m.name.replace('Bip02', 'Bip01'); if (m.isMesh) { m.userData.p = m.name.replace(/_?\d+$/, ''); if (m.userData.p === 'opacity') op = true; m.geometry.computeBoundingSphere(); } }); const [b, m, h, bn, hn, o] = await Promise.all([tex(i + '_b', 1), tex(i + '_m'), tex(i + '_h', 1), tex(i + '_bn'), tex(i + '_hn'), op ? tex(i + '_o', 1) : null]); return { g: g.scene, t: { b, m, h, bn, hn, o } }; })()); mod.get(i).catch(() => mod.delete(i)); } return mod.get(i); }
+const tex = async (f, color) => { const t = await terco(() => tl.loadAsync(lig('gente/' + f + '.webp'))); if (color) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return encoge(t); };
+/** En celular las personas entran de a dos: juntas disparan la memoria */
+let van = 0; const fila = [], turno = async f => { if (LIG.si && van >= 2) await new Promise(r => fila.push(r)); van++; try { return await f(); } finally { van--; fila.shift()?.(); } };
+export function modelo(i) { if (!mod.has(i)) { mod.set(i, turno(async () => { const [g] = await Promise.all([terco(() => gl.loadAsync(`gente/${i}.glb`)), carga]); let op = false; g.scene.traverse(m => { m.name = m.name.replace('Bip02', 'Bip01'); if (m.isMesh) { m.userData.p = m.name.replace(/_?\d+$/, ''); if (m.userData.p === 'opacity') op = true; m.geometry.computeBoundingSphere(); } }); const [b, m, h, bn, hn, o] = await Promise.all([tex(i + '_b', 1), tex(i + '_m'), tex(i + '_h', 1), LIG.poco ? null : tex(i + '_bn'), LIG.poco ? null : tex(i + '_hn'), op ? tex(i + '_o', 1) : null]); return { g: g.scene, t: { b, m, h, bn, hn, o } }; })); mod.get(i).catch(() => mod.delete(i)); } return mod.get(i); }
 /** El color se pinta sólo donde está la camisa. Cada persona lleva su propia luz ambiental. */
 function materiales(i, color, t, amb) {
   const cu = new T.MeshStandardMaterial({ map: t.b, normalMap: t.bn, roughness: .82 }), uE = { value: new T.Color(color || '#fff') }, uM = { value: t.m }, uK = { value: color ? 1 : 0 };
