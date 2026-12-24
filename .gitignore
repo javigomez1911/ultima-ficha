@@ -1,0 +1,4 @@
+node_modules/
+recursos/
+*.log
+publico/_visor.*
