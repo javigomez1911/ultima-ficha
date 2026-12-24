@@ -3,7 +3,7 @@ import * as C from './caminos.js'; import { ROJOS } from './reglas.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; }, chico = () => innerWidth < 701 && innerHeight > innerWidth, bajo = () => innerHeight < 521;
 export class Estad {
   constructor(c) { this.c = c; this.ab = {}; const h = this.h = el('button', 'eh'); this.ce = el('div', 'ec'); h.append(this.ce, el('i')); h.onclick = () => { this.ab[this.m] = !this.abierto(); this.k = ''; this.pinta(this.m, this.v); }; this.lz = el('canvas'); this.pg = el('div', 'ep'); c.append(h, this.lz, this.pg); addEventListener('resize', () => { this.k = ''; if (this.v && !this.c.hidden) this.pinta(this.m, this.v); }); }
-  abierto() { return this.ab[this.m] ?? !(chico() || bajo()); }
+  abierto() { return this.ab[this.m] ?? !(chico() || bajo() || this.corto); }
   /** m: letra de la mesa; v: su estado */
   pinta(m, v) {
     this.m = m; this.v = v; const si = m === 'c' || m === 'r'; this.c.hidden = !si; if (!si) return; const ab = this.abierto(), k = m + ab + innerWidth + v.hist.join(); if (k === this.k) return; this.k = k; this.c.dataset.t = m; this.c.classList.toggle('ab', ab); this.h.setAttribute('aria-expanded', ab); m === 'c' ? this.bac(v.hist, ab) : this.rul(v.hist, ab);

@@ -1,5 +1,5 @@
 // Los cinco trabajos. Cada uno mueve su cámara, dibuja lo suyo y al terminar entrega una calidad de 0 a 1.
-import { T, V, PI, lim, mez, sua, amort, mat, tex, lienzo, hornea, gira } from './mundo.js'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { PUEBLO, PUERTAS } from './planos.js'; import { Persona } from './gente.js';
+import { T, V, PI, lim, mez, sua, amort, mat, tex, lienzo, hornea, gira, terco } from './mundo.js'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { PUEBLO, PUERTAS } from './planos.js'; import { Persona } from './gente.js';
 const R = Math.random, M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P3 = V(), S3 = V(1, 1, 1), azul = n => new T.Color(n);
 const est = (c, r = .6, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, ...o }), malla = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 /* ================= TAQUERÍA ================= */
@@ -71,7 +71,7 @@ export class Tacos {
   quita() { this.q?.suelta(); for (const f of this.fila) f.suelta(); this.g.removeFromParent(); this.w.LT.intensity = 0; this.g.traverse(o => { o.geometry?.dispose(); }); }
 }
 /* ================= AUTOLAVADO ================= */
-let auto = null; const cargaAuto = () => auto ||= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('zonas/vocho.glb').then(g => { const o = {}; g.scene.updateMatrixWorld(true); g.scene.traverse(m => { if (m.isMesh) { const n = m.name.replace(/^m_/, '').replace(/_\d+$/, ''), q = m.geometry.clone(); for (const k of ['position', 'normal']) { const a = q.attributes[k], f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } q.setAttribute(k, new T.BufferAttribute(f, 3)); } q.applyMatrix4(m.matrixWorld); o[n] = q; } }); return o; });
+let auto = null; const cargaAuto = () => auto ||= terco(() => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('zonas/vocho.glb')).then(g => { const o = {}; g.scene.updateMatrixWorld(true); g.scene.traverse(m => { if (m.isMesh) { const n = m.name.replace(/^m_/, '').replace(/_\d+$/, ''), q = m.geometry.clone(); for (const k of ['position', 'normal']) { const a = q.attributes[k], f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } q.setAttribute(k, new T.BufferAttribute(f, 3)); } q.applyMatrix4(m.matrixWorld); o[n] = q; } }); return o; });
 const COLA = ['#b3261e', '#e6d8b4', '#3f7f86', '#d9a02b', '#7fa06a', '#2f4f86', '#d8d4cc'];
 /** Lodo, jabón y agua viven en cada vértice; el dibujo fino lo pone el sombreador. */
 const SUCIO = `attribute vec3 suc; varying vec3 vSu; varying vec3 vPo;`;

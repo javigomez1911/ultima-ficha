@@ -84,3 +84,4 @@ dialog{padding:20px 18px}dialog .dos{grid-template-columns:1fr;gap:14px}.cob>div
 @media(max-width:379px){.ec small{display:none}}
 @media(max-width:379px){.zcf strong,.zch strong,.zpa strong,.zct strong{font-size:13px}.zt button{font-size:12.5px;padding-inline:2px}}
 @media(max-height:520px){.zg,.zt{grid-template-columns:repeat(4,minmax(0,1fr))}.zg>*,.zt button{min-width:0}.zf{gap:4px;min-width:0}.zf .rd{flex-direction:column;gap:1px;min-width:0;width:50px;font-size:10.5px}.zf .rd i{width:32px;height:32px}.zf .rd b{font-size:14px}.zf .rd svg{width:19px;height:19px}.zf .fc{width:42px;height:42px}}
+#carga span{max-width:min(420px,84vw);text-align:center;text-wrap:balance}#carga button{min-width:150px}#carga small{max-width:84vw;text-align:center;color:#9db5a8;font-size:12.5px;overflow-wrap:anywhere}
