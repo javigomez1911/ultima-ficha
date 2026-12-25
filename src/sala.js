@@ -1,6 +1,6 @@
 // El pueblo: quien lo abre lleva la partida; los demás piden y dibujan. Si se va, otra persona la toma.
 // Cada quien guarda su cuenta en su propio aparato y la trae consigo a donde vaya.
-import { nube } from './nube.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS } from './sim.js';
+import { nube } from './nube.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js';
 const copia = x => structuredClone(x), KC = 'uf-cuenta', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 /** Reloj que no se duerme aunque la pestaña quede atrás */
 const latido = f => { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = f; return () => w.terminate(); };
@@ -36,11 +36,11 @@ export class Sala {
     if (this.P) { // lo que le toca a quien reparte
       if (d.t === 'hola') { const k = String(d.k || ''); if (k.length < 12 || k.length > 80) return; const j = idDe(k), e = r.lista.find(x => x.id === id); if (!e) return; if (j === this.yo || r.lista.some(x => x.j === j && x.id !== id)) return r.manda({ t: 'doble' }, id); const ya = e.j === j; e.j = j; if (!ya) this.P.entra(j, d, d.c); r.difunde(); this.ms(j, id, true); return; }
       if (d.t === 'a') { const j = r.de(id); if (!j) return; const x = this.P.accion(j, d.a); if (x) r.manda({ t: 'avi', x }, id); return; }
-    } else if (id === r.anf) {
+    } else if (id === r.anf) { if (d.t === 'e' || d.t === 'av') d = sinHtml(d);
       if (d.t === 'e') { const o = d.h - performance.now(); if (o > this.mejor || Math.abs(o - this.mejor) > 1500) this.mejor = o; else this.mejor -= .5; this.off = this.mejor; if (d.g) { this.g = d.g; this.guarda(); this.on.gente(d.g); } for (const m in d.m || {}) { this.v[m] = d.m[m]; this.on.mesa(m, d.m[m], d.ya); } return; }
       if (d.t === 'av') { for (const e of d.l) this.on.evento(e); return; } if (d.t === 'avi') return this.on.aviso?.(String(d.x)); if (d.t === 'doble') { if (nube.on && (this.nd = (this.nd || 0) + 1) < 14) { if (this.nd === 1) this.on.aviso?.('Cerrando tu cuenta en el otro aparato'); return; } /* el otro aparato suelta la cuenta en unos segundos y hola() insiste */ this.cierra(); return this.on.fuera?.('doble'); }
     }
-    const j = r.de(id); if (!j) return; if (d.t === 'p') this.on.pos?.(j, d); if (d.t === 'chat') this.on.chat?.(j, String(d.x).slice(0, 140)); if (d.t === 'gesto') this.on.gesto?.(j, d.n | 0);
+    const j = r.de(id); if (!j) return; if (d.t === 'p' && [d.x, d.z, d.g].every(Number.isFinite)) this.on.pos?.(j, sinHtml(d)); if (d.t === 'chat') this.on.chat?.(j, String(d.x).slice(0, 140)); if (d.t === 'gesto') this.on.gesto?.(j, d.n | 0);
   }
   accion(a) { if (this.P) { const x = this.P.accion(this.yo, a); if (x) this.on.aviso?.(x); this.tic(); } else this.red?.manda({ t: 'a', a }, this.red.anf); }
   /** Manda la partida completa a alguien que acaba de llegar */

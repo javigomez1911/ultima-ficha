@@ -25,9 +25,12 @@ export const MANOS = 3; export const duen = q => q.split('~')[0], misManos = (o,
 export const asiento = (v, id) => v?.pri?.[id] ?? (v ? v.as.indexOf(id) : -1), lugares = (v, id) => v.as.map((x, i) => x === id ? i : -1).filter(i => i >= 0);
 /** Una mano de baccarat para el historial */
 const anotaBac = (g, j, b) => { const x = G.puntos(g === 'j' ? j : b); return anota(g, G.valor(j[0]) === G.valor(j[1]), G.valor(b[0]) === G.valor(b[1]), g !== 'e' && (g === 'j' ? j : b).length === 2 && x >= 8 ? x : 0); };
+/** Lo que llega de otra persona nunca trae etiquetas: sus textos se dibujan en pantalla */
+export const sinHtml = x => typeof x === 'string' ? x.replace(/[<>&"]/g, '') : Array.isArray(x) ? x.map(sinHtml) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sinHtml(v)])) : x;
+const JUGADAS_BJ = new Set(['pide', 'planta', 'dobla', 'divide', 'rinde', 'seguro', 'sinseguro']);
 const suma = o => { let s = 0; for (const k in o) s += o[k]; return s; };
 
-const limpiaC = c => { if (!c || typeof c !== 'object') return null; const n = (x, m = 1e12) => Number.isFinite(+x) ? Math.min(m, Math.max(0, Math.floor(+x * 2) / 2)) : 0, exp = {}; for (const k in TRAB) if (+c.exp?.[k] > 0) exp[k] = Math.floor(n(c.exp[k], 9999)); return { fichas: n(c.fichas), pesos: Math.floor(n(c.pesos)), exp, racha: Math.floor(n(c.racha, 999)), turnos: Math.floor(n(c.turnos, 1e6)), max: n(c.max), rev: Math.floor(n(c.rev)) }; };
+const limpiaC = c => { if (!c || typeof c !== 'object') return null; const n = (x, m = 1e12) => Number.isFinite(+x) ? Math.min(m, Math.max(0, Math.floor(+x * 4) / 4)) : 0, exp = {}; for (const k in TRAB) if (+c.exp?.[k] > 0) exp[k] = Math.floor(n(c.exp[k], 9999)); return { fichas: n(c.fichas), pesos: Math.floor(n(c.pesos)), exp, racha: Math.floor(n(c.racha, 999)), turnos: Math.floor(n(c.turnos, 1e6)), max: n(c.max), rev: Math.floor(n(c.rev)) }; };
 export class Partida {
   /** o: { bots: hay clientes del casino, mundo: { dueno, pozo } guardado de otra vez } */
   constructor(t = 0, o = {}) { this.t = t; this.mesas = MESAS; this.J = {}; this.dueno = o.mundo?.dueno || null; this.pozo = {}; for (const k in MESAS) if (MESAS[k].jp) { const se = HE.jackpotSeed(MESAS[k].jp); this.pozo[k] = Math.min(HE.JACKPOT.cap * MESAS[k].jp, Math.max(se, Math.floor(+o.mundo?.pozo?.[k] || 0))); } this.sucio = new Set([...Object.keys(MESAS), 'J']); this.ev = []; this.M = {}; for (const k in MESAS) this.M[k] = this.nueva(k); this.zap = {}; for (const k in MESAS) if (/[bc]/.test(k[0])) this.zap[k] = []; this.ped = []; this.sec = 1; this.bots = o.bots ? nuevos() : null; if (o.bots) for (const k in MESAS) if (k[0] === 'c') this.rueda(k, 12 + G.azar(20)); }
@@ -50,7 +53,7 @@ export class Partida {
   /** Lo que tiene sobre las mesas y todavía no se resuelve */
   enJuego(id) {
     let s = this.ped.filter(p => p.id === id).length * TACOS; for (const k in this.M) { const M = this.M[k], t = k[0]; if (M.fase === 'pago' || !M.ap[id]) continue;
-      if (t === 'b') { for (const q of misManos(M.ap, id)) { s += M.H[q] ? M.H[q].reduce((x, h) => x + h.ap, 0) + (M.seg[q] || 0) : M.ap[q].a || 0; if (!M.lado) s += (M.ap[q].pp || 0) + (M.ap[q].t3 || 0); } } else s += suma(M.ap[id]); } return s; }
+      if (t === 'b') { for (const q of misManos(M.ap, id)) { s += M.H[q] ? M.H[q].reduce((x, h) => x + (h.rinde || G.sumaBJ(this.vals(h.c)).t > 21 ? 0 : h.ap), 0) + (M.seg[q] || 0) : M.ap[q].a || 0; if (!M.lado) s += (M.ap[q].pp || 0) + (M.ap[q].t3 || 0); } } else s += suma(M.ap[id]); } return s; }
   cobra(id, v) { const j = this.J[id]; if (!j || !v) return; j.fichas += v; j.max = Math.max(j.max, j.fichas); if (j.fichas >= REG.minimo) j.cero = 0; this.marca('J'); }
   gasta(id, v) { const j = this.J[id]; if (!j || !(v > 0) || j.fichas < v) return false; j.fichas -= v; this.marca('J'); return true; }
   quebrado(id) { const j = this.J[id]; return j.fichas < REG.minimo && j.fichas + j.pesos < REG.entrada && !this.enJuego(id); }
@@ -136,9 +139,9 @@ export class Partida {
   /* ----- blackjack: se reparte y se juega de derecha a izquierda, vista la mesa desde los jugadores ----- */
   reparteBJ(m) {
     const M = this.M[m]; if (this.zap[m].length < 78) { this.zap[m] = G.barajas(6); this.zap[m].pop(); this.avisa({ e: 'baraja', m }); }
-    M.ord = Object.keys(M.ap).sort((a, b) => M.lu[b] - M.lu[a]); const idos = M.ord.filter(q => !M.as.includes(duen(q))); M.H = {}; M.seg = {}; for (const id of M.ord) M.H[id] = [{ c: [], ap: M.ap[id].a }];
+    M.ord = Object.keys(M.ap).sort((a, b) => M.lu[b] - M.lu[a]); M.H = {}; M.seg = {}; for (const id of M.ord) M.H[id] = [{ c: [], ap: M.ap[id].a }];
     for (let v = 0; v < 2; v++) { for (const id of M.ord) M.H[id][0].c.push(this.carta(this.saca(m))); M.D.push(this.carta(this.saca(m))); }
-    M.tapada = true; this.fase(m, 'reparto'); this.en(m, (M.ord.length + 1) * 2 * PASO + 800, () => { this.pagaLado(m); for (const id of M.ord) if (G.esBJ(this.vals(M.H[id][0].c))) M.H[id][0].fin = M.H[id][0].bj = 1; if (G.vbj(M.D[0][0]) === 11) { this.fase(m, 'seguro', 12000); this.en(m, 12000, () => this.asoma(m)); for (const id of idos) M.seg[id] = 0; if (M.ord.every(x => M.seg[x] !== undefined)) this.asoma(m); } else this.asoma(m); });
+    M.tapada = true; this.fase(m, 'reparto'); this.en(m, (M.ord.length + 1) * 2 * PASO + 800, () => { this.pagaLado(m); for (const id of M.ord) if (G.esBJ(this.vals(M.H[id][0].c))) M.H[id][0].fin = M.H[id][0].bj = 1; if (G.vbj(M.D[0][0]) === 11) { this.fase(m, 'seguro', 12000); this.en(m, 12000, () => this.asoma(m)); for (const id of M.ord) if (!M.as.includes(duen(id))) M.seg[id] = 0; if (M.ord.every(x => M.seg[x] !== undefined)) this.asoma(m); } else this.asoma(m); });
   }
   /** Perfect Pairs y 21+3: se pagan al terminar el reparto, sin tocar la carta tapada ni la mano principal */
   pagaLado(m) {
@@ -159,7 +162,7 @@ export class Partida {
   puedeBJ(id, m) { const M = this.M[m], r = {}; if (M.fase === 'seguro') { if (M.H[id] && M.seg[id] === undefined) { r.vseg = misManos(M.H, id).reduce((s, q) => s + M.H[q][0].ap / 2, 0); r.seguro = this.J[id].fichas >= r.vseg; r.sinseguro = true; } return r; } if (M.fase !== 'turnos' || M.tu?.id !== id) return r; const H = M.H[M.tu.q], h = H[M.tu.k], f = this.J[id].fichas; r.pide = r.planta = true; r.dobla = h.c.length === 2 && f >= h.ap; r.divide = h.c.length === 2 && G.vbj(h.c[0][0]) === G.vbj(h.c[1][0]) && H.length < 4 && f >= h.ap; r.rinde = h.c.length === 2 && H.length === 1; return r; }
   /** de: la mano que veía quien tocó { q, k, n cartas }. Si ya no es esa, el toque llegó tarde y no cuenta */
   jugadaBJ(id, x, m, de) {
-    const M = this.M[m]; if (de?.q !== undefined && M.fase !== 'seguro' && (de.q !== M.tu?.q || de.k !== M.tu.k || de.n !== M.H[de.q]?.[de.k]?.c.length)) return; if (!M.H[id] || !this.puedeBJ(id, m)[x]) return x === 'dobla' || x === 'divide' || x === 'seguro' || x === 'rinde' ? 'No se puede en este momento.' : undefined;
+    if (!JUGADAS_BJ.has(x)) return; const M = this.M[m]; if (de?.q !== undefined && M.fase !== 'seguro' && (de.q !== M.tu?.q || de.k !== M.tu.k || de.n !== M.H[de.q]?.[de.k]?.c.length)) return; if (!M.H[id] || !this.puedeBJ(id, m)[x]) return x === 'dobla' || x === 'divide' || x === 'seguro' || x === 'rinde' ? 'No se puede en este momento.' : undefined;
     if (x === 'seguro' || x === 'sinseguro') { for (const q of misManos(M.H, id)) { const v = x === 'seguro' ? M.H[q][0].ap / 2 : 0; if (v) this.gasta(id, v); M.seg[q] = v; } this.marca(m); if (M.ord.every(q => M.seg[q] !== undefined)) this.en(m, 500, () => this.asoma(m)); return; }
     const k = M.tu.k, H = M.H[M.tu.q], h = H[k]; if (x === 'planta') h.fin = 1; if (x === 'rinde') { h.ap /= 2; h.rinde = h.fin = 1; this.cobra(id, h.ap); this.avisa({ e: 'rinde', id, v: h.ap }); } if (x === 'dobla') { this.gasta(id, h.ap); h.ap *= 2; h.dob = 1; h.c.push(this.carta(this.saca(m))); h.fin = 1; } if (x === 'pide') { h.c.push(this.carta(this.saca(m))); if (G.sumaBJ(this.vals(h.c)).t >= 21) h.fin = 1; }
     if (x === 'divide') { this.gasta(id, h.ap); const c = h.c.pop(), as = G.vbj(c[0]) === 11 ? 1 : 0; h.div = 1; const n = { c: [c], ap: h.ap, div: 1 }; if (as) h.ases = n.ases = 1; H.splice(k + 1, 0, n); }
