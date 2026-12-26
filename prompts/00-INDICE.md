@@ -15,6 +15,11 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 09 | [Trabajos y bots](09-trabajos-y-bots.md) | Tres trabajos mejorados, dos nuevos y más gente |
 | 10 | [Celular](10-celular.md) | Que se juegue como un juego hecho para el teléfono |
 | 11 | [Fichas, historial y sonido](11-fichas-historial-y-sonido.md) | Barra de apuestas, estadísticas de baccarat y golpes reales de la bola |
+| 12 | [Sólo horizontal](12-solo-horizontal-y-asientos.md) | Teléfono siempre acostado, asientos a la vista y tablas que no tapan |
+| 13 | [Calidad nítida](13-calidad-nitida.md) | Cartas claras en todos los teléfonos, sin que la calidad baje sola |
+| 14 | [Negocios](14-negocios.md) | Dinero que se genera siempre, también con el juego cerrado |
+| 15 | [Pueblo y locales](15-pueblo-y-locales.md) | Taxi y eléctrica con local, malecón, muelle y sin bots en el casino |
+| 16 | [Trabajos divertidos](16-trabajos-divertidos.md) | Taquería, autolavado y paquetería desde cero, más nevería y pesca |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

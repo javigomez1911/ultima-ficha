@@ -18,7 +18,7 @@ export class Sala {
   llave(cod) { return idDe(this.clave + '|' + cod) + idDe(cod + '|' + this.clave + 'x'); }
   soy(cod) { this.cod = cod; this.k = this.llave(cod); this.yo = idDe(this.k); this.on.yo?.(this.yo); }
   solo() { this.soy('SOLO'); this.abre(); }
-  abre() { this.off = -performance.now(); this.P = new Partida(0, { bots: true, mundo: lee('uf-mundo-' + this.cod) }); this.P.entra(this.yo, this.ficha, cuenta(this.clave)); }
+  abre() { this.off = -performance.now(); this.P = new Partida(0, { hist: true, mundo: lee('uf-mundo-' + this.cod) }); this.P.entra(this.yo, this.ficha, cuenta(this.clave)); }
   /** Entra al pueblo con ese nombre. Si nadie lo tiene abierto, lo abre. */
   async mundo(cod) { this.soy(cod); const r = this.pega(new Red(this.yo)); const q = await r.mundo(cod); if (this.fin) return r.cierra(); if (q === 'abre') { this.abre(); this.on.red?.(r.lista); } else this.hola(); return q; }
   hola() { if (this.fin || this.P) return; const r = this.red; r.manda({ t: 'hola', k: this.k, c: cuenta(this.clave), ...this.ficha }, r.anf); clearTimeout(this.th); this.th = setTimeout(() => { if (this.red === r && !this.g) this.hola(); }, 2000); }
@@ -26,7 +26,7 @@ export class Sala {
   pega(r) {
     this.red = r; r.on.lista = () => { if (this.P) for (const x of r.lista) if (x.id === r.id) x.j = this.yo; this.on.red?.(r.lista); };
     r.on.msj = (id, d) => this.recibe(id, d); r.on.voz = (id, f) => this.on.voz?.(id, f); r.on.muda = () => this.muda();
-    r.on.cambio = (j, soy) => { this.mejor = -1e15; if (soy) { const t = this.reloj(), P = this.P = Partida.hereda(this.g || { J: [], dueno: null }, this.v, t, { bots: true }); if (!P.J[this.yo]) P.entra(this.yo, this.ficha, cuenta(this.clave)); const viv = new Set(r.lista.map(x => x.j)); viv.add(this.yo); for (const k in P.J) { if (P.J[k].bot) continue; if (!viv.has(k)) P.sale(k); else P.J[k].aqui = true; } } this.on.aviso?.('Quien repartía se fue. Sigue la noche; lo apostado se devolvió.'); };
+    r.on.cambio = (j, soy) => { this.mejor = -1e15; if (soy) { const t = this.reloj(), P = this.P = Partida.hereda(this.g || { J: [], dueno: null }, this.v, t); if (!P.J[this.yo]) P.entra(this.yo, this.ficha, cuenta(this.clave)); const viv = new Set(r.lista.map(x => x.j)); viv.add(this.yo); for (const k in P.J) { if (P.J[k].bot) continue; if (!viv.has(k)) P.sale(k); else P.J[k].aqui = true; } } this.on.aviso?.('Quien repartía se fue. Sigue la noche; lo apostado se devolvió.'); };
     r.on.sale = j => { if (this.P && j) this.P.sale(j); if (j) this.on.sale?.(j); }; return r;
   }
   /** Se abrió otro pueblo con el mismo nombre: hay que juntarse */
@@ -46,7 +46,7 @@ export class Sala {
   /** Manda la partida completa a alguien que acaba de llegar */
   ms(j, id, ya) { const m = {}; for (const k in MESAS) m[k] = this.P.vista(k, j); this.red.manda({ t: 'e', h: this.P.t, g: this.P.gente(), m, ya }, id); }
   /** Lo tuyo se guarda en este aparato: sirve en cualquier pueblo y la próxima vez que entres */
-  guarda(ya) { const n = performance.now(); if (!ya && n - (this.tg || -9e9) < 900) { this.pend ??= setTimeout(() => { this.pend = null; this.guarda(true); }, 950); return; } this.tg = n; const g = this.P ? this.P.gente() : this.g, j = g?.J.find(x => x.id === this.yo); if (!j) return; const e = { fichas: j.fichas + (j.ej || 0), pesos: j.pesos, exp: j.exp, racha: j.racha, turnos: j.turnos, max: j.max, rev: j.rev, cu: Date.now() }; if (nube.on) nube.pon(e); else if (!this.nub) pon(KC, e); pon('uf-mundo-' + this.cod, { dueno: g.dueno, pozo: g.pozo }); }
+  guarda(ya) { const n = performance.now(); if (!ya && n - (this.tg || -9e9) < 900) { this.pend ??= setTimeout(() => { this.pend = null; this.guarda(true); }, 950); return; } this.tg = n; const g = this.P ? this.P.gente() : this.g, j = g?.J.find(x => x.id === this.yo); if (!j) return; const e = { fichas: j.fichas + (j.ej || 0), pesos: j.pesos, exp: j.exp, racha: j.racha, turnos: j.turnos, max: j.max, rev: j.rev, neg: j.neg, ca: j.ca, nc: j.nc, nk: j.nk, nx: j.nx, cu: Date.now() }; if (nube.on) nube.pon(e); else if (!this.nub) pon(KC, e); pon('uf-mundo-' + this.cod, { dueno: g.dueno, pozo: g.pozo }); }
   tic() {
     this.red?.latido(); const P = this.P; if (!P) return; P.tic(this.reloj()); const s = P.sucio, now = performance.now();
     if (s.size || now - this.ult > 2000) { this.ult = now; const l = [...s].filter(k => k !== 'J'), hj = s.has('J'), g = hj ? P.gente() : null; s.clear(); if (hj) { this.g = copia(g); this.guarda(); this.on.gente(this.g); } for (const k of l) { this.v[k] = copia(P.vista(k, this.yo)); this.on.mesa(k, this.v[k], false); }

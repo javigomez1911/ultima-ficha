@@ -1,6 +1,6 @@
 # La Última Ficha
 
-Un casino en 3D dentro de un pueblo chico y abierto, para jugar con amigos (hasta ocho por pueblo). Dos mesas de ruleta, blackjack con Pares y 21+3, baccarat y Texas Hold'em contra el dealer con Trips y jackpot progresivo, una de límite bajo y otra de límite alto, y Crazy Time con sus cuatro shows. En el pueblo hay cinco trabajos: taquería, autolavado, paquetería, taxi y electricista.
+Un casino en 3D dentro de un pueblo chico y abierto, para jugar con amigos (hasta ocho por pueblo). Dos mesas de ruleta, blackjack con Pares y 21+3, baccarat y Texas Hold'em contra el dealer con Trips y jackpot progresivo, una de límite bajo y otra de límite alto, y Crazy Time con sus cuatro shows. En el pueblo hay siete trabajos (taquería, autolavado, paquetería en motoneta, taxi, electricista, nevería y pesca) y nueve negocios que ganan pesos solos, también con el juego cerrado. En celular se juega siempre en horizontal.
 
 **Jugar:** https://javigomez1911.github.io/ultima-ficha/ o doble clic en `JUGAR.cmd`, que abre una ventana aparte con la tarjeta gráfica potente.
 
@@ -23,7 +23,9 @@ Las partidas corren entre los aparatos de quienes juegan, así que el servidor n
 | `src/sidebets.js` | Pares y 21+3; los pagos se cambian en `SIDE_BET_PAYOUTS` |
 | `src/holdem.js` | Mejor mano de siete, Trips y jackpot, por asiento |
 | `src/crazymath.js` | Rueda de 54, Top Slot y los cuatro shows, sin gráficos |
-| `src/reglas.js`, `src/sim.js`, `src/bots.js` | Reglas, partida completa y clientes del casino |
+| `src/reglas.js`, `src/sim.js` | Reglas y partida completa |
+| `src/negocios.js`, `src/negociosz.js` | Negocios que ganan solos y su ventana |
+| `src/taqueria.js`, `src/trabajos.js`, `src/moto.js`, `src/nieve.js`, `src/pesca.js` | Los siete trabajos |
 | `src/red.js`, `src/sala.js` | Conexión directa entre aparatos; si se va quien reparte, sigue otra persona |
 | `src/mundo.js`, `src/panos.js`, `src/mesas.js`, `src/crazy.js`, `src/gente.js`, `src/trabajos.js` | Lo que se ve |
 | `src/app.js`, `src/panelz.js` | Interfaz y controles |
@@ -36,7 +38,7 @@ node herramientas/construye.mjs
 node herramientas/servidor.mjs 8140 publico
 ```
 
-Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el servidor encendido: `invitado.mjs` (dos personas con clics), `cuentas.mjs` (una cuenta en dos aparatos), `show.mjs` (Crazy Time) y `trabajos.mjs tacos|autos|cajas|taxi|luz`.
+Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el servidor encendido: `invitado.mjs` (dos personas con clics), `cuentas.mjs` (una cuenta en dos aparatos), `show.mjs` (Crazy Time) y `trabajos.mjs tacos|autos|cajas|taxi|luz|nieve|pesca`, `asientos.mjs` (monitos y tachas en cada mesa), `horizontal.mjs` (girar el teléfono, calidad y negocios) y `tope.mjs` (Crazy Time sin límite).
 
 ## Barra de apuestas, historial y sonido de la ruleta
 
@@ -44,4 +46,4 @@ Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el se
 - **Baccarat:** `src/caminos.js` lleva las cuentas y los cinco caminos (plato, grande, ojo grande, chico y cucaracha). El historial se borra al cambiar de zapato.
 - **Ruleta:** la bola sólo suena cuando golpea: juntas de la pista, rombo y separadores, en el momento en que se ven. No hay ruido continuo.
 - **Crazy Time:** el retorno de cada casilla es el que se publica del juego real (94.3 % a 96.1 %) y una prueba lo calcula.
-- **Probar la barra:** `node pruebas/barra.mjs`, `node pruebas/barra.mjs 390x844`.
+- **Probar la barra:** `node pruebas/barra.mjs`, `node pruebas/barra.mjs 844x390`.

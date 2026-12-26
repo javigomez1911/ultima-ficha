@@ -28,3 +28,13 @@ Tic de cada clavija, carretes, fanfarria de show, disparo, rebotes y monedas. To
 
 ## Comprobación
 Conteo exacto de casillas, un millón de rondas contra la tabla de retorno, cada show jugado completo en pantalla y la casilla bajo el puntero igual a la sorteada.
+
+## Ajuste: sin límite de apuesta
+
+Cada quien apuesta lo que quiera, hasta donde le alcancen sus fichas.
+
+- El mínimo es 1 ficha por casilla y no hay máximo. La única regla es tener las fichas.
+- Las cinco fichas se acomodan al saldo al abrir cada ronda, de 1 hasta 5 millones, y no cambian a media apuesta.
+- `Otra cantidad` deja escribir una ficha del tamaño que sea.
+- El monto va debajo del nombre de la casilla y nunca lo tapa.
+- Los pagos y las probabilidades no cambian.

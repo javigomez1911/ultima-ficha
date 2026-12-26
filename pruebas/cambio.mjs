@@ -1,5 +1,5 @@
-// Al cambiar de mesa no debe quedar nada de la anterior. node pruebas/cambio.mjs [390x844]
-import { abre, pagina, foto, ok, mal, errores } from './nav.mjs'; const [, , vp = '390x844'] = process.argv, [w, h] = vp.split('x').map(Number), b = await abre(), p = await pagina(b, 'J', { cal: 'baja', vp: { width: w, height: h }, toque: w < 900 });
+// Al cambiar de mesa no debe quedar nada de la anterior. node pruebas/cambio.mjs [844x390]
+import { abre, pagina, foto, ok, mal, errores } from './nav.mjs'; const [, , vp = '844x390'] = process.argv, [w, h] = vp.split('x').map(Number), b = await abre(), p = await pagina(b, 'J', { vp: { width: w, height: h }, toque: w < 900 });
 await p.click('#solo'); await p.waitForFunction(() => UF.modo === 'juego'); await p.evaluate(() => { UF.sala.accion({ a: 'lugar', l: 'casino' }); UF.sala.P.J[UF.yo].fichas = 90000; }); await p.waitForTimeout(1200);
 const ve = q => p.evaluate(q => { const e = document.querySelector(q); return !!e && e.checkVisibility() && e.getBoundingClientRect().width > 0; }, q); let ant = 'inicio';
 for (const m of ['c', 'z', 'r', 'z', 'c2', 'b', 'r2', 'h', 'c', 'h2', 'z', 'b2', 'z']) {

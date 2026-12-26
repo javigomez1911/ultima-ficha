@@ -1,10 +1,9 @@
 # Puerto Escaso: calle principal (x), avenida al sur (z), casino al fondo de la avenida
 AB = .13; tonos = lambda h, k: '#%02x%02x%02x' % tuple(int(max(0, min(255, int(h[i:i + 2], 16) * k))) for i in (1, 3, 5))
-suelo(-60, -5, 60, 5, 0, 'asfalto'); suelo(-3.6, 5, 3.6, 58, 0, 'asfalto')
+suelo(-60, -5, 60, 5, 0, 'asfalto'); suelo(-3.6, 5, 3.6, 57, 0, 'asfalto')
 for a, b in ((-60, -90), (60, 90)): suelo(min(a, b), -5, max(a, b), 5, 0, 'asfalto')
-suelo(-3.6, 58, 3.6, 80, 0, 'asfalto')
 def acera(x0, z0, x1, z1, m='banqueta'): caja(x0, 0, z0, x1, AB, z1, m, sin='B'); PISO.append([x0, z0, x1, z1, AB])
-acera(-60, -8.5, -15, -5); acera(15, -8.5, 22, -5); acera(42, -8.5, 60, -5); acera(-60, 5, -3.6, 8.5); acera(3.6, 5, 60, 8.5); acera(-6.5, 8.5, -3.6, 58); acera(3.6, 8.5, 6.5, 58)
+acera(-60, -8.5, -15, -5); acera(15, -8.5, 22, -5); acera(42, -8.5, 60, -5); acera(-60, 5, -3.6, 8.5); acera(3.6, 5, 60, 8.5); acera(-6.5, 8.5, -3.6, 57); acera(3.6, 8.5, 6.5, 57)
 caja(-15, 0, -14, 15, AB, -5, 'adoquin', sin='B'); PISO.append([-15, -14, 15, -5, AB]); caja(22, 0, -20, 42, .05, -5, 'concreto', sin='B'); PISO.append([22, -20, 42, -5, .05])
 for x0, x1, z in ((-60, -15, -5), (15, 22, -5), (42, 60, -5), (-60, -3.6, 5), (3.6, 60, 5), (-15, 15, -5)): s = .16 if z < 0 else -.16; caja(x0, AB, z - s, x1, AB + .015, z, 'granito', peso=.6)
 # rayas
@@ -12,10 +11,10 @@ for x in range(-88, 88, 5): (caja(x, 0, -.07, x + 2.6, .004, .07, 'pintura', '#d
 for z in range(14, 78, 5): caja(-.06, 0, z, .06, .004, z + 2.4, 'pintura', '#d9d6cc', sin='B')
 for i in range(9): caja(-3.4 + i * .8, 0, 5.6, -3.0 + i * .8, .004, 8.2, 'pintura', '#d9d6cc', sin='B')
 for i in range(12): caja(-3.8 + i * .7, 0, -4.7, -3.45 + i * .7, .004, 4.7, 'pintura', '#c9c5ba', sin='B') if i % 2 == 0 else 0
-for x0, z0, x1, z1 in ((-90, -40, -60, -5), (60, -40, 90, -5), (-90, 5, -60, 60), (60, 5, 90, 60), (-60, -40, 60, -20), (-60, 58, -3.6, 80), (3.6, 58, 60, 80), (-60, 18.5, -16.5, 58), (16.5, 18.5, 60, 58), (15, -20, 22, -8.5), (-18, -20, -15, -8.5), (42, -20, 43, -8.5)): suelo(x0, z0, x1, z1, .01, 'pasto')
+for x0, z0, x1, z1 in ((-90, -40, -60, -5), (60, -40, 90, -5), (-90, 5, -60, 60), (60, 5, 90, 60), (-60, -40, 60, -20), (-60, 18.5, -16.5, 57), (16.5, 18.5, 60, 57), (42, -20, 43, -8.5)): suelo(x0, z0, x1, z1, .01, 'pasto')
 suelo(-8, 8.5, -6.5, 20.5, .02, 'concreto'); suelo(6.5, 8.5, 8, 20.5, .02, 'concreto'); suelo(-20, 8.5, -18, 18.5, .02, 'pasto'); suelo(18, 8.5, 20, 18.5, .02, 'pasto')
 # --- faroles
-FAR = [(x, -6) for x in (-52, -39, -26, 18.5, 49)] + [(x, 6) for x in (-46, -33, -20, -6.2, 6.2, 20, 33, 46)] + [(s * 4.4, z) for z in (17, 29, 41, 53) for s in ((-1) ** int(z // 12),)]
+FAR = [(x, -6) for x in (-52, -39, -27, 14.2, 49)] + [(x, 6) for x in (-46, -33, -20, -6.2, 6.2, 20, 33, 46)] + [(s * 4.4, z) for z in (17, 29, 41, 53) for s in ((-1) ** int(z // 12),)]
 def farol(x, z):
     torno(x, AB, z, [(.16, 0), (.16, .12), (.1, .2), (.08, .7), (.055, .8), (.045, 3.3), (.07, 3.36), (.05, 3.42)], 'hierro', n=14); torno(x, AB + 3.42, z, [(.06, 0), (.15, .1), (.19, .42)], 'e_lampara', n=8); torno(x, AB + 3.84, z, [(.23, 0), (.2, .06), (.07, .18), (.03, .3), (.001, .34)], 'hierro', n=8); luz(x, AB + 3.6, z, 330, (1, .7, .42), .2); COL.append([x - .12, z - .12, x + .12, z + .12, 4])
 for x, z in FAR: farol(x, z)
@@ -41,18 +40,19 @@ for i, (x, z, W, d, pisos, col, num, _) in enumerate(PL['CASAS']):
     if pisos > 1:
         if i % 2: alt = [(du - .5, 3.95, du + .5, 6.0), (v0, 4.5, v1, 5.9)]
         else: alt = [(du - .55, 4.5, du + .55, 5.9), (v0, 4.5, v1, 5.9)]
+        if pisos > 2: alt = [(u - .5, y, u + .5, y + 1.95) for y in (3.95, 7.05) for u in (W * .17, W * .5, W * .83)]
     f.muro(W, H, van + alt, 'pared', col); zc = tonos(col, .55)
     for a, b in ((0, du - .69), (du + .69, W)): f.c(a, 0, 0, b, .85, .035, 'pared', zc)
-    puerta(f, du - .55, du + .55, 2.45, TP[i % 5], .12); f.c(du - .75, 0, 0, du + .75, .12, .35, 'granito'); lz = rg.random(4) < .62; ventana(f, v0, 1.0, v1, 2.45, lz[0], True)
+    puerta(f, du - .55, du + .55, 2.45, TP[i % 5], .12); f.c(du - .75, 0, 0, du + .75, .12, .35, 'granito'); lz = rg.random(8) < .62; ventana(f, v0, 1.0, v1, 2.45, lz[0], True)
     for q, a in enumerate(alt):
         ventana(f, *a, lz[1 + q], False)
-        if a[1] < 4.2:
-            f.c(a[0] - .4, 3.82, 0, a[2] + .4, 3.95, .8, 'pintura', '#e9dfca')
-            for k in range(14): u = a[0] - .36 + k * (a[2] - a[0] + .72) / 13; f.c(u - .01, 3.95, .74, u + .01, 4.85, .76, 'hierro', peso=.5)
-            f.c(a[0] - .4, 4.85, .72, a[2] + .4, 4.89, .78, 'hierro', peso=.5)
-            for u in (a[0] - .38, a[2] + .38): f.c(u - .012, 4.85, 0, u + .012, 4.89, .76, 'hierro', peso=.5); [f.c(u - .01, 3.95, n - .01, u + .01, 4.85, n + .01, 'hierro', peso=.5) for n in (.15, .35, .55)]
+        if a[1] < 4.2 or pisos > 2:
+            y0 = a[1]; f.c(a[0] - .4, y0 - .13, 0, a[2] + .4, y0, .8, 'pintura', '#e9dfca')
+            for k in range(14): u = a[0] - .36 + k * (a[2] - a[0] + .72) / 13; f.c(u - .01, y0, .74, u + .01, y0 + .9, .76, 'hierro', peso=.5)
+            f.c(a[0] - .4, y0 + .9, .72, a[2] + .4, y0 + .94, .78, 'hierro', peso=.5)
+            for u in (a[0] - .38, a[2] + .38): f.c(u - .012, y0 + .9, 0, u + .012, y0 + .94, .76, 'hierro', peso=.5); [f.c(u - .01, y0, n - .01, u + .01, y0 + .9, n + .01, 'hierro', peso=.5) for n in (.15, .35, .55)]
     # remate: teja o pretil
-    if i % 3 == 0:
+    if i % 3 == 0 and pisos < 3:
         n = f.N; a = f.p(-.15, H + .42, -.5); v = n * .95 + np.array((0, -.42, 0)); L = np.linalg.norm(v); cuad(a + n * .95 + np.array((0, -.42, 0)), f.U, -v / L, W + .3, L, 'teja'); f.c(-.15, H - .1, 0, W + .15, H - .02, .42, 'tabla', '#a08060'); f.muro(W, H + .45, [], 'pared', col, n=-.5, h0=H)
         for k in range(int(W / .6) + 1): f.c(k * .6 - .04 + .05, H - .18, 0, k * .6 + .04 + .05, H - .08, .38, 'tabla', '#8a6a4c')
     else: f.c(-.02, H - .06, -.02, W + .02, H + .02, .1, 'pintura', '#efe6d2'); f.c(0, H, -.18, W, H + .55, 0, 'pared', col); f.c(-.03, H + .55, -.22, W + .03, H + .62, .05, 'pintura', '#efe6d2')
@@ -101,9 +101,9 @@ def arbol(x, z, h=4.6, y=AB):
         v = rg.normal(size=3); v /= np.linalg.norm(v); r = rg.uniform(.6, 1); c = np.array((cx, cy + 1.1, cz)) + v * np.array((1.65, 1.25, 1.65)) * r; n = v + rg.normal(size=3) * .35; n /= np.linalg.norm(n); a = np.cross(n, (0, 1, .1)); a /= np.linalg.norm(a); b = np.cross(n, a); s = rg.uniform(.45, .7); q = len(V); V += [c - a * s - b * s, c + a * s - b * s, c + a * s + b * s, c - a * s + b * s]; U += [(0, 0), (1, 0), (1, 1), (0, 1)]; F.append((q, q + 1, q + 2, q + 3))
     malla('h', V, F, U, 'copa')
 for x in (-12, -7, 7, 12): palma(x, -7.2, rg.uniform(5.6, 6.8)); caja(x - .55, AB, -7.75, x + .55, AB + .3, -6.65, 'granito')
-for x, z in ((-49, 6.1), (-29, -6.1), (27, 6.1), (52, -6.1), (-42, -6.1), (40, 6.1)): arbol(x, z)
+for x, z in ((-49, 6.1), (-29, -6.1), (31.5, 6.1), (52, -6.1), (-42, -6.1), (40, 6.1)): arbol(x, z)
 for z in (23, 35, 47): arbol(-4.7 if z != 35 else 4.7, z)
-for x, z in ((-70, 9), (-68, -10), (-78, -12), (-80, 14), (70, 10), (68, -11), (79, -9), (82, 12), (-9, 66), (10, 65), (-15, 72), (16, 74), (18.5, -13), (-16.4, -13), (19, -17), (0, 86), (-7, 84), (8, 85)): arbol(x, z, rg.uniform(5, 7.5), 0)
+for x, z in ((-70, 9), (-68, -10), (-78, -12), (-80, 14), (70, 10), (68, -11), (79, -9), (82, 12), (18.5, -17.5), (-24, 63), (24, 63), (-33, 61), (33, 61)): arbol(x, z, rg.uniform(5, 7.5), 0)
 # --- Taquería El Compadre
 f = Fren(18, 8.5, 'N'); W, H = 10, 4.3; f.muro(W, H, [(1, 1.0, 9, 3.1)], 'pared', '#d8472f'); f.vano(1, 1.0, 9, 3.1, .25, 'pared', '#f0e2c4'); f.c(0, 0, 0, W, .95, .03, 'azulejo'); f.c(.8, .95, -.6, 9.2, 1.02, .25, 'acero'); f.c(0, H, -.2, W, H + .5, 0, 'pared', '#d8472f'); f.c(-.03, H + .5, -.23, W + .03, H + .57, .04, 'pintura', '#efe6d2')
 f.c(0, 3.12, 0, W, 3.17, 1.5, 'lamina', '#e04a34'); [f.c(u - .02, 2.75, .02, u + .02, 3.12, .06, 'hierro') for u in (.3, 5, 9.7)]
@@ -129,17 +129,86 @@ for x in (28, 36):
     for z in (-15.4, -11): caja(x - 1.6, 3.4, z - .1, x + 1.6, 3.48, z + .1, 'blanco'); techo(x - 1.55, z - .08, x + 1.55, z + .08, 3.395, 'e_blanco'); luz(x, 3.35, z, 130, (.92, .97, 1), tipo='AREA', tam=(3, .16), dir=(0, -1, 0))
     caja(x - 1.4, .052, -13.7, x + 1.4, .058, -13.3, 'hierro'); pon('garden_hose_wall_mounted_01', x + 2.6, 1.0, -17.3, 0, 1, meta=2500); pon('wooden_bucket_01', x - 2.7, .05, -16.3, 0, 1, meta=1200); pon('plastic_bottle_gallon', x - 2.3, .05, -16.6, 0, 1, meta=900)
 pon('WetFloorSign_01', 32, .05, -9.7, .3, 1, meta=800); pon('utility_box_01', 22.6, .05, -15, PI / 2, 1, True, 1500)
+# --- Sitio Mirador (taxis)
+f = Fren(15.1, -8.5, 'S'); W, H = 6.7, 4.1; V_ = '#2c7d58'; f.muro(W, H, [(.5, 1.0, 3.5, 2.9), (4.1, .12, 6.3, 2.9)], 'pared', V_); f.vano(.5, 1.0, 3.5, 2.9, .25, 'pared', '#f4ead2'); f.vano(4.1, .12, 6.3, 2.9, .2, 'pared', '#f4ead2'); f.c(4.1, 1.75, -.24, 6.3, 2.9, -.18, 'cortina'); f.c(0, .0, 0, 4.0, .8, .03, 'pared', '#f4efdf'); f.c(6.4, 0, 0, W, .8, .03, 'pared', '#f4efdf'); f.c(0, .8, 0, 4.0, .9, .035, 'pintura', '#1b1512'); f.c(.35, .95, -.5, 3.65, 1.03, .22, 'tabla'); f.c(0, H, -.2, W, H + .5, 0, 'pared', V_); f.c(-.03, H + .5, -.23, W + .03, H + .57, .04, 'pintura', '#efe6d2')
+f.c(.1, 3.02, 0, 6.6, 3.07, 1.35, 'lamina', '#f0c23a'); [f.c(u - .02, 2.7, .02, u + .02, 3.02, .06, 'hierro') for u in (.3, 3.8, 6.4)]
+caja(15.1, 0, -13, 21.8, .06, -8.75, 'mosaico', sin='B'); b = Fren(15.1, -13, 'S'); b.muro(6.7, 3.4, [], 'pared', '#efe5cc'); caja(15.1, 0, -13, 15.25, 3.4, -8.75, 'pared', '#efe5cc'); caja(21.65, 0, -13, 21.8, 3.4, -8.75, 'pared', '#efe5cc'); techo(15.1, -13, 21.8, -8.5, 3.4, 'yeso'); caja(15.1, 0, -20, 21.8, H, -13.1, 'pared', '#23694a', sin='S', peso=.3); suelo(15.1, -20, 21.8, -8.7, H, 'concreto')
+caja(17, 3.3, -10.9, 19.6, 3.38, -10.65, 'blanco'); techo(17.05, -10.87, 19.55, -10.68, 3.295, 'e_blanco'); luz(18.3, 3.25, -10.7, 150, (1, .94, .82), tipo='AREA', tam=(2.5, .2), dir=(0, -1, .1)); luz(18.4, 2.95, -7.6, 60, (1, .86, .6), tipo='AREA', tam=(5, .3), dir=(0, -1, 0))
+b.c(.6, 1.25, .01, 3.2, 2.75, .05, 'tabla', '#a77a4c'); b.c(3.8, 1.5, .01, 5.6, 2.3, .05, 'tabla', '#7c5533'); [b.c(4.0 + k * .28, 2.0 - .28 * j, .05, 4.05 + k * .28, 2.12 - .28 * j, .08, 'laton') for k in range(6) for j in (0, 1)]; pon('modern_arm_chair_01', 20.4, .06, -12, .4, 1, meta=2200) if os.path.exists(PH + 'm/modern_arm_chair_01') else 0; pon('potted_plant_04', 15.8, .06, -12.4, 0, 3, meta=1500)
+pon('painted_wooden_bench', 16.7, AB, -7.9, 0, .8, True, 1800); pon('metal_trash_can', 15.4, AB, -7.7, 0, 1, True, 1200)
+# --- Eléctrica Don Volta
+f = Fren(-26, -8.5, 'S'); W, H = 10.9, 4.5; f.muro(W, H, [(.7, .12, 10.2, 3.2)], 'pared', '#2f5f9c'); f.vano(.7, .12, 10.2, 3.2, .3, 'pared', '#f0c23a'); f.c(0, 0, 0, .7, 1.0, .035, 'pared', '#f0c23a'); f.c(10.2, 0, 0, W, 1.0, .035, 'pared', '#f0c23a'); f.c(.7, 2.98, -.26, 10.2, 3.2, -.05, 'cortina'); f.c(0, H, -.2, W, H + .5, 0, 'pared', '#2f5f9c'); f.c(-.03, H + .5, -.23, W + .03, H + .57, .04, 'pintura', '#efe6d2')
+caja(-26, 0, -12.5, -15.1, AB, -8.5, 'concreto', sin='B'); PISO.append([-26, -12.5, -15.1, -8.5, AB]); b = Fren(-26, -12.5, 'S'); b.muro(10.9, 3.6, [], 'pared', '#dfe3df'); b.c(0, 0, 0, 10.9, 1.05, .02, 'pared', '#8fa9bd'); caja(-26, 0, -12.5, -25.85, 3.6, -8.8, 'pared', '#dfe3df'); caja(-15.25, 0, -12.5, -15.1, 3.6, -8.8, 'pared', '#dfe3df'); techo(-26, -12.5, -15.1, -8.5, 3.6, 'yeso'); caja(-26, 0, -20, -15.1, H, -12.6, 'pared', '#264e80', sin='S', peso=.3); suelo(-26, -20, -15.1, -8.7, H, 'concreto')
+for x in (-23.2, -18.6): caja(x - 1.1, 3.4, -10.7, x + 1.1, 3.48, -10.5, 'blanco'); techo(x - 1.05, -10.68, x + 1.05, -10.52, 3.395, 'e_blanco'); luz(x, 3.35, -10.4, 130, (.93, .97, 1), tipo='AREA', tam=(2.1, .2), dir=(0, -1, -.25))
+pon('steel_frame_shelves_01', -20.9, AB, -12.2, 0, .1, meta=2200); [pon('cardboard_box_01', -25.2 + rg.uniform(0, .4), AB + .42 * (k // 2), -11.8 + .5 * (k % 2), rg.uniform(0, 3), .8, meta=500) for k in range(4)]; pon('utility_box_01', -15.7, AB, -9.6, -PI / 2, .9, False, 1500); pon('power_box_01', -16.3, 1.5, -12.42, 0, 1.2, meta=900)
+def carrete(x, z, r, h, c):
+    torno(x, AB, z, [(.001, 0), (r, 0), (r, .06), (.001, .06)], 'tabla', '#c8a070', n=22); torno(x, AB + .06, z, [(r * .74, 0), (r * .74, h)], 'pintura', c, n=22); torno(x, AB + .06 + h, z, [(r, 0), (r, .06), (.08, .06), (.08, .01), (.001, .01)], 'tabla', '#c8a070', n=22)
+carrete(-25.1, -9.6, .42, .5, '#b3352c'); carrete(-24.2, -9.3, .34, .4, '#23272b'); carrete(-16.2, -11.4, .36, .42, '#2f7d4a')
+for x in (-27.0,): torno(x, 0, -6.0, [(.15, 0), (.1, 7.4), (.001, 7.41)], 'concreto', n=12); torno(x + .42, 5.2, -6.0, [(.001, 0), (.3, 0), (.3, .95), (.26, 1.05), (.001, 1.06)], 'acero', n=20); COL.append([x - .15, -6.15, x + .15, -5.85, 7])
+# --- Nevería Copo
+f = Fren(28, 8.5, 'N'); W, H = 8, 4.1; RO = '#ef9fb4'; f.muro(W, H, [(.7, 1.0, 7.3, 3.0)], 'pared', RO); f.vano(.7, 1.0, 7.3, 3.0, .25, 'pared', '#fff6e8'); [f.c(u * .5, 0, 0, u * .5 + .25, .92, .03, 'pintura', '#8fd3c4') for u in range(16)]; f.c(.5, .95, -.6, 7.5, 1.02, .25, 'marmol'); f.c(0, H, -.2, W, H + .5, 0, 'pared', RO); f.c(-.03, H + .5, -.23, W + .03, H + .57, .04, 'pintura', '#fff6e8')
+for u in range(12): f.c(.25 + u * .625, 3.05, 0, .25 + (u + 1) * .625, 3.1, 1.3, 'lamina', '#f7f2e6' if u % 2 else '#e8728f')
+caja(20, 0, 8.75, 28, .06, 13.5, 'mosaico', sin='B'); PISO.append([20, 8.75, 28, 13.5, .06]); b = Fren(28, 13.5, 'N'); b.muro(8, 3.4, [], 'azulejo', '#ffffff'); b.c(0, 1.25, 0, 8, 1.4, .01, 'pintura', '#e8728f'); caja(20, 0, 8.75, 20.15, 3.4, 13.5, 'pared', '#bfe6da'); caja(27.85, 0, 8.75, 28, 3.4, 13.5, 'pared', '#bfe6da'); techo(20, 8.5, 28, 13.5, 3.4, 'yeso'); caja(20, 0, 13.6, 28, H, 18.5, 'pared', '#cf7f95', sin='N', peso=.3); suelo(20, 8.7, 28, 18.5, H, 'concreto')
+for x in (22.4, 25.6): caja(x - 1, 3.3, 10.5, x + 1, 3.38, 10.75, 'blanco'); techo(x - .95, 10.52, x + .95, 10.73, 3.295, 'e_blanco'); luz(x, 3.25, 10.5, 115, (1, .95, .9), tipo='AREA', tam=(1.9, .2), dir=(0, -1, -.1))
+caja(21, 0, 12.7, 27, .92, 13.4, 'acero'); caja(23.94, 0, 9.2, 24.06, 1.02, 11.6, 'azulejo'); pon('potted_plant_04', 20.7, .06, 12.9, 0, 3, meta=1500)
+for x, z in ((21.4, 6.6), (26.6, 6.6)): pon('round_wooden_table_01', x, AB, z, 0, .62, True, 1500); [pon('plastic_monobloc_chair_01', x + math.cos(a) * .7, AB, z + math.sin(a) * .55, PI / 2 - a + PI, 1, meta=1500) for a in (.3, 2.6)]
+# --- Carrito de elotes
+ex, ez = 5.2, -8.2; caja(ex - .62, .5, ez - .36, ex + .62, 1.0, ez + .36, 'pintura', '#e2b13c'); caja(ex - .66, 1.0, ez - .4, ex + .66, 1.05, ez + .4, 'acero'); caja(ex - .63, .62, ez + .355, ex + .63, .72, ez + .37, 'pintura', '#b3352c'); COL.append([ex - .7, ez - .5, ex + .7, ez + .5, 1.1])
+for s in (-1, 1): torno(ex + s * .4, .32, ez + .4, [(.001, -.02), (.2, -.03), (.2, .03), (.001, .02)], 'negro', n=18, eje='z'); tubo([(ex + s * .5, 1.05, ez - .3), (ex + s * .5, 1.35, ez - .55)], .015, 'acero')
+torno(ex - .25, 1.05, ez, [(.001, .0), (.2, 0), (.22, .3), (.23, .32), (.19, .31), (.19, .25), (.001, .25)], 'acero', n=26); torno(ex, 1.05, ez, [(.02, 0), (.02, 1.35)], 'acero', n=8); luz(ex, 2.0, ez + .3, 26, (1, .82, .55), .05)
+for k in range(8): torno(ex, 2.25, ez, [(1.05, 0), (.55, .28), (.02, .42)], 'pintura', '#f7f2e6' if k % 2 else '#d8472f', n=3, ang=PI / 4, a0=k * PI / 4); torno(ex, 2.249, ez, [(.02, .42), (.55, .28), (1.05, 0)], 'pintura', '#d8c8a8', n=3, ang=PI / 4, a0=k * PI / 4)
+for k in range(5): torno(ex - .33 + k * .045, 1.29, ez + (k % 2) * .08, [(.001, 0), (.028, .02), (.03, .12), (.012, .2)], 'pintura', '#f0c94a', n=10)
+# --- Malecón, muelle y El Anzuelo
+MA = PL['PUEBLO']['malecon']; MX, M0, M1, MU, M2 = MA['x'], MA['z0'], MA['z1'], MA['mu'], MA['z2']
+caja(-MX, 0, M0, MX, AB, M1, 'adoquin', sin='B'); PISO.append([-MX, M0, MX, M1, AB]); caja(-90, -2, M1 - .3, 90, AB - .02, M1, 'concreto', sin='NAB', peso=.3); caja(-MX, AB, M1 - .5, MX, AB + .015, M1 - .2, 'granito', peso=.6)
+for a, b_ in ((-90, -MX), (MX, 90)): suelo(a, M0, b_, M1, .02, 'concreto', '#e6cf9f')
+for s in (-1, 1):
+    x0, x1 = sorted((s * 6.5, s * MX)); caja(x0, 0, M0 - .25, x1, 2.7, M0, 'pared', '#e9dcc0'); caja(x0, 0, M0, x1, .8, M0 + .04, 'pared', '#3f8f8c'); caja(x0, 2.7, M0 - .32, x1, 2.78, M0 + .07, 'pintura', '#efe6d2'); COL.append([x0, 54.5, x1, M0 + .02, 4]); X = s * MX; caja(X - .15, 0, M0, X + .15, 1.1, M1, 'pared', '#e9dcc0'); COL.append([X - .2, M0, X + .2, M1, 4])
+    n = int((MX - MU) / .42)  # balaustrada
+    for k in range(n): torno(s * (MU + .3 + k * .42), AB, M1 - .35, [(.07, 0), (.07, .06), (.04, .12), (.075, .3), (.045, .52), (.07, .58), (.07, .64)], 'yeso', '#fff4e0', n=8)
+    x0, x1 = sorted((s * MU, s * MX)); caja(x0, AB + .64, M1 - .47, x1, AB + .78, M1 - .23, 'yeso', '#fff4e0'); COL.append([x0, M1 - .5, x1, M1, 1.0]); caja(s * MU - .2, AB, M1 - .55, s * MU + .2, 1.25, M1 - .15, 'yeso', '#fff4e0'); COL.append([s * MU - .2, M1 - .55, s * MU + .2, M1 - .15, 1.3])
+    for z in (59.6, 63.2): farol(s * 15.4, z)
+    pon('painted_wooden_bench', s * 5.2, AB, 64.4, PI, 1, True, 1800); pon('planter_box_01', s * 13.4, AB, 57.9, 0, 1.2, True, 1500); palma(s * 16.0, 61.4, rg.uniform(5.6, 6.6))
+for x in (-2.7, -.9, .9, 2.7): torno(x, 0, 57.3, [(.11, 0), (.11, .62), (.13, .66), (.12, .74), (.001, .8)], 'hierro', n=14); COL.append([x - .12, 57.18, x + .12, 57.42, .8])
+z = M1
+while z < M2 - .01: caja(-MU, AB - .07, z + .012, MU, AB, z + .235, 'muelle', tonos('#c6ccc6', rg.uniform(.78, 1.12)), giro=False, sin='B', peso=.8); z += .25
+PISO.append([-MU, M1, MU, M2, AB]); caja(-MU + .1, -.12, M1, -MU + .3, AB - .07, M2, 'muelle', '#8a7258', peso=.3); caja(MU - .3, -.12, M1, MU - .1, AB - .07, M2, 'muelle', '#8a7258', peso=.3)
+for s in (-1, 1):
+    for z in np.arange(M1 + .8, M2 + .1, 3.0): torno(s * (MU + .06), -2.2, z, [(.13, 0), (.12, 3.2), (.13, 3.24), (.001, 3.28)], 'tronco', n=10)
+    for y in (.55, 1.02): tubo([(s * MU, y + AB - .03 * math.sin(PI * ((z - M1) % 3) / 3), z) for z in np.arange(M1, M2 - 2.4, .75)], .022, 'muelle', '#e8dcc0', n=6)
+    COL.append([s * MU - .1 if s > 0 else -MU - .1, M1, MU + .1 if s > 0 else -MU + .1, M2, 1.0])
+COL.append([-MU, M2 - .1, MU, M2 + .1, 1.0])
+for s, z in ((1, 72), (-1, 78), (1, 84)): torno(s * (MU - .18), AB, z, [(.05, 0), (.04, 2.5)], 'hierro', n=8); torno(s * (MU - .18), AB + 2.5, z, [(.05, 0), (.13, .08), (.16, .34)], 'e_lampara', n=8); torno(s * (MU - .18), AB + 2.84, z, [(.19, 0), (.06, .14), (.001, .2)], 'hierro', n=8); luz(s * (MU - .3), AB + 2.6, z, 330, (1, .72, .44), .16)
+def lancha(x, z, g, col, L=4.2):
+    c, s_ = math.cos(g), math.sin(g); V, UV, F = [], [], []; N_, K_ = 14, 8
+    for i in range(N_ + 1):
+        t = i / N_; an = .82 * min(1, 1.75 * math.sin(PI * (.5 + t / 2)) ** .55 if t > .25 else 1.0) * (1 if t < .99 else .06); al = .62 + .22 * t * t
+        for k in range(K_ + 1): q = (k / K_ - .5) * PI; px = (t - .5) * L; pz = math.sin(q) * an; py = al - math.cos(q) ** .7 * al * (1 - .35 * t * t); V.append((x + px * c - pz * s_, -1.25 + py, z + px * s_ + pz * c)); UV.append((t * 3, k / K_))
+    for i in range(N_):
+        for k in range(K_): a = i * (K_ + 1) + k; F += [(a, a + 1, a + K_ + 2, a + K_ + 1), (a + K_ + 1, a + K_ + 2, a + 1, a)]
+    malla('l', V, F, UV, 'pintura', col)
+    for t in (-.28, .12): caja(x + t * L - .13, -.82, z - .66, x + t * L + .13, -.76, z + .66, 'tabla', '#a77a4c') if abs(math.sin(g)) < .3 else caja(x - .66, -.82, z + t * L - .13, x + .66, -.76, z + t * L + .13, 'tabla', '#a77a4c')
+lancha(4.0, 75, PI / 2, '#d8472f'); lancha(-4.1, 70.5, -PI / 2, '#e2b13c'); lancha(-8.5, 80, .15, '#3f8f8c')
+f = Fren(8, 62, 'S'); W, H = 6, 3.3; AZ = '#4fa9b4'; f.muro(W, H, [(.6, 1.0, 5.4, 2.7)], 'pared', AZ); f.vano(.6, 1.0, 5.4, 2.7, .2, 'pared', '#f4ead2'); f.c(.4, .95, -.45, 5.6, 1.02, .28, 'muelle', '#e2c79c'); f.c(-.05, H, -.1, W + .05, H + .12, .1, 'pared', '#f4ead2'); f.c(.1, 2.82, 0, 5.9, 2.87, 1.2, 'lamina', '#f0c23a')
+caja(8, AB, 58.6, 14, AB + .04, 61.9, 'muelle', '#c9a87c', sin='B'); b = Fren(8, 58.7, 'S'); b.muro(6, 3.2, [], 'pared', '#e6efe8'); caja(8, 0, 58.6, 8.1, H, 62, 'pared', AZ); caja(13.9, 0, 58.6, 14, H, 62, 'pared', AZ); caja(8, 0, 58.5, 14, H, 58.6, 'pared', AZ, sin='S'); techo(8, 58.6, 14, 62, 3.2, 'yeso', '#ffffff'); suelo(7.8, 58.4, 14.2, 62.1, H + .12, 'lamina', '#9fb0b0'); COL.append([8, 58.5, 14, 62.3, 4]); luz(11, 3.0, 60.4, 170, (1, .84, .6), tipo='AREA', tam=(3, .4), dir=(0, -1, .1)); caja(9.6, 3.1, 60.2, 12.4, 3.16, 60.5, 'blanco'); techo(9.65, 60.25, 12.35, 60.45, 3.09, 'e_calido')
+[pon('plastic_crate_01', x, y, z, r_, 1, meta=900) for x, y, z, r_ in ((8.7, AB, 59.3, .1), (8.75, AB + .32, 59.3, .3), (13.3, AB, 59.4, 0), (14.5, AB, 61.4, .4), (14.6, AB, 60.7, .1))]; pon('wooden_bucket_01', 7.6, AB, 62.3, 0, 1, meta=1000); pon('steel_frame_shelves_01', 11, AB, 59.1, 0, .1, meta=2000)
+for k in range(5): tubo([(8.9 + k * .12, AB, 58.95), (8.95 + k * .16, 2.7, 58.85)], .012, 'tabla', '#c8a070', n=5)
+luz(11, 2.7, 62.9, 60, (1, .84, .6), tipo='AREA', tam=(5, .3), dir=(0, -1, 0)); luz(-6, 3.2, 61.5, 60, (1, .8, .55), .2)
+for s in (-1, 1): farol(s * 7.3, 64.7)
+# faro al fondo de la bahía
+torno(46, -2.4, 92, [(7, 0), (5.4, 1.6), (3.2, 2.6), (.001, 2.8)], 'concreto', '#8a8078', n=12)
+for k in range(5): torno(46, .3 + k * 2.4, 92, [(1.75 - k * .14, 0), (1.61 - k * .14, 2.4)], 'yeso', '#c9402f' if k % 2 else '#f6efe0', n=20)
+torno(46, 12.3, 92, [(1.35, 0), (1.35, .15), (.001, .15)], 'hierro', n=20); torno(46, 12.45, 92, [(.7, 0), (.7, 1.2)], 'e_lampara', n=14); torno(46, 13.65, 92, [(.95, 0), (.5, .5), (.001, .8)], 'hierro', n=14)
 # --- vida de la calle
-[pon('covered_car', x, 0, z, PI / 2 + r, 1, True, 6000) for x, z, r in ((-36, 3.7, 0), (37, 3.7, PI))]; [pon('metal_trash_can', x, AB, z, 0, 1, True, 1500) for x, z in ((-22, 7.9), (22, 7.9), (-14, -8), (5.9, 16.5))]; pon('fire_hydrant', 7.6, AB, 5.5, 0, 1, True, 2500); pon('fire_hydrant', -34, AB, -5.5, 0, 1, True, 2500)
-[pon('painted_wooden_bench', x, AB, z, r, 1, True, 1800) for x, z, r in ((-9.5, -9.6, 0), (9.5, -9.6, 0), (-5.9, 31, PI / 2), (5.9, 43, -PI / 2))]; [pon('planter_box_01', x, AB, -13.4, 0, 1.2, True, 1800) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('shrub_02', x, AB + .3, -13.4, x, .8, meta=3500) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('trashbag', x, AB, 8, x, 1, meta=800) for x in (-21.1, 21)]
+[pon('covered_car', x, 0, z, PI / 2 + r, 1, True, 6000) for x, z, r in ((-36, 3.7, 0), (37, 3.7, PI))]; [pon('metal_trash_can', x, AB, z, 0, 1, True, 1500) for x, z in ((-22, 7.9), (-14, -8), (5.9, 16.5))]; pon('fire_hydrant', 7.6, AB, 5.5, 0, 1, True, 2500); pon('fire_hydrant', -34, AB, -5.5, 0, 1, True, 2500)
+[pon('painted_wooden_bench', x, AB, z, r, 1, True, 1800) for x, z, r in ((-9.5, -9.6, 0), (9.5, -9.6, 0), (-5.9, 31, PI / 2), (5.9, 43, -PI / 2))]; [pon('planter_box_01', x, AB, -13.4, 0, 1.2, True, 1800) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('shrub_02', x, AB + .3, -13.4, x, .8, meta=3500) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('trashbag', x, AB, 8, x, 1, meta=800) for x in (-21.1, 28.9)]
 for s in (-1, 1): [pon('concrete_road_barrier', s * 59.4, 0, z, PI / 2, 1, meta=900) for z in (-4, -2, 0, 2, 4)]
-[pon('concrete_road_barrier', x, 0, 57.4, 0, 1, meta=900) for x in (-2.4, 0, 2.4)]
 # postes y cables
-PO = [(-55, 5.5), (-40.5, 5.5), (-24.5, 5.5), (24.5, 5.5), (43, 5.5), (56, 5.5)]
+PO = [(-55, 5.5), (-40.5, 5.5), (-24.5, 5.5), (29.2, 5.5), (43, 5.5), (56, 5.5)]
 for x, z in PO: torno(x, 0, z, [(.15, 0), (.1, 8.2), (.001, 8.21)], 'concreto', n=12); caja(x - .05, 7.6, z - .8, x + .05, 7.72, z + .8, 'tabla'); COL.append([x - .15, z - .15, x + .15, z + .15, 8])
 for (a, z), (b, _) in list(zip(PO, PO[1:])):
     for dz in (-.7, 0, .7): tubo([(a + (b - a) * t / 14, 7.75 - (abs(b - a) * .028) * 4 * (t / 14) * (1 - t / 14), z + dz) for t in range(15)], .014, 'negro', n=4)
-COL += [[-62, -9, -59.2, 9, 4], [59.2, -9, 62, 9, 4], [-7, 57, 7, 60, 4], [15, -20, 22, -8.6, 4], [-18.2, -20, -15, -8.6, 4], [42, -20, 43, -8.6, 4], [-20.2, 8.6, -18, 20, 4], [18, 8.6, 20.2, 20, 4], [-8, 18.4, -6.5, 20.5, 4], [6.5, 18.4, 8, 20.5, 4], [-8.1, 8.6, -6.5, 19, 4], [6.5, 8.6, 8.1, 19, 4], [58.5, -20, 62, -8.4, 4], [-61, -20, -59.5, -8.4, 4], [-61, 8.4, -53, 20, 4], [53.5, 8.4, 62, 20, 4]]
+COL += [[-62, -9, -59.2, 9, 4], [59.2, -9, 62, 9, 4], [15, -20, 22, -8.45, 4], [-26, -20, -15, -8.45, 4], [20, 8.2, 28, 18.5, 4], [42, -20, 43, -8.6, 4], [-20.2, 8.6, -18, 20, 4], [18, 8.6, 20.2, 20, 4], [-8, 18.4, -6.5, 20.5, 4], [6.5, 18.4, 8, 20.5, 4], [-8.1, 8.6, -6.5, 19, 4], [6.5, 8.6, 8.1, 19, 4], [58.5, -20, 62, -8.4, 4], [-61, -20, -59.5, -8.4, 4], [-61, 8.4, -53, 20, 4], [53.5, 8.4, 62, 20, 4]]
 EXTRA = dict(focos=[[round(float(v), 2) for v in p] for p in FOCOS], numeros=[[round(float(v), 3) for v in p] for p in NUMS], faroles=FAR)
 # cielo al anochecer
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; t = w.node_tree; e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(os.path.abspath(PH + 'c/qwantani_dusk_2_puresky.hdr')); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0]); t.nodes['Background'].inputs[1].default_value = .17

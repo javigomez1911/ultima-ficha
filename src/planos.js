@@ -19,12 +19,12 @@ const PINT = ['#c9543a', '#e0a83c', '#3f8f8c', '#d98a86', '#7a9a5b', '#e5d9bd', 
 /** Casas: [x, z, ancho, hacia dónde mira, pisos, color, número, calle] con x,z en la esquina izquierda vista de frente */
 export const CASAS = (() => {
   const l = [], c = i => PINT[(i * 5 + 2) % PINT.length]; let k = 0; const an = [8, 9, 7.5, 8.5, 9];
-  let x = -18; for (let i = 0; i < 5; i++) { x -= an[i] - .0; l.push([x, -8.5, an[i], 'S', 1 + (k % 3 !== 1), c(k++), 101 + i * 2 + (i > 2 ? 4 : 0), 0]); }
+  let x = -26; k = 1; for (let i = 1; i < 5; i++) { x -= an[i]; l.push([x, -8.5, an[i], 'S', 1 + (k % 3 !== 1), c(k++), 101 + i * 2 + (i > 2 ? 4 : 0), 0]); }
   x = 43; for (let i = 0; i < 2; i++) { l.push([x, -8.5, an[i], 'S', 1 + (k % 2), c(k++), 131 + i * 6, 0]); x += an[i]; }
   x = -20; for (let i = 0; i < 4; i++) { l.push([x, 8.5, an[i + 1], 'N', 1 + (k % 3 !== 0), c(k++), 102 + i * 4, 0]); x -= an[i + 1]; }
-  x = 20; for (let i = 0; i < 4; i++) { x += an[i]; l.push([x, 8.5, an[i], 'N', 1 + (k % 2), c(k++), 124 + i * 4, 0]); }
+  x = 28; k++; for (let i = 1; i < 4; i++) { x += an[i]; l.push([x, 8.5, an[i], 'N', 1 + (k % 2), c(k++), 124 + i * 4, 0]); }
   let z = 20.5; for (let i = 0; i < 4; i++) { l.push([-6.5, z + an[i], an[i], 'E', 1 + (k % 3 !== 2), c(k++), 11 + i * 8, 1]); z += an[i]; }
-  z = 20.5; for (let i = 0; i < 4; i++) { l.push([6.5, z, an[i + 1], 'W', 1 + (k % 2), c(k++), 12 + i * 8, 1]); z += an[i + 1]; }
+  z = 20.5; for (let i = 0; i < 4; i++) { l.push([6.5, z, an[i + 1], 'W', i === 3 ? 3 : 1 + (k % 2), i === 3 ? '#e0a48a' : c(k), 12 + i * 8, 1]); k++; z += an[i + 1]; }
   return l;
 })();
 export const CALLES = ['Calle Mirador', 'Avenida del Puerto'];
@@ -32,5 +32,6 @@ const D = { S: [1, 0, 0, 1], N: [-1, 0, 0, -1], E: [0, -1, 1, 0], W: [0, 1, -1, 
 export const marco = ([x, z, , d]) => { const [ux, uz, nx, nz] = D[d]; return { p: (u, n) => [x + ux * u + nx * n, z + uz * u + nz * n], n: [nx, nz], giro: Math.atan2(nx, nz) }; };
 /** Dónde se deja el paquete de cada casa */
 export const PUERTAS = CASAS.map(c => { const m = marco(c), u = c[2] * .24; return { num: c[6], calle: CALLES[c[7]], p: m.p(u, .9), giro: m.giro }; });
-export const PUEBLO = { casino: [0, -13], tacos: { p: [13, 7.2], pu: [[11, 10.35], [15, 10.35]] }, autos: { p: [32, -7.2], pu: [[28, -13.5], [36, -13.5]] }, cajas: { p: [-13, 7.2] }, taxi: { p: [17, -6.7], co: [18.4, -3.7] }, luz: { p: [-16.5, -6.9], ta: [-16.5, -8.3] }, inicio: [0, 2] };
+/** p: dónde se para uno para trabajar. pu: los dos puestos. le: dónde flota su nombre */
+export const PUEBLO = { casino: [0, -13], tacos: { p: [13, 7.2], pu: [[11, 10.35], [15, 10.35]] }, autos: { p: [32, -7.2], pu: [[28, -13.5], [36, -13.5]] }, cajas: { p: [-13, 7.2], co: [-12, 2.4] }, taxi: { p: [17.2, -7], co: [18.6, -3.5] }, luz: { p: [-20.6, -7.4], pu: [[-23.2, -12.2], [-18.6, -12.2]] }, nieve: { p: [24, 7.2], pu: [[22.4, 10.2], [25.6, 10.2]] }, pesca: { p: [11, 63.4], pu: [[-1.0, 85.6], [1.0, 85.6]] }, elote: { p: [5.2, -7.0] }, hotel: { p: [5.2, 50] }, malecon: { x: 17, z0: 57, z1: 66, mu: 2.2, z2: 88 }, inicio: [0, 2] };
 if (typeof process !== 'undefined' && process.argv?.[2] === 'json') console.log(JSON.stringify({ MESA, FORO, CASINO, CASAS, PUERTAS, PUEBLO, ALTOM }));

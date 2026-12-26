@@ -45,17 +45,24 @@ $$ delete from casino.intentos where t < now() - interval '1 day'; insert into c
 
 -- Sólo pasan los campos conocidos, con números sanos
 create function casino.limpia(e jsonb) returns jsonb language plpgsql immutable set search_path = '' as $$
-declare r jsonb := '{}'; k text; x jsonb := '{}';
+declare r jsonb := '{}'; k text; x jsonb := '{}'; g jsonb := '{}';
 begin
   if e is null or jsonb_typeof(e) <> 'object' or length(e::text) > 4000 then return null; end if;
-  foreach k in array array['fichas','pesos','racha','turnos','max','rev','cu'] loop
-    if jsonb_typeof(e -> k) = 'number' then r := r || jsonb_build_object(k, least(greatest((e ->> k)::numeric, 0), case when k = 'cu' then 1e14 else 1e12 end)); end if;
+  foreach k in array array['fichas','pesos','racha','turnos','max','rev','cu','ca','nc','nx'] loop
+    if jsonb_typeof(e -> k) = 'number' then r := r || jsonb_build_object(k, least(greatest((e ->> k)::numeric, 0), case when k in ('cu','nc','nx') then 1e14 else 1e12 end)); end if;
   end loop;
   if not (r ? 'fichas') then return null; end if;
   if jsonb_typeof(e -> 'exp') = 'object' then
-    foreach k in array array['tacos','autos','cajas','taxi','luz'] loop
+    foreach k in array array['tacos','autos','cajas','taxi','luz','nieve','pesca'] loop
       if jsonb_typeof(e -> 'exp' -> k) = 'number' then x := x || jsonb_build_object(k, least(greatest((e -> 'exp' ->> k)::numeric, 0), 9999)); end if;
     end loop;
+  end if;
+  if jsonb_typeof(e -> 'neg') = 'object' then
+    foreach k in array array['elote','nieve','tacos','autos','cajas','taxi','luz','pesca','hotel'] loop
+      if jsonb_typeof(e -> 'neg' -> k) = 'number' then g := g || jsonb_build_object(k, floor(least(greatest((e -> 'neg' ->> k)::numeric, 0), 10))); end if;
+    end loop;
+    r := r || jsonb_build_object('neg', g);
+    if e ->> 'nk' in ('elote','nieve','tacos','autos','cajas','taxi','luz','pesca','hotel') then r := r || jsonb_build_object('nk', e ->> 'nk'); end if;
   end if;
   return r || jsonb_build_object('exp', x);
 end $$;
