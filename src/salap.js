@@ -35,7 +35,7 @@ export const SalaP = {
   },
   turnoP(m) {
     const M = this.M[m], h = M._h, id = h.tu; if (!id) { this.fase(m, 'junta'); return this.en(m, 650, () => this.calleP(m)); }
-    if (esNpc(id)) { const t = 900 + azar(1500); this.fase(m, 'turno', t); return this.en(m, t, () => { const p = h.P[id], q = PK.vivos(h), [x, v] = decide(npc(id), { c: [...p.c], com: [...h.com], bote: PK.bote(h), op: PK.opciones(h, id), ap: p.ap, sub: h.sub, cg: h.cg, st: h.st[id], riv: q.length - 1, pos: h.ord.indexOf(id) / Math.max(1, h.ord.length - 1) }); this.hazP(m, id, x, v); }); }
+    if (esNpc(id)) { const t = 650 + azar(950); this.fase(m, 'turno', t); return this.en(m, t, () => { const p = h.P[id], q = PK.vivos(h), [x, v] = decide(npc(id), { c: [...p.c], com: [...h.com], bote: PK.bote(h), op: PK.opciones(h, id), ap: p.ap, sub: h.sub, cg: h.cg, st: h.st[id], riv: q.length - 1, pos: h.ord.indexOf(id) / Math.max(1, h.ord.length - 1) }); this.hazP(m, id, x, v); }); }
     this.fase(m, 'turno', TP.turno); this.avisa({ e: 'turno', m, id }); this.en(m, TP.turno, () => { M.fal[id] = (M.fal[id] || 0) + 1; const o = PK.opciones(h, id); this.hazP(m, id, o.pasa ? 'pasa' : 'fuera'); if (M.fal[id] > 1) this.para(id); });
   },
   /** Si algo no se vale, quien decide pasa o se retira: la mesa nunca se queda parada */

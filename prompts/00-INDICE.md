@@ -20,6 +20,9 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 14 | [Negocios](14-negocios.md) | Dinero que se genera siempre, también con el juego cerrado |
 | 15 | [Pueblo y locales](15-pueblo-y-locales.md) | Taxi y eléctrica con local, malecón, muelle y sin bots en el casino |
 | 16 | [Trabajos divertidos](16-trabajos-divertidos.md) | Taquería, autolavado y paquetería desde cero, más nevería y pesca |
+| 17 | [Póker de seis](17-poker.md) | Póker entre jugadores; los NPCs ocupan los lugares de quienes no están conectados |
+| 18 | [Mesas nuevas](18-mesas-nuevas.md) | Dragón Tigre y Dados, dos mesas de cada uno, en salones propios |
+| 19 | [Formas de ganar dinero](19-dinero.md) | Regalo del día, encargos, monedas de plata y Bolsa del Puerto |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

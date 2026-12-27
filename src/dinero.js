@@ -1,0 +1,54 @@
+// Otras formas de ganar dinero: regalo del día, encargos, monedas de plata y la Bolsa del Puerto.
+// Nada de esto toca las cartas, la ruleta ni los dados.
+import { NEG } from './negocios.js';
+const DIA = 864e5, MIN = 6e4, TR = { tacos: 'la taquería', autos: 'el autolavado', cajas: 'la paquetería', taxi: 'el taxi', luz: 'el taller eléctrico', nieve: 'la nevería', pesca: 'la pesca' };
+/** Lo que paga el regalo del día 1 al 7 seguido. Después se queda en el último */
+export const REGALO = [300, 450, 600, 800, 1000, 1300, 2000];
+/** Monedas por día, lo que vale cada una y el premio por juntarlas todas */
+export const MONEDAS = 10, PLATA = 40, TODAS = 600;
+/** Acciones que caben por negocio y comisión de cada compra o venta */
+export const TOPE = 100, COMI = .01;
+/** El día cambia a medianoche del centro de México, igual para todos */
+export const dia = t => Math.floor((t - 6 * 36e5) / DIA);
+const azar = (...n) => { let h = 2166136261; for (const x of n) { h = Math.imul(h ^ (x | 0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); h ^= h >>> 15; } return (h >>> 0) / 4294967296; };
+const baraja = (l, ...s) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const k = Math.floor(azar(...s, i) * (i + 1)); [l[i], l[k]] = [l[k], l[i]]; } return l; };
+/* ---------- encargos ---------- */
+const CAS = [{ k: 'mano', n: 10, t: 'Juega 10 manos en el casino', p: 500 }, { k: 'mano', q: 'p', n: 5, t: 'Juega 5 manos de póker', p: 500 }, { k: 'mano', q: 't', n: 6, t: 'Juega 6 manos de Dragón Tigre', p: 500 }, { k: 'mano', q: 'd', n: 6, t: 'Apuesta en 6 tiros de Dados', p: 500 }, { k: 'mano', q: 'b', n: 6, t: 'Juega 6 manos de blackjack', p: 500 }, { k: 'mano', q: 'r', n: 6, t: 'Apuesta en 6 giros de ruleta', p: 500 }, { k: 'mano', q: 'c', n: 6, t: 'Juega 6 manos de baccarat', p: 500 }];
+const OTR = [{ k: 'cobra', n: 300, t: 'Cobra $300 de tus negocios', p: 400 }, { k: 'plata', n: 4, t: 'Encuentra 4 monedas de plata', p: 400 }, { k: 'turno', n: 2, t: 'Termina 2 buenos turnos', p: 700 }];
+/** Los tres encargos del día d: uno de trabajo, uno del casino y uno del pueblo */
+export const encargos = d => { const t = Object.keys(TR)[Math.floor(azar(d, 11) * 7)]; return [{ k: 'turno', q: t, n: 1, t: `Haz un buen turno en ${TR[t]}`, p: 600 }, CAS[Math.floor(azar(d, 12) * CAS.length)], OTR[Math.floor(azar(d, 13) * OTR.length)]]; };
+/** Qué lugares de los n posibles tienen moneda el día d */
+export const lugaresM = (d, n) => baraja(Array.from({ length: n }, (_, i) => i), d, 14).slice(0, MONEDAS);
+/* ---------- bolsa ---------- */
+const ruido = (s, x) => { const i = Math.floor(x), u = x - i, f = u * u * (3 - 2 * u), a = azar(s, i), b = azar(s, i + 1); return (a + (b - a) * f) * 2 - 1; }, LK = Object.keys(NEG);
+/** Precio de una acción a la hora t. Cambia cada minuto y es el mismo en todos los pueblos */
+export function precio(k, t) { const m = Math.floor(t / MIN), s = 100 + LK.indexOf(k) * 10, b = NEG[k].costo / 50; return Math.max(1, Math.round(b * Math.exp(.3 * ruido(s, m / 1700) + .17 * ruido(s + 1, m / 310) + .08 * ruido(s + 2, m / 47) + .035 * ruido(s + 3, m / 7) + .012 * (azar(s + 4, m) * 2 - 1)) * 10) / 10); }
+/** Los últimos n precios, uno cada p minutos; el más nuevo al final */
+export const serie = (k, t, n = 48, p = 5) => Array.from({ length: n }, (_, i) => precio(k, t - (n - 1 - i) * p * MIN));
+export const cuesta = (k, n, t) => Math.ceil(precio(k, t) * n * (1 + COMI)), rinde = (k, n, t) => Math.floor(precio(k, t) * n * (1 - COMI));
+/** Lo que darían ahora por todas sus acciones */
+export const enBolsa = (j, t) => { let s = 0; for (const k in j?.dx?.b || {}) s += rinde(k, j.dx.b[k][0], t); return s; };
+/* ---------- la cuenta de cada quien ---------- */
+export const nuevoX = () => ({ r: 0, s: 0, d: 0, e: [0, 0, 0], c: 0, m: 0, b: {} });
+/** Sólo campos conocidos con números sanos */
+export function limpiaX(c, t) {
+  const x = c?.dx, n = (v, m) => Number.isFinite(+v) ? Math.floor(Math.min(m, Math.max(0, +v))) : 0, h = dia(t), o = nuevoX(); if (!x || typeof x !== 'object') return { dx: o }; o.r = Math.min(n(x.r, 1e6), h); o.s = n(x.s, 7); o.d = Math.min(n(x.d, 1e6), h); o.e = [0, 1, 2].map(i => n(x.e?.[i], 1e6)); o.c = n(x.c, 7); o.m = n(x.m, 2 ** MONEDAS - 1);
+  for (const k in NEG) { const q = n(x.b?.[k]?.[0], TOPE); if (q) o.b[k] = [q, n(x.b[k][1], 1e9)]; } return { dx: o };
+}
+/** Empieza el día si ya cambió. Un reloj atrasado se queda en el día que ya llevaba */
+export function alDia(j, t) { const x = j.dx ||= nuevoX(), h = dia(t); if (h > x.d) Object.assign(x, { d: h, e: [0, 0, 0], c: 0, m: 0 }); return x; }
+export const hayRegalo = (j, t) => dia(t) > (j?.dx?.r || 0);
+/** Día de la racha que toca hoy, de 1 a 7 */
+export const rachaR = (j, t) => { const x = j?.dx || nuevoX(), h = dia(t); return h === x.r ? x.s : h === x.r + 1 ? Math.min(7, x.s + 1) : 1; };
+/** Anota un avance en los encargos. Regresa los que se acaban de completar */
+export function avanza(j, t, k, q, v = 1) { const x = alDia(j, t), l = encargos(x.d), r = []; l.forEach((e, i) => { if (e.k !== k || (e.q && e.q !== q) || x.e[i] >= e.n) return; x.e[i] = Math.min(e.n, x.e[i] + v); if (x.e[i] >= e.n) r.push(e); }); if (r.length || l.some(e => e.k === k)) j.dx = { ...x, e: [...x.e] }; return r; }
+/** ¿Hay algo por reclamar? */
+export const pend = (j, t) => { if (!j?.dx) return 0; const x = j.dx; return (hayRegalo(j, t) ? 1 : 0) + (x.d === dia(t) ? encargos(x.d).filter((e, i) => x.e[i] >= e.n && !(x.c >> i & 1)).length : 0); };
+/** Las acciones de una persona sobre su propio dinero. da(v): se lo entrega. Regresa texto si no se pudo */
+export const HACE = {
+  regalo(j, a, t, da) { const x = alDia(j, t); if (!hayRegalo(j, t)) return 'Ya recogiste el regalo de hoy. Mañana hay otro.'; const s = rachaR(j, t), v = REGALO[s - 1]; x.s = s; x.r = dia(t); da(v); return { e: 'regalo', v, n: s }; },
+  encargo(j, a, t, da) { const x = alDia(j, t), i = a.i | 0, l = encargos(x.d); if (a.d !== x.d || !l[i] || x.c >> i & 1) return; if (x.e[i] < l[i].n) return 'Ese encargo todavía no está terminado.'; x.c |= 1 << i; da(l[i].p); return { e: 'encargo', v: l[i].p, x: l[i].t }; },
+  moneda(j, a, t, da) { const x = alDia(j, t), i = a.i; if (a.d !== x.d || !Number.isInteger(i) || i < 0 || i >= MONEDAS || x.m >> i & 1 || j.lugar !== 'pueblo') return; x.m |= 1 << i; let n = 0; for (let k = 0; k < MONEDAS; k++) n += x.m >> k & 1; const v = PLATA + (n === MONEDAS ? TODAS : 0); da(v); return { e: 'plata', v, n }; },
+  compraA(j, a, t) { const x = alDia(j, t), k = a.k, n = Math.floor(+a.n); if (!Object.hasOwn(NEG, k) || !(n >= 1)) return; const h = x.b[k]?.[0] || 0; if (h + n > TOPE) return `Caben ${TOPE} acciones de cada negocio. Ya tienes ${h}.`; const v = cuesta(k, n, t); if (a.v && v > a.v * 1.03) return 'El precio acaba de cambiar. Revísalo y vuelve a intentar.'; if (j.fichas + j.pesos < v) return `Te faltan $${Math.ceil(v - j.fichas - j.pesos).toLocaleString('es-MX')}.`; const p = Math.min(j.pesos, v); j.pesos -= p; j.fichas -= v - p; x.b = { ...x.b, [k]: [h + n, (x.b[k]?.[1] || 0) + v] }; return { e: 'bolsa', k, n, v: -v }; },
+  vendeA(j, a, t, da) { const x = alDia(j, t), k = a.k, h = Object.hasOwn(x.b, k) && x.b[k], n = Math.floor(+a.n); if (!h || !(n >= 1) || n > h[0]) return; const v = rinde(k, n, t), c = Math.round(h[1] * n / h[0]); if (a.v && v < a.v * .97) return 'El precio acaba de cambiar. Revísalo y vuelve a intentar.'; x.b = { ...x.b }; if (n === h[0]) delete x.b[k]; else x.b[k] = [h[0] - n, h[1] - c]; da(v); return { e: 'bolsa', k, n, v, g: v - c }; }
+};

@@ -16,6 +16,8 @@ const R = Math.random; export class Sonido {
     if (n === 'bote') this.choque(t, v * 1.25, [[2250, .05, .5], [3720, .034, .4], [5900, .02, .24], [410, .045, .55]], .9 + R() * .2);
     if (n === 'separa') this.choque(t, v * (.8 + R() * .4), [[2500, .026, .45], [4150, .016, .32], [6400, .009, .18], [520, .022, .3]], .9 + R() * .2);
     if (n === 'cae') [0, .07, .118, .149].forEach((d, i) => this.choque(t + d, v * (1 - i * .24), [[1950, .034, .45], [3300, .02, .3], [360, .05, .6]], .95 + R() * .1));
+    if (n === 'dado') for (let i = 0; i < 3; i++) this.choque(t + i * .022 + R() * .02, v * (.6 + R() * .4), [[1180, .022, .5], [2140, .014, .4], [3650, .008, .22], [270, .04, .5]], .88 + R() * .24);
+    if (n === 'toque') for (const d of [0, .13]) this.choque(t + d, v * .8, [[240, .05, .7], [520, .03, .4], [1300, .01, .15]], 1);
     if (n === 'gana') [523, 659, 784, 1047].forEach((q, i) => { this.tono(t + i * .085, .5, q, .07 * v, 'triangle'); this.tono(t + i * .085, .4, q * 2, .02 * v); });
     if (n === 'grande') { [523, 659, 784, 1047, 1319, 1568].forEach((q, i) => { this.tono(t + i * .075, .9, q, .075 * v, 'triangle'); this.tono(t + .5 + i * .02, 1.4, q, .03 * v); }); this.toca('fichas', v); }
     if (n === 'tic') { this.ruido(t, .022, 2700 + R() * 500, 3.5, .5 * v); this.tono(t, .03, 1250 + R() * 90, .09 * v, 'triangle'); } if (n === 'rombo') { this.tono(t, .05, 2900 + R() * 700, .13 * v, 'triangle'); this.ruido(t, .03, 5200, 2.2, .34 * v); } if (n === 'clavo') { this.tono(t, .12, 1500 + R() * 1300, .1 * v, 'sine'); this.ruido(t, .02, 4300, 2, .16 * v); }

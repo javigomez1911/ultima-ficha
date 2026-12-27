@@ -4,16 +4,18 @@ import { orilla } from './planos.js'; const PI = Math.PI, U = 1000, ORO = '#e2b5
 export const punto = (m, th, d) => { const o = orilla(m, th); return [o.x - o.nx * d, o.z - o.nz * d]; };
 /** Casillas de baccarat: [d desde la orilla, hasta, de izquierda (0) a derecha (1)] */
 export const CAS = { j: [.105, .205, 0, 1], b: [.205, .305, 0, 1], e: [.305, .392, 0, 1], pj: [.392, .482, 0, .38], s6: [.392, .482, .38, .62], pb: [.392, .482, .62, 1] };
+/** Casillas de Dragón Tigre, medidas igual */
+export const CAST = { d: [.105, .245, 0, .5], t: [.105, .245, .5, 1], e: [.245, .365, 0, 1], es: [.365, .482, 0, 1] };
 /** Hold'em, respecto al centro del lugar: [x, z, radio] o [x, z, ancho, alto] */
 export const UTH = { j: [0, -.322, .036], t: [0, -.235, .042], a: [-.062, -.14, .044], b: [.062, -.14, .044], p: [0, -.045, .27, .084] };
 export const casTh = (m, i, u) => m.bor[i] + (m.bor[i + 1] - m.bor[i]) * u;
-export const centro = (m, i, q) => { const [a, b, u, v] = CAS[q]; return punto(m, casTh(m, i, (u + v) / 2), (a + b) / 2); };
+export const centro = (m, i, q, C = CAS) => { const [a, b, u, v] = C[q]; return punto(m, casTh(m, i, (u + v) / 2), (a + b) / 2); };
 /** A qué distancia de la orilla y en qué ángulo cae un punto de la mesa */
 export function ubica(m, x, z) { let mej = 9, th = 0; for (let t = -1.62; t <= 1.62; t += .04) { const o = orilla(m, t), e = (o.x - x) ** 2 + (o.z - z) ** 2; if (e < mej) { mej = e; th = t; } } for (let k = .02; k > .0006; k /= 2) for (const t of [th - k, th + k]) { const o = orilla(m, t), e = (o.x - x) ** 2 + (o.z - z) ** 2; if (e < mej) { mej = e; th = t; } } return { th, d: Math.sqrt(mej) }; }
 /** Casilla de baccarat bajo un punto */
-export function casilla(m, x, z) { const { th, d } = ubica(m, x, z); for (let i = 0; i < m.th.length; i++) if (th >= m.bor[i] && th < m.bor[i + 1]) { const u = (th - m.bor[i]) / (m.bor[i + 1] - m.bor[i]); for (const q in CAS) { const [a, b, u0, u1] = CAS[q]; if (d >= a && d < b && u >= u0 && u < u1) return { i, q }; } } return null; }
+export function casilla(m, x, z, C = CAS) { const { th, d } = ubica(m, x, z); for (let i = 0; i < m.th.length; i++) if (th >= m.bor[i] && th < m.bor[i + 1]) { const u = (th - m.bor[i]) / (m.bor[i + 1] - m.bor[i]); for (const q in C) { const [a, b, u0, u1] = C[q]; if (d >= a && d < b && u >= u0 && u < u1) return { i, q }; } } return null; }
 
-function herramientas(g, m) {
+export function herramientas(g, m) {
   const oro = (y0, y1) => { const l = g.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, '#fff0b8'); l.addColorStop(.45, '#e6b84f'); l.addColorStop(1, '#a8711f'); return l; };
   const tx = (t, x, z, s, c = CREMA, gi = 0, f = '700 S Georgia', an) => { g.save(); g.translate(x, z); g.rotate(-gi); g.scale(1 / U, 1 / U); let k = s * U; g.font = f.replace('S', k + 'px'); if (an) while (g.measureText(t).width > an * U) g.font = f.replace('S', (k *= .96) + 'px'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c === 'oro' ? oro(-k * .5, k * .5) : c; g.fillText(t, 0, 0); g.restore(); };
   const cinta = (d, a = -1.57, b = 1.57, w = .003, c = ORO) => { g.beginPath(); for (let k = 0; k <= 90; k++) { const p = punto(m, a + (b - a) * k / 90, d); k ? g.lineTo(...p) : g.moveTo(...p); } g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
@@ -27,7 +29,7 @@ function herramientas(g, m) {
   return { oro, tx, cinta, celda, voluta, flor, cuadro, aro };
 }
 /** Damasco discreto y filigrana en las esquinas de arriba */
-function fondo(g, m, h) {
+export function fondo(g, m, h) {
   const { z0, a, b } = m; g.save(); g.globalAlpha = .075; const p = .19; for (let f = 0; f * p * .8 < b + p; f++) for (let x = -a; x < a + p; x += p) { const X = x + (f % 2) * p / 2, Z = z0 + f * p * .8; h.flor(X, Z, .085, 0, '#d8f5e2'); h.flor(X, Z, .06, PI, '#d8f5e2'); } g.restore();
   for (const s of [-1, 1]) { h.voluta(s * (a - .07), z0 + .06, .22, 0, -s); h.voluta(s * (a - .07), z0 + .06, .17, s * PI / 2, -s); g.strokeStyle = ORO; g.lineWidth = .0025; g.beginPath(); g.moveTo(s * (a - .3), z0 + .035); g.lineTo(s * .42, z0 + .035); g.stroke(); }
 }
@@ -57,4 +59,17 @@ export function panoHe(g, m, CW, CHI, jp) {
     for (const [q, t] of [['a', 'ANTE'], ['b', 'CIEGA']]) { [x, z, r] = UTH[q]; h.aro(x, z, r, CREMA, .0038, 'rgba(0,0,0,.16)'); h.tx(t, x, z, .0195, CREMA, 0, F); } h.tx('=', 0, UTH.a[1], .03, ORO, 0, F);
     const [px, pz, pw, ph] = UTH.p; h.cuadro(px, pz, pw, ph, .012, ORO, .0038, 'rgba(0,0,0,.18)'); h.tx('JUGAR', px, pz - .012, .025, 'oro', 0, F); h.tx('4x    3x    2x    1x', px, pz + .021, .0155, CREMA, 0, F);
     h.cuadro(0, .1, CW * 2 + .015, CHI + .008, .009, 'rgba(255,244,214,.4)', .0018); h.aro(-.19, -.045, .019, ORO, .002, '#0a3a28'); h.tx(i + 1, -.19, -.044, .025, 'oro', 0, '700 S Georgia'); g.restore(); }
+}
+/** Dónde caen las dos cartas de Dragón Tigre */
+export const PDT = { x: .24, z: .325 };
+export function panoDT(g, m, CW, CHI) {
+  const h = herramientas(g, m), z0 = m.z0, D = '#1c3c78', T = '#96202b'; fondo(g, m, h);
+  for (const [s, t, c] of [[-1, 'DRAGÓN', D], [1, 'TIGRE', T]]) { const x = s * PDT.x, z = z0 + PDT.z; h.cuadro(x, z, .22, .2, .012, ORO, .004, c + 'dd'); h.cuadro(x, z - .118, .19, .042, .01, ORO, .003, c); h.tx(t, x, z - .117, .026, '#fff6df'); h.cuadro(x, z, CW + .006, CHI + .006, .008, 'rgba(255,244,214,.8)', .002, 'rgba(0,0,0,.16)'); h.voluta(x + s * .16, z, .17, 0, s); }
+  h.tx('VS', 0, z0 + PDT.z, .06, 'oro', 0, 'S Limelight');
+  h.tx('DRAGÓN TIGRE', 0, z0 + .482, .082, 'oro', 0, 'S Limelight'); for (const s of [-1, 1]) h.voluta(s * .42, z0 + .492, .2, 0, s); h.tx('GANA LA CARTA MÁS ALTA  ·  EL AS ES LA MÁS BAJA', 0, z0 + .548, .0225, CREMA);
+  for (const [s, l] of [[-1, ['SI HAY EMPATE', 'REGRESA LA MITAD']], [1, ['EMPATE 11 A 1', 'MISMO PALO 50 A 1']]]) l.forEach((t, k) => h.tx(t, s * 1.17, z0 + .11 + k * .036, k % 2 ? .021 : .024, k % 2 ? CREMA : ORO));
+  const n = m.th.length, C = { d: ['DRAGÓN', D, .031, '1 A 1'], t: ['TIGRE', T, .031, '1 A 1'], e: ['EMPATE', '#12694a', .031, '11 A 1'], es: ['EMPATE MISMO PALO', '#8a6417', .02, '50 A 1'] }, NUM = [1, 2, 3, 5, 6, 7, 8];
+  for (let i = 0; i < n; i++) { for (const q in CAST) { const [d0, d1, u0, u1] = CAST[q], [t, c, s, sub] = C[q], a = casTh(m, i, u0), b = casTh(m, i, u1), o = orilla(m, (a + b) / 2), gi = Math.atan2(o.nx, o.nz), md = (d0 + d1) / 2, an = Math.hypot(...[0, 1].map(k => punto(m, a, md)[k] - punto(m, b, md)[k])) * .86; h.celda(a, b, d0, d1, c + 'e0'); h.tx(t, ...punto(m, (a + b) / 2, d1 - .036), s, CREMA, gi, '700 S Georgia', an); h.tx(sub, ...punto(m, (a + b) / 2, d0 + .024), .0165, ORO, gi, '700 S Georgia', an); }
+    const o = orilla(m, m.th[i]), gi = Math.atan2(o.nx, o.nz), P = punto(m, m.th[i], .072); h.aro(...P, .023, ORO, .0025, '#0c2d3a'); h.tx(NUM[i], ...P, .03, 'oro', gi); }
+  for (const t of m.bor) { g.beginPath(); g.moveTo(...punto(m, t, .05)); g.lineTo(...punto(m, t, .482)); g.strokeStyle = ORO; g.lineWidth = .004; g.stroke(); } h.cinta(.482, m.bor[0], m.bor[n], .0045); h.cinta(.105, m.bor[0], m.bor[n], .0045);
 }

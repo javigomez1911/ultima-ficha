@@ -1,7 +1,7 @@
 // Escena: las dos zonas con luz horneada, cielo, letreros, luces vivas de las mesas y acabado de imagen.
 import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'; import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'; import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'; import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'; import { N8AOPass } from 'n8ao';
-import MAT from '../herramientas/materiales.json'; import { MESA, PUEBLO, PUERTAS, CASAS, marco } from './planos.js'; export { T };
+import MAT from '../herramientas/materiales.json'; import { MESA, PUEBLO, PUERTAS, CASAS, BORDE, marco } from './planos.js'; export { T };
 export const PI = Math.PI, lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mez = (a, b, k) => a + (b - a) * k, sua = x => { x = lim(x); return x * x * (3 - 2 * x); }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (v, dt) => 1 - Math.exp(-v * dt), gira = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 /** Con señal mala un archivo suelto puede fallar: se vuelve a pedir antes de darse por vencido */
 export const terco = async (f, n = 4) => { for (let i = 1; ; i++) try { return await f(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 500 * 2 ** (i - 1))); } };
@@ -65,7 +65,7 @@ export class Mundo {
   async carga(av = () => { }) {
     let n = 0; const paso = p => p.then(x => { av(++n / 8); return x; }), zo = k => Promise.all([paso(terco(() => gl.loadAsync(lig(`zonas/${k}.glb`)))), paso(terco(() => tl.loadAsync(lig(`zonas/${k}_luz.webp`)))), paso(trae(`zonas/${k}.json`))]);
     const [c, p, cn, cs] = await Promise.all([zo('casino'), zo('pueblo'), paso(this.cielo('noche', 1)), paso(this.cielo('salon')), document.fonts.load('40px Limelight'), document.fonts.load('40px Shrikhand'), document.fonts.load('700 40px Archivo')]);
-    this.Z.casino = this.arma('casino', ...c, cs); this.Z.pueblo = this.arma('pueblo', ...p, cn); this.letreros(); this.mar(); this.lamparas(); this.e.add(this.Z.casino.g, this.Z.pueblo.g);
+    this.Z.casino = this.arma('casino', ...c, cs); this.Z.pueblo = this.arma('pueblo', ...p, cn); this.Z.pueblo.D.col.push(...BORDE); this.letreros(); this.mar(); this.lamparas(); this.e.add(this.Z.casino.g, this.Z.pueblo.g);
   }
   arma(k, g, lm, D, cie) {
     lm.flipY = false; lm.channel = 1; lm.colorSpace = T.NoColorSpace; lm.anisotropy = 4; encoge(lm); const gr = new T.Group(), ms = new Map(); gr.add(g.scene);
@@ -101,6 +101,7 @@ export class Mundo {
     this.cartel('pueblo', this.rotulo('El Anzuelo', { w: 1024, h: 190, tam: 150, c: '#fff4dc', s: '#123c44', fondo: '#1d5a66' }), 4.2, .78, 11, 3.84, 62.12, 0, .8, false); this.cartel('pueblo', this.rotulo('Carnada y cañas', { f: 'Archivo', w: 1024, h: 120, tam: 76, c: '#fff4dc', s: '#123c44' }), 2.6, .3, 11, 3.02, 62.03, 0, .9, false); this.cartel('pueblo', this.rotulo('ELOTES Y ESQUITES', { f: 'Archivo', w: 1024, h: 150, tam: 96, c: '#b3352c', s: '#fff1c8' }), 1.16, .17, 5.2, .88, -7.825, 0, .8, false);
     { const t = lienzo(256, 1024, g => { g.textAlign = 'center'; g.textBaseline = 'middle'; [...'HOTEL'].forEach((c, i) => { g.font = '170px Limelight'; g.shadowColor = '#37e0c8'; for (const q of [40, 18]) { g.shadowBlur = q; g.strokeStyle = '#37e0c8'; g.lineWidth = 9; g.strokeText(c, 128, 110 + i * 200); } g.shadowBlur = 0; g.strokeStyle = '#e2fff8'; g.lineWidth = 5; g.strokeText(c, 128, 110 + i * 200); }); }); for (const q of [0, PI]) this.cartel('pueblo', t, 1.05, 4.2, 5.85, 6.4, 45.95 - Math.cos(q) * -.02, q, 1.3); }
     const mn = lienzo(1024, 512, g => { g.fillStyle = '#17362c'; g.fillRect(0, 0, 1024, 512); g.strokeStyle = '#c79a4b'; g.lineWidth = 10; g.strokeRect(14, 14, 996, 484); g.fillStyle = '#f7ecd2'; g.font = '64px Shrikhand'; g.fillText('Nuestros tacos', 50, 88); g.font = '600 42px Archivo'; [['Pastor', '18'], ['Suadero', '22'], ['Bistec', '20'], ['Con todo', '+0'], ['Agua de jamaica', '25']].forEach(([a, b], i) => { g.textAlign = 'left'; g.fillText(a, 60, 178 + i * 68); g.textAlign = 'right'; g.fillText(b, 940, 178 + i * 68); }); }); this.cartel('pueblo', mn, 3, 1.5, 13, 2.35, 13.47, PI, .8, false);
+    for (const [t, x, g] of [['Póker', -17.84, PI / 2], ['Dragón Tigre y Dados', 17.84, -PI / 2]]) this.cartel('casino', this.neon(t, { f: 'Shrikhand', col: '#ffc62e', tubo: 4, w: 1024, h: 200, tam: t.length > 9 ? 88 : 150, cen: '#fff0b8' }), 3.7, .72, x, 4.12, -.9, g, 1.05);
     // focos de la marquesina: corren
     const F = P.D.focos, im = this.foc = new T.InstancedMesh(new T.SphereGeometry(.055, 8, 6), new T.MeshBasicMaterial(), F.length), M = new T.Matrix4(); F.forEach((p, i) => { im.setMatrixAt(i, M.makeTranslation(...p)); im.setColorAt(i, new T.Color(3, 2, 1)); }); P.g.add(im);
     // números de las casas

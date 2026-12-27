@@ -25,6 +25,9 @@ Las partidas corren entre los aparatos de quienes juegan, así que el servidor n
 | `src/crazymath.js` | Rueda de 54, Top Slot y los cuatro shows, sin gráficos |
 | `src/reglas.js`, `src/sim.js` | Reglas y partida completa |
 | `src/negocios.js`, `src/negociosz.js` | Negocios que ganan solos y su ventana |
+| `src/dinero.js`, `src/platas.js` | Regalo del día, encargos, monedas de plata y Bolsa |
+| `src/poker.js`, `src/salap.js`, `src/npc.js`, `src/mesap.js`, `src/panelp.js` | Póker de seis: reglas, turnos, NPCs, mesa y controles |
+| `src/dragon.js`, `src/dados.js`, `src/mesad.js` | Dragón Tigre y Dados |
 | `src/taqueria.js`, `src/trabajos.js`, `src/moto.js`, `src/nieve.js`, `src/pesca.js` | Los siete trabajos |
 | `src/red.js`, `src/sala.js` | Conexión directa entre aparatos; si se va quien reparte, sigue otra persona |
 | `src/mundo.js`, `src/panos.js`, `src/mesas.js`, `src/crazy.js`, `src/gente.js`, `src/trabajos.js` | Lo que se ve |
@@ -38,7 +41,7 @@ node herramientas/construye.mjs
 node herramientas/servidor.mjs 8140 publico
 ```
 
-Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el servidor encendido: `invitado.mjs` (dos personas con clics), `cuentas.mjs` (una cuenta en dos aparatos), `show.mjs` (Crazy Time) y `trabajos.mjs tacos|autos|cajas|taxi|luz|nieve|pesca`, `asientos.mjs` (monitos y tachas en cada mesa), `horizontal.mjs` (girar el teléfono, calidad y negocios) y `tope.mjs` (Crazy Time sin límite).
+Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el servidor encendido: `nuevas.mjs` (póker, Dragón Tigre y Dados), `dinero.mjs`, `poker2.mjs` (dos personas en el póker), `invitado.mjs` (dos personas con clics), `cuentas.mjs` (una cuenta en dos aparatos), `show.mjs` (Crazy Time) y `trabajos.mjs tacos|autos|cajas|taxi|luz|nieve|pesca`, `asientos.mjs` (monitos y tachas en cada mesa), `horizontal.mjs` (girar el teléfono, calidad y negocios) y `tope.mjs` (Crazy Time sin límite).
 
 ## Barra de apuestas, historial y sonido de la ruleta
 
