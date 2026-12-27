@@ -118,7 +118,7 @@ export class Mesa {
   zp(i, q) { if (this.cel) { const [x, z] = centro(this.m, i, q, this.cel); return [x, Y + .001, z]; } return this.pto(i, ...ZONAS[this.k][q]); }
   repinta() { this.tela.map.pinta((g, a, b) => this.dibuja(g, a, b)); }
   dibuja(g, W, H) {
-    const m = this.m, k = this.k, bg = g.createRadialGradient(W / 2, H * .4, 50, W / 2, H * .4, W * .6); bg.addColorStop(0, VERDE[k]); bg.addColorStop(1, '#' + VERDE[k].slice(1).match(/../g).map(h => Math.round(parseInt(h, 16) * .72).toString(16).padStart(2, '0')).join('')); g.fillStyle = bg; g.fillRect(0, 0, W, H); if (k === 'r') return this.pano(g, W, H);
+    const m = this.m, k = this.k, bg = g.createRadialGradient(W / 2, H * .4, W * .0122, W / 2, H * .4, W * .6); bg.addColorStop(0, VERDE[k]); bg.addColorStop(1, '#' + VERDE[k].slice(1).match(/../g).map(h => Math.round(parseInt(h, 16) * .72).toString(16).padStart(2, '0')).join('')); g.fillStyle = bg; g.fillRect(0, 0, W, H); if (k === 'r') return this.pano(g, W, H);
     const sx = W / (2 * m.a), sy = H / m.b, X = x => (x + m.a) * sx, Z = z => (z - m.z0) * sy; g.save(); g.setTransform(sx, 0, 0, sy, m.a * sx, -m.z0 * sy); const U = 1000; // se dibuja en metros
     const let_ = (t, p, s, c = CREMA, gi = 0) => { g.save(); g.translate(p[0], p[2]); g.rotate(-gi); g.scale(1 / U, 1 / U); g.font = `800 ${s * U}px Archivo`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, 0, 0); g.restore(); };
     if (k === 'b') this.panoBJ(g, U, let_); if (k === 'c') panoBac(g, m, CW, CHI); if (k === 'h') panoHe(g, m, CW, CHI, MESAS[this.id].jp); if (k === 't') panoDT(g, m, CW, CHI);
@@ -251,23 +251,45 @@ export class Mesa {
     const v = this.v, z = this.m.z0, C = (w, a, b, iz = w) => [[-iz, z + a], [w, z + b]];
     if (this.k === 'c') return ya ? C(PANEL.x + PANEL.p + .08, PANEL.z - .2, PANEL.z + .13) : null;
     if (this.k === 't') return ya ? C(PDT.x + .13, PDT.z - .2, PDT.z + .13) : null;
-    if (this.k === 'h') return v.fase === 'final' || (v.fase === 'pago' && ya) || (v.fase === 'reparto' && v.com.length) ? C(.37, COM.d - .15, COM.z + .11) : null;
+    if (this.k === 'h') return v.fase === 'final' || (v.fase === 'pago' && ya) || (v.fase === 'reparto' && v.com.length) ? C(.37, COM.d - .15, COM.z + .11) : /reparto|decide/.test(v.fase) && v.C?.[this.yo] ? [...C(.37, COM.d - .1, COM.z + .08), ...L.flatMap(l => [[-.16, -.36], [.16, -.36], [-.16, .19], [.16, .19]].map(q => { const p = this.pto(l, ...q); return [p[0], p[2]]; }))] : null;
     if (this.k !== 'b') return null; const T_ = Object.keys(v.H), otros = T_.some(q => duen(q) !== this.yo), n = Math.max(2, v.D.length), w = n * .059 + .03, D = C(w, CARTAS.dz - .1, CARTAS.dz + .1, w + .1); // con más gente en la mesa se ven siempre las manos de todos, junto con las del dealer
     if (otros) return [...D, ...T_.flatMap(q => { const l = this.lu(q), x = .08 + (v.H[q].length - 1) * .076; return [[-x, -.17], [x, -.17], [-x, .1], [x, .1]].map(([a, b]) => { const p = this.pto(l, a, CARTAS.b + b); return [p[0], p[2]]; }); })]; if (v.fase === 'dealer' || (v.fase === 'pago' && ya)) return D;
     return chi ? [...D, ...L.flatMap(l => { const n = v.H[this.yo]?.length || 1, a = this.pto(l, 0, CARTAS.b), q = .13 + (n - 1) * .07; return [[a[0] - q, a[2] - .17], [a[0] + q, a[2] + .12]]; })] : null;
   }
   /** Cámara de quien está sentado en i. La mesa se acomoda dentro del hueco libre de la pantalla, así ningún botón ni tabla la tapa. c: cuánto se corre el centro, en pixeles. */
+  /** Cámara que mete todos los puntos [x, z] del paño en el hueco libre, girada g para verlos derechos */
+  encuadra(P, g, inc, f, min = .62) {
+    const m = this.m, H = this.hueco || { l: 0, t: 0, r: 0, b: 0 }, fw = Math.max(200, innerWidth - H.l - H.r), fh = Math.max(140, innerHeight - H.t - H.b), c = Math.cos(g), s = Math.sin(g), us = P.map(p => p[0] * c - p[1] * s), vs = P.map(p => p[0] * s + p[1] * c), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), tv = Math.tan(f / 2 * PI / 180) * fh / innerHeight, D = v1 - v0, d = Math.max((u1 - u0) / 2 / (tv * fw / fh) + D / 2 * Math.cos(inc), D / 2 * Math.sin(inc) / tv + D / 2 * Math.cos(inc), min), pon = (u, v, y) => V(u * c + v * s + m.x, y, -u * s + v * c + m.z), u = (u0 + u1) / 2, v = (v0 + v1) / 2;
+    return { p: pon(u, v + Math.cos(inc) * d, Y + Math.sin(inc) * d), o: pon(u, v, Y), f, c: [(H.l - H.r) / 2, (H.t - H.b) / 2] };
+  }
+  /** Lo que ocupan en el paño las casillas de mis lugares */
+  misCasillas(L) {
+    if (this.cel) { const P = [], l = Object.values(this.cel), d0 = Math.min(...l.map(q => q[0])) - .015, d1 = Math.max(...l.map(q => q[1])) + .02; for (const i of L) for (let n = 0; n <= 6; n++) for (const d of [d0, d1]) P.push(punto(this.m, casTh(this.m, i, n / 6), d)); return P; }
+    const [x, a, b] = this.k === 'b' ? [.165, L.length > 1 ? -.235 : -.215, .1] : [.15, -.375, .012]; return L.flatMap(i => [[-x, a], [x, a], [-x, b], [x, b]].map(q => { const p = this.pto(i, ...q); return [p[0], p[2]]; }));
+  }
+  /** Mis lugares, si es momento de acercarse a apostar */
+  apuestan(i, ab) { const L = this.mios(); if (!ab || i < 0 || !L.length || this.lejos) return null; return L; }
+  /** De cerca el paño se redibuja en alta resolución, sólo en el pedazo que se ve */
+  detalle(L, P) {
+    const k = L ? L.join() : ''; if (k === (this.detK || '')) return; this.detK = k; if (this.det) { const { me } = this.det; me.removeFromParent(); me.geometry.dispose(); me.material.map.dispose(); me.material.dispose(); this.det = null; } if (!L) return;
+    const m = this.m, xs = P.map(p => p[0]), zs = P.map(p => p[1]), ma = .14, x0 = Math.max(-m.a, Math.min(...xs) - ma), x1 = Math.min(m.a, Math.max(...xs) + ma), z0 = Math.max(m.z0, Math.min(...zs) - ma), z1 = Math.min(m.z0 + m.b, Math.max(...zs) + ma), w = x1 - x0, h = z1 - z0, e = Math.min(2600, 2048 / Math.max(w, h)), W = Math.round(w * e), H = Math.round(h * e), TW = 2 * m.a * W / w, TH = m.b * H / h, ox = (x0 + m.a) / w * W, oz = (z0 - m.z0) / h * H;
+    const map = lienzo(W, H, g => { const propio = Object.hasOwn(g, 'setTransform'), S = g.setTransform; g.setTransform = (...a) => { S.call(g, 1, 0, 0, 1, -ox, -oz); if (a.length === 6) g.transform(...a); }; g.setTransform(); this.dibuja(g, TW, TH); if (propio) g.setTransform = S; else delete g.setTransform; });
+    map.repeat.set(2 * m.a / w, m.b / h); map.offset.set(-(x0 + m.a) / w, 1 - (m.z0 + m.b - z0) / h); const mt = this.tela.clone(); mt.map = map; const ge = new T.PlaneGeometry(w, h).rotateX(-PI / 2), p = ge.attributes.position, u = ge.attributes.uv; ge.translate((x0 + x1) / 2, 0, (z0 + z1) / 2); for (let j = 0; j < p.count; j++) u.setXY(j, (p.getX(j) + m.a) / (2 * m.a), 1 - (p.getZ(j) - m.z0) / m.b);
+    const me = new T.Mesh(ge, mt); me.position.y = Y + .0004; me.receiveShadow = true; this.g.add(me); me.updateMatrixWorld(true); this.det = { me };
+  }
+  /** Al levantarse */
+  deja() { this.lejos = false; this.plano = ''; if (this.k !== 'r' && this.k !== 'd' && this.k !== 'p') this.detalle(null); }
   vista(i) {
-    this.zum = false; const m = this.m, o = (x, y, z) => V(x + m.x, y, z + m.z), H = this.hueco || { l: 0, t: 0, r: 0, b: 0 }, fw = Math.max(200, innerWidth - H.l - H.r), fh = Math.max(140, innerHeight - H.t - H.b), al = fw / fh, s_ = fh / innerHeight, c_ = [(H.l - H.r) / 2, (H.t - H.b) / 2], v = this.v, ab = !v || /espera|apuesta/.test(v.fase);
+    this.zum = false; const m = this.m, o = (x, y, z) => V(x + m.x, y, z + m.z), H = this.hueco || { l: 0, t: 0, r: 0, b: 0 }, fw = Math.max(200, innerWidth - H.l - H.r), fh = Math.max(140, innerHeight - H.t - H.b), al = fw / fh, s_ = fh / innerHeight, c_ = [(H.l - H.r) / 2, (H.t - H.b) / 2], v = this.v, ab = !v || /espera|apuesta/.test(v.fase), mio = this.apuestan(i, ab); this.plano = mio ? 'ap' + mio.join() : i < 0 ? 'mira' : ab ? 'lejos' : 'juego';
     if (this.k === 'r') {
       const s = this.q, g = v && (v.fase === 'giro' || (v.fase === 'pago' && v.fin - this.reloj > 4400)), c = Mesa.CX; if (i < 0) { const d = Math.max(1, 2.45 / al) * .86 / s_; return { p: o(-.1, Y + 1.95 * d, 1.75 * d), o: o(-.1, Y + .02, .06), f: 58, c: c_ }; }
       if (g && s) { const c = [c_[0], 0], q = Mesa.CX; if (s.fase === 0) return { p: o(q + .12, Y + .92, .82), o: o(q, Y - .05, .02), f: 44, c }; if (s.fase === 1) return { p: o(q + .05, Y + .72, .62), o: o(q, Y - .04, 0), f: 42, c }; const a = s.giro + (G.PLATO.indexOf(v.n) + .5) / 37 * 2 * PI, x = Math.cos(a) * .17, z = Math.sin(a) * .17; return { p: o(q + x * .5, Y + .5, z * .5 + .36), o: o(q + x * .75, Y - .03, z * .75), f: 40, c }; }
+      if (mio) { const { X0, C, ZF } = Mesa; return this.encuadra([[X0 - .19, ZF - .02], [X0 + 12 * C + .15, ZF - .02], [X0 - .19, ZF + 3 * C + .26], [X0 + 12 * C + .15, ZF + 3 * C + .26]], 0, 1.2, 44); }
       const k = Math.max(1, 2.05 / al) * .8 / s_; return { p: o(.42, Y + 1.18 * k, .02 + .66 * k), o: o(.42, Y, .02), f: 58, c: c_ };
     }
-    // al escoger lugar y al apostar se ve la mesa completa, con todas las figuras en su sitio; al jugar se acerca a lo mío
+    // al escoger lugar se ve la mesa completa, con todas las figuras en su sitio; al apostar, mis casillas de cerca; al jugar, las cartas
     const L = this.mios().length ? this.mios() : i >= 0 ? [i] : [], X = L.map(l => this.base(l)[0]), cx = X.length ? (Math.min(...X) + Math.max(...X)) / 2 : 0, an = X.length ? Math.max(...X) - Math.min(...X) : 9, ver = !X.length || ab;
-    if (ab && X.length && this.k !== 'b') { // aquí no se toman más lugares: se acerca a mis casillas y las deja centradas en el hueco
-      const Z = (this.cel ? Object.keys(this.cel) : ['a', 't', 'j']).map(z => this.zp(L[0], z)), xs = Z.map(q => q[0]), zs = Z.map(q => q[2]), x0 = (Math.min(...xs) + Math.max(...xs)) / 2, z0 = (Math.min(...zs) + Math.max(...zs)) / 2, f = 50, tv = Math.tan(f / 2 * PI / 180) * s_, D = Math.max(.62, Math.max(...zs) - Math.min(...zs) + .26), inc = 1.08, d = Math.max(1.7 / 2 / (tv * al), D / 2 * Math.sin(inc) / tv + D / 2 * Math.cos(inc)), x = x0 * .86, z = z0; return { p: o(x, Y + Math.sin(inc) * d, z + Math.cos(inc) * d), o: o(x, Y, z), f, c: c_ }; }
+    this.mil.opacity = mio ? .13 : .34; if (mio) { const P = this.misCasillas(mio), gs = mio.map(l => { if (!this.cel) return this.base(l)[2]; const a = punto(this.m, casTh(this.m, l, .1), .3), b = punto(this.m, casTh(this.m, l, .9), .3); return Math.atan2(a[1] - b[1], b[0] - a[0]); }), g = gs.reduce((s, q) => s + q, 0) / gs.length; this.detalle(mio, P); return this.encuadra(P, g, 1.2, 42, .5); }
     // se acerca a las cartas que va sacando el dealer; en celular, además, a las mías, para leerlas sobre el paño
     if (v?.fase !== 'pago') this.tg = null; else this.tg ??= this.t; const chi = innerHeight < 521, B = !ver && v ? this.cerca(L, chi, v.fase !== 'pago' || this.t - this.tg < 2.2) : null;
     this.zum = !!B; if (B) { const xs = B.map(q => q[0]), zs = B.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), f = 46, ba = chi && this.k === 'c' && H.ib /* baccarat usa todo el ancho, debajo de los botones */, fh2 = ba ? innerHeight - ba - 36 : fh, al2 = ba ? (innerWidth - 24) / fh2 : al, tv = Math.tan(f / 2 * PI / 180) * fh2 / innerHeight, inc = 1.2, D = z1 - z0, d = Math.max((x1 - x0 + .06) / 2 / (tv * al2) + D / 2 * Math.cos(inc), D / 2 * Math.sin(inc) / tv + D / 2 * Math.cos(inc), .62), x = (x0 + x1) / 2, z = (z0 + z1) / 2; return { p: o(x, Y + Math.sin(inc) * d, z + Math.cos(inc) * d), o: o(x, Y, z), f, c: ba ? [0, (ba - 36) / 2] : c_ }; }
