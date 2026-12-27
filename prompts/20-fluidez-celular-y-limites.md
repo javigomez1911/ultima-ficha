@@ -32,3 +32,10 @@ Hay fichas de 100 mil, 500 mil y un millón; la charola enseña cinco según lo 
 
 ## Negocios
 - La caja no tiene límite de horas: junta hasta que se cobre.
+
+## Cambios del 27 de diciembre de 2026
+- El personaje siempre corre; no hay botón de correr ni tecla para eso.
+- Blackjack y Baccarat no muestran la mano en grande en un panel: las cartas se leen en el paño. Las demás mesas sí la muestran en celular.
+- La cámara se acerca a las cartas del dealer: Blackjack (turno del dealer y resultado), Baccarat y Dragón Tigre (reparto y resultado), Hold'em (cartas comunitarias, final y resultado). Regresa sola a la mesa completa. En Blackjack el aviso de arriba dice cuánto tienes mientras juega el dealer.
+- El aviso de ganancia va pegado abajo: nunca tapa cartas.
+- Pruebas: `pruebas/dealer.mjs`, `pruebas/cerca.mjs`, `pruebas/altas.mjs`, `pruebas/correr.mjs`.
