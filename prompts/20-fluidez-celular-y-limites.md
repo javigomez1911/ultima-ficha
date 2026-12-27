@@ -39,3 +39,5 @@ Hay fichas de 100 mil, 500 mil y un millón; la charola enseña cinco según lo 
 - La cámara se acerca a las cartas del dealer: Blackjack (turno del dealer y resultado), Baccarat y Dragón Tigre (reparto y resultado), Hold'em (cartas comunitarias, final y resultado). Regresa sola a la mesa completa. En Blackjack el aviso de arriba dice cuánto tienes mientras juega el dealer.
 - El aviso de ganancia va pegado abajo: nunca tapa cartas.
 - Pruebas: `pruebas/dealer.mjs`, `pruebas/cerca.mjs`, `pruebas/altas.mjs`, `pruebas/correr.mjs`.
+- Límites altos nuevos: 50,000,000 por apuesta y 5,000,000 de lado; póker alto igual, 1,000,000. Fichas nuevas de 5 y 10 millones.
+- Blackjack con más personas: la cámara encuadra siempre las manos de todos y las del dealer. El acercamiento sólo al dealer queda para quien juega solo. Prueba: `pruebas/manos.mjs`.
