@@ -1,17 +1,23 @@
 // Medidas compartidas por el constructor (Blender) y el juego. Metros; x a la derecha, z hacia el sur.
 export const ALTOM = .95; // altura del paño
 /** Orilla de una mesa en media luna. th: 0 al centro, ± hacia los lados. Regresa punto y dirección hacia afuera. */
-export const orilla = (m, th) => { const l = m.lado || 0, b = m.b - l, nx = Math.sin(th) / m.a, nz = Math.cos(th) / b, q = Math.hypot(nx, nz); return { x: Math.sin(th) * m.a, z: m.z0 + l + Math.cos(th) * b, nx: nx / q, nz: nz / q }; };
+const pot = (v, e) => Math.sign(v) * Math.abs(v) ** e, QO = 2.7; // la mesa de póker es ovalada: th da la vuelta completa
+export const orilla = (m, th) => { if (m.forma === 'o') { const s = Math.sin(th), c = Math.cos(th), b = m.b / 2, x = pot(s, 2 / QO), z = pot(c, 2 / QO), nx = pot(x, QO - 1) / m.a, nz = pot(z, QO - 1) / b, q = Math.hypot(nx, nz); return { x: x * m.a, z: m.z0 + b + z * b, nx: nx / q, nz: nz / q }; } const l = m.lado || 0, b = m.b - l, nx = Math.sin(th) / m.a, nz = Math.cos(th) / b, q = Math.hypot(nx, nz); return { x: Math.sin(th) * m.a, z: m.z0 + l + Math.cos(th) * b, nx: nx / q, nz: nz / q }; };
 const FB = { a: 1.5, b: 1.11, z0: -.5, lado: .25 }, LB = [-1.1, -.72, -.36, 0, .36, .72, 1.1]; // blackjack: siete lugares sobre la curva
 const FC = { a: 1.76, b: 1.27, z0: -.52, lado: .28 }, FH = { a: 1.74, b: 1.47, z0: -.56, lado: .32 };
 /** Reparte n lugares iguales sobre la curva, medidos a d metros de la orilla. th: centros; bor: divisiones */
 const reparte = (F, T, n, d) => { const N = 1200, L = [0], p = t => { const o = orilla(F, t); return [o.x - o.nx * d, o.z - o.nz * d]; }; let a = p(-T); for (let k = 1; k <= N; k++) { const b = p(-T + 2 * T * k / N); L.push(L[k - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); a = b; } const en = u => { const q = u * L[N]; let k = 1; while (L[k] < q - 1e-9) k++; return +(-T + 2 * T * (k - (L[k] - q) / (L[k] - L[k - 1])) / N).toFixed(4); }, e = Array.from({ length: 2 * n + 1 }, (_, k) => k <= n ? en(k / (2 * n)) : 0); for (let k = n + 1; k <= 2 * n; k++) e[k] = -e[2 * n - k]; e[n] = 0; return { th: e.filter((_, k) => k % 2), bor: e.filter((_, k) => !(k % 2)) }; };
 const LC = reparte(FC, 1.42, 7, .34), LH = reparte(FH, 1.36, 6, .3);
 const media = (x, z, F, th, bor) => ({ x, z, forma: 'd', ...F, th, bor, as: th.map(t => { const o = orilla(F, t); return [+(o.x + o.nx * .4).toFixed(3), +(o.z + o.nz * .4).toFixed(3), +Math.atan2(-o.nx, -o.nz).toFixed(3)]; }), dealer: [0, F.z0 - .44] });
+const oval = (x, z) => { const F = { a: 1.56, b: 1.56, z0: -.78 }, T = [-2.2, -1.36, -.45, .45, 1.36, 2.2]; return { ...media(x, z, F, T, []), forma: 'o', as: T.map(t => { const o = orilla({ ...F, forma: 'o' }, t); return [+(o.x + o.nx * .42).toFixed(3), +(o.z + o.nz * .42).toFixed(3), +Math.atan2(-o.nx, -o.nz).toFixed(3)]; }), dealer: [0, F.z0 - .42] }; };
+const dad = (x, z) => ({ x, z, forma: 'r', x0: -1.4, x1: 1.4, z0: -.72, z1: .72, as: [...[-1.04, -.52, 0, .52, 1.04].map(x => [x, 1.16, Math.PI]), [1.86, .2, -Math.PI / 2], [-1.86, .2, Math.PI / 2]], dealer: [0, -1.08] });
 const rul = (x, z) => ({ x, z, forma: 'r', x0: -2, x1: 2.1, z0: -.68, z1: .68, as: [...[-1.75, -1.05, -.35, .35, 1.05, 1.75].map(x => [x, 1.12, Math.PI]), [2.55, -.32, -Math.PI / 2], [2.55, .4, -Math.PI / 2]], dealer: [-.58, -1.04] });
 /** forma: 'd' media luna (a: medio ancho, b: fondo) o 'r' rectángulo. as: lugares [x, z, giro] vistos desde la mesa */
 /** Dos mesas por juego: la de entrada junto al pasillo y la de límite alto (…2) hacia el muro */
-export const MESA = { r: rul(-7.4, 2.7), b: media(7, 2.7, FB, LB), c: media(-7.2, -5, FC, LC.th, LC.bor), h: media(7.2, -5, FH, LH.th, LH.bor), r2: rul(-13.9, 2.7), b2: media(13.6, 2.7, FB, LB), c2: media(-13.8, -5, FC, LC.th, LC.bor), h2: media(13.8, -5, FH, LH.th, LH.bor) };
+export const MESA = { r: rul(-7.4, 2.7), b: media(7, 2.7, FB, LB), c: media(-7.2, -5, FC, LC.th, LC.bor), h: media(7.2, -5, FH, LH.th, LH.bor), r2: rul(-13.9, 2.7), b2: media(13.6, 2.7, FB, LB), c2: media(-13.8, -5, FC, LC.th, LC.bor), h2: media(13.8, -5, FH, LH.th, LH.bor),
+  p: oval(-24.6, 3.1), p2: oval(-24.6, -4.7), t: media(21.9, -4.7, FC, LC.th, LC.bor), t2: media(27.6, -4.7, FC, LC.th, LC.bor), d: dad(21.9, 3.2), d2: dad(27.6, 3.2) };
+/** Salones a los lados: póker al poniente (s -1), Dragón Tigre y Dados al oriente (s 1). van: el arco de entrada, de z a z */
+export const SALON = { x0: 18.3, x1: 31, z0: -8, z1: 6.2, alto: 5, van: [-3.1, 1.3], arco: 3.5 };
 export const CASINO = { x0: -18, x1: 18, z0: -27, z1: 10, alto: 6.2, puerta: [0, 9.2], caja: [15.1, 7.8] };
 /** Foro de Crazy Time: centro de la rueda, radio y las doce butacas [x, z, giro] */
 export const FORO = { x: 0, y: 3.05, z: -25.3, r: 1.95, as: [[6.3, .46, 5], [7.7, .56, 7]].flatMap(([r, ap, n]) => Array.from({ length: n }, (_, i) => { const t = (i / (n - 1) - .5) * 2 * ap; return [+(Math.sin(t) * r).toFixed(3), +(-25 + Math.cos(t) * r).toFixed(3), +(Math.atan2(-Math.sin(t), -Math.cos(t))).toFixed(3)]; })) };
@@ -34,4 +40,4 @@ export const marco = ([x, z, , d]) => { const [ux, uz, nx, nz] = D[d]; return { 
 export const PUERTAS = CASAS.map(c => { const m = marco(c), u = c[2] * .24; return { num: c[6], calle: CALLES[c[7]], p: m.p(u, .9), giro: m.giro }; });
 /** p: dónde se para uno para trabajar. pu: los dos puestos. le: dónde flota su nombre */
 export const PUEBLO = { casino: [0, -13], tacos: { p: [13, 7.2], pu: [[11, 10.35], [15, 10.35]] }, autos: { p: [32, -7.2], pu: [[28, -13.5], [36, -13.5]] }, cajas: { p: [-13, 7.2], co: [-12, 2.4] }, taxi: { p: [17.2, -7], co: [18.6, -3.5] }, luz: { p: [-20.6, -7.4], pu: [[-23.2, -12.2], [-18.6, -12.2]] }, nieve: { p: [24, 7.2], pu: [[22.4, 10.2], [25.6, 10.2]] }, pesca: { p: [11, 63.4], pu: [[-1.0, 85.6], [1.0, 85.6]] }, elote: { p: [5.2, -7.0] }, hotel: { p: [5.2, 50] }, malecon: { x: 17, z0: 57, z1: 66, mu: 2.2, z2: 88 }, inicio: [0, 2] };
-if (typeof process !== 'undefined' && process.argv?.[2] === 'json') console.log(JSON.stringify({ MESA, FORO, CASINO, CASAS, PUERTAS, PUEBLO, ALTOM }));
+if (typeof process !== 'undefined' && process.argv?.[2] === 'json') console.log(JSON.stringify({ MESA, SALON, FORO, CASINO, CASAS, PUERTAS, PUEBLO, ALTOM }));
