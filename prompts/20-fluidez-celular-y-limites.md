@@ -41,3 +41,9 @@ Hay fichas de 100 mil, 500 mil y un millón; la charola enseña cinco según lo 
 - Pruebas: `pruebas/dealer.mjs`, `pruebas/cerca.mjs`, `pruebas/altas.mjs`, `pruebas/correr.mjs`.
 - Límites altos nuevos: 50,000,000 por apuesta y 5,000,000 de lado; póker alto igual, 1,000,000. Fichas nuevas de 5 y 10 millones.
 - Blackjack con más personas: la cámara encuadra siempre las manos de todos y las del dealer. El acercamiento sólo al dealer queda para quien juega solo. Prueba: `pruebas/manos.mjs`.
+
+## Mesas altas sin límite
+- Ruleta, Blackjack, Baccarat, Hold'em, Dragón Tigre, Dados y Póker altos: sin tope, tampoco en las apuestas de lado. El único límite es lo que traigas. Los mínimos no cambian.
+- El jackpot de Hold'em sigue siendo una apuesta fija.
+- Fichas nuevas de 100 millones, y de mil, 10 mil y 100 mil millones. La barra del póker avanza por proporción cuando la cantidad es enorme.
+- Una cuenta guarda hasta 1,000,000,000,000,000 fichas (`TOPE` en `src/sim.js` y `base/v5-tope.sql`).

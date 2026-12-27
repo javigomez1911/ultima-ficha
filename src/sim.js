@@ -4,13 +4,13 @@ export const REG = { inicio: 1000, entrada: 200, minimo: 5, compra: 100000, tope
 /** Límites de cada mesa. `lado`: apuestas secundarias. `jp`: apuesta fija del jackpot. `zo`: en qué zona está. */
 export const MESAS = {
   r: { nom: 'Ruleta', lug: 8, min: 10, max: 5000, zo: 'casino' }, b: { nom: 'Blackjack', lug: 7, min: 10, max: 5000, lado: { min: 5, max: 500 }, zo: 'casino' }, c: { nom: 'Baccarat', lug: 7, min: 10, max: 5000, lado: { min: 5, max: 500 }, zo: 'casino' }, h: { nom: "Texas Hold'em", lug: 6, min: 10, max: 2000, lado: { min: 5, max: 500 }, jp: 5, zo: 'casino' },
-  r2: { nom: 'Ruleta alta', lug: 8, min: 1000, max: 5e7, zo: 'casino' }, b2: { nom: 'Blackjack alto', lug: 7, min: 1000, max: 5e7, lado: { min: 500, max: 5e6 }, zo: 'casino' }, c2: { nom: 'Baccarat alto', lug: 7, min: 1000, max: 5e7, lado: { min: 500, max: 5e6 }, zo: 'casino' }, h2: { nom: "Hold'em alto", lug: 6, min: 1000, max: 5e7, lado: { min: 500, max: 5e6 }, jp: 100, zo: 'casino' },
+  r2: { nom: 'Ruleta alta', lug: 8, min: 1000, max: Infinity, zo: 'casino' }, b2: { nom: 'Blackjack alto', lug: 7, min: 1000, max: Infinity, lado: { min: 500, max: Infinity }, zo: 'casino' }, c2: { nom: 'Baccarat alto', lug: 7, min: 1000, max: Infinity, lado: { min: 500, max: Infinity }, zo: 'casino' }, h2: { nom: "Hold'em alto", lug: 6, min: 1000, max: Infinity, lado: { min: 500, max: Infinity }, jp: 100, zo: 'casino' },
   z: { nom: 'Crazy Time', lug: 12, min: 1, max: Infinity, zo: 'casino' },
-  p: { nom: 'Póker', lug: 6, min: 400, max: 4000, cg: 20, zo: 'casino' }, p2: { nom: 'Póker alto', lug: 6, min: 40000, max: 1e6, cg: 2000, zo: 'casino' },
-  t: { nom: 'Dragón Tigre', lug: 7, min: 10, max: 5000, lado: { min: 5, max: 500 }, zo: 'casino' }, t2: { nom: 'Dragón Tigre alto', lug: 7, min: 1000, max: 5e7, lado: { min: 500, max: 5e6 }, zo: 'casino' },
-  d: { nom: 'Dados', lug: 7, min: 10, max: 5000, lado: { min: 5, max: 500 }, zo: 'casino' }, d2: { nom: 'Dados altos', lug: 7, min: 1000, max: 5e7, lado: { min: 500, max: 5e6 }, zo: 'casino' } };
+  p: { nom: 'Póker', lug: 6, min: 400, max: 4000, cg: 20, zo: 'casino' }, p2: { nom: 'Póker alto', lug: 6, min: 40000, max: Infinity, cg: 2000, zo: 'casino' },
+  t: { nom: 'Dragón Tigre', lug: 7, min: 10, max: 5000, lado: { min: 5, max: 500 }, zo: 'casino' }, t2: { nom: 'Dragón Tigre alto', lug: 7, min: 1000, max: Infinity, lado: { min: 500, max: Infinity }, zo: 'casino' },
+  d: { nom: 'Dados', lug: 7, min: 10, max: 5000, lado: { min: 5, max: 500 }, zo: 'casino' }, d2: { nom: 'Dados altos', lug: 7, min: 1000, max: Infinity, lado: { min: 500, max: Infinity }, zo: 'casino' } };
 const ZON = { r: G.APR, b: { a: 1, pp: 1, t3: 1 }, c: { j: 1, b: 1, e: 1, pj: 1, pb: 1, s6: 1 }, h: { a: 1, t: 1, j: 1 }, t: DT.PAGOS, d: DD.CAS, p: {}, z: Object.fromEntries(CZ.TIPOS.map(k => [k, 1])) }, PRINC = { b: { a: 1 }, h: { a: 1 }, c: { j: 1, b: 1 }, t: { d: 1, t: 1 }, d: DD.PRIN };
-/** Lo que se puede apostar en una mesa, en palabras. Crazy Time no tiene tope: cada quien juega lo que tenga */
+/** Lo que se puede apostar en una mesa, en palabras. Crazy Time y las mesas altas no tienen tope: cada quien juega lo que tenga */
 export const rango = m => { const C = MESAS[m], n = x => x.toLocaleString('es-MX'); return C.cg ? `ciegas ${n(C.cg / 2)} y ${n(C.cg)}` : C.max === Infinity ? `desde ${n(C.min)}, sin límite` : `de ${n(C.min)} a ${n(C.max)}`; };
 /** Límite que le toca a una casilla */
 export const limite = (m, z) => { const C = MESAS[m], k = m[0]; if (k === 'h' && z === 'j') return { min: C.jp, max: C.jp }; return C.lado && !PRINC[k][z] ? C.lado : C; };
@@ -37,7 +37,9 @@ export const sinHtml = x => typeof x === 'string' ? x.replace(/[<>&"]/g, '') : A
 const JUGADAS_BJ = new Set(['pide', 'planta', 'dobla', 'divide', 'rinde', 'seguro', 'sinseguro']);
 const suma = o => { let s = 0; for (const k in o) s += o[k]; return s; };
 
-const limpiaC = c => { if (!c || typeof c !== 'object') return null; const n = (x, m = 1e12) => Number.isFinite(+x) ? Math.min(m, Math.max(0, Math.floor(+x * 4) / 4)) : 0, exp = {}; for (const k in TRAB) if (+c.exp?.[k] > 0) exp[k] = Math.floor(n(c.exp[k], 9999)); return { fichas: n(c.fichas), pesos: Math.floor(n(c.pesos)), exp, racha: Math.floor(n(c.racha, 999)), turnos: Math.floor(n(c.turnos, 1e6)), max: n(c.max), rev: Math.floor(n(c.rev)), ...limpiaN(c, Date.now()), ...limpiaX(c, Date.now()) }; };
+/** Lo más que guarda una cuenta. Igual que en base/v5-tope.sql; más allá los números pierden exactitud */
+export const TOPE = 1e15;
+const limpiaC = c => { if (!c || typeof c !== 'object') return null; const n = (x, m = 1e12) => Number.isFinite(+x) ? Math.min(m, Math.max(0, Math.floor(+x * 4) / 4)) : 0, exp = {}; for (const k in TRAB) if (+c.exp?.[k] > 0) exp[k] = Math.floor(n(c.exp[k], 9999)); return { fichas: n(c.fichas, TOPE), pesos: Math.floor(n(c.pesos, TOPE)), exp, racha: Math.floor(n(c.racha, 999)), turnos: Math.floor(n(c.turnos, 1e6)), max: n(c.max, TOPE), rev: Math.floor(n(c.rev)), ...limpiaN(c, Date.now()), ...limpiaX(c, Date.now()) }; };
 export class Partida {
   /** o: { hist: el baccarat ya trae historial, mundo: { dueno, pozo } guardado de otra vez } */
   constructor(t = 0, o = {}) { this.t = t; this.mesas = MESAS; this.J = {}; this.dueno = o.mundo?.dueno || null; this.pozo = {}; for (const k in MESAS) if (MESAS[k].jp) { const se = HE.jackpotSeed(MESAS[k].jp); this.pozo[k] = Math.min(HE.JACKPOT.cap * MESAS[k].jp, Math.max(se, Math.floor(+o.mundo?.pozo?.[k] || 0))); } this.sucio = new Set([...Object.keys(MESAS), 'J']); this.ev = []; this.M = {}; for (const k in MESAS) this.M[k] = this.nueva(k); this.zap = {}; for (const k in MESAS) if (/[bct]/.test(k[0])) this.zap[k] = []; this.ped = []; this.sec = 1; if (o.hist) for (const k in MESAS) if (/[ctd]/.test(k[0])) this.rueda(k, 12 + G.azar(20)); }
@@ -79,7 +81,7 @@ export class Partida {
     if (j.mesa === m && !ab && !bj) return 'Espera a que termine la ronda.'; if (j.mesa) this.para(id); M.as[i] = id; M.pri[id] = i; j.mesa = m; this.marca(m, 'J');
   }
   /** Le pasa fichas o pesos a otra persona. El dinero se mueve: no se crea ni se pierde. */
-  da(id, a) { const j = this.J[id], o = this.J[a.id], q = a.q === 'pesos' ? 'pesos' : 'fichas', v = Math.floor(+a.v); if (!o || o.bot || !o.aqui) return 'Esa persona no está en el pueblo.'; if (o.id === id) return 'Son tuyas.'; if (!(v >= 1) || v > 1e12) return 'Escribe cuánto quieres dar.'; if (j[q] < v) return `Sólo traes ${Math.floor(j[q]).toLocaleString('es-MX')} ${q}.`; j[q] -= v; o[q] += v; o.max = Math.max(o.max, o.fichas); if (o.fichas >= REG.minimo) o.cero = 0; this.avisa({ e: 'da', de: id, id: o.id, v, q }); this.marca('J'); this.revisaQuiebra([id]); }
+  da(id, a) { const j = this.J[id], o = this.J[a.id], q = a.q === 'pesos' ? 'pesos' : 'fichas', v = Math.floor(+a.v); if (!o || o.bot || !o.aqui) return 'Esa persona no está en el pueblo.'; if (o.id === id) return 'Son tuyas.'; if (!(v >= 1) || v > TOPE) return 'Escribe cuánto quieres dar.'; if (j[q] < v) return `Sólo traes ${Math.floor(j[q]).toLocaleString('es-MX')} ${q}.`; j[q] -= v; o[q] += v; o.max = Math.max(o.max, o.fichas); if (o.fichas >= REG.minimo) o.cero = 0; this.avisa({ e: 'da', de: id, id: o.id, v, q }); this.marca('J'); this.revisaQuiebra([id]); }
 
   /** Todo lo que pide un jugador pasa por aquí. Regresa un aviso si no se pudo. */
   accion(id, a) {

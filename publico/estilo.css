@@ -150,3 +150,5 @@ dialog:has(.pest)>button:last-child{position:absolute;right:20px;top:16px;margin
 @media(max-width:740px) and (max-height:520px){.enmesa[data-m^=p] #mano p{font-size:12px;white-space:nowrap}.enmesa[data-m^=p] #mano .mf:last-child span:has(+b:not(:empty)){display:none}}
 #fichas .fc{word-spacing:100vw;line-height:1.02}
 /* totales de blackjack: a un lado de las cartas del dealer y arriba de cada mano, sin taparlas */#letras .dl{translate:-50% 0}#letras .ma{translate:0 -30%}
+
+/* saldo enorme: que no llegue al letrero de la mesa */@media(max-height:520px){.enmesa #bolsa.lar #fi{font-size:18px}.enmesa #bolsa.lar #fi+span{display:none}#tot b{white-space:nowrap;font-size:15.5px}}
