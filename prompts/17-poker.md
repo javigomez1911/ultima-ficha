@@ -5,7 +5,7 @@ Actúa como programador senior de póker en línea y como director de arte de un
 ## Lo que se construye
 Un ala propia del casino con dos mesas ovaladas de Texas Hold'em sin límite, de persona contra persona:
 - Mesa de entrada: ciegas 10 y 20, se entra con 400 a 4,000.
-- Mesa alta: ciegas 1,000 y 2,000, se entra con 40,000 a 400,000.
+- Mesa alta: ciegas 1,000 y 2,000, se entra con 40,000 a 1,000,000.
 
 ## Regla de los NPCs
 Son seis lugares. **NPCs en cada mesa = 6 − personas conectadas al pueblo.** Con 3 personas hay 3; con 2 hay 4; con 1 hay 5. Cuando alguien llega, un NPC termina su mano y deja la silla. Es la única mesa del casino donde juegan NPCs.

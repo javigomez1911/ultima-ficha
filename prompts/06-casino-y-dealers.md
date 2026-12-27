@@ -5,10 +5,10 @@ Actúa como director de arte y animador de personajes.
 ## Dos mesas por juego
 | Juego | Mesa de entrada | Mesa de límite alto |
 |---|---|---|
-| Ruleta | 10 a 5,000 | 1,000 a 100,000 |
-| Blackjack | 10 a 5,000 | 1,000 a 100,000 |
-| Baccarat | 10 a 5,000 | 1,000 a 100,000 |
-| Hold'em | 10 a 2,000 | 1,000 a 50,000 |
+| Ruleta | 10 a 5,000 | 1,000 a 10,000,000 |
+| Blackjack | 10 a 5,000 | 1,000 a 10,000,000 |
+| Baccarat | 10 a 5,000 | 1,000 a 10,000,000 |
+| Hold'em | 10 a 2,000 | 1,000 a 10,000,000 |
 
 Las fichas que ves cambian con la mesa: en la mesa alta no estorban las de 5. Las apuestas secundarias tienen su propio límite, siempre menor que el principal.
 

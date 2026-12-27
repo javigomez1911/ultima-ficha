@@ -23,6 +23,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 17 | [Póker de seis](17-poker.md) | Póker entre jugadores; los NPCs ocupan los lugares de quienes no están conectados |
 | 18 | [Mesas nuevas](18-mesas-nuevas.md) | Dragón Tigre y Dados, dos mesas de cada uno, en salones propios |
 | 19 | [Formas de ganar dinero](19-dinero.md) | Regalo del día, encargos, monedas de plata y Bolsa del Puerto |
+| 20 | [Correr, fluidez en celular y límites altos](20-fluidez-celular-y-limites.md) | Correr con dos dedos, menos peso en celular y mesas altas hasta 10,000,000 |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

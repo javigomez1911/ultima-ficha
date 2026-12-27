@@ -1,21 +1,22 @@
 // Conexión directa entre computadoras (malla WebRTC). Cada pueblo tiene un nombre: el primero en llegar lo abre y reparte; si se va, lo toma el siguiente.
-import { Peer } from 'peerjs'; const PRE = 'ultima-ficha-v5-', espera = ms => new Promise(r => setTimeout(r, ms));
+import { Peer } from 'peerjs'; const PRE = 'ultima-ficha-v6-', RELEVO = '-R', espera = ms => new Promise(r => setTimeout(r, ms));
 export class Red {
   constructor(jid) { this.jid = jid; this.con = {}; this.lista = []; this.on = {}; this.flujo = null; this.lla = new Set(); this.max = 8; }
   emite(e, ...a) { this.on[e]?.(...a); }
   op() { const q = new URLSearchParams(location.search).get('senal'); return { debug: 0, ...(q && /^localhost|^127\./.test(location.hostname) ? { host: 'localhost', port: +q, path: '/', config: { iceServers: [] } } : {}) }; }
   par(id) { return new Promise((ok, no) => { const p = id ? new Peer(id, this.op()) : new Peer(this.op()), t = setTimeout(() => { p.destroy(); no(new Error('tiempo')); }, 15000); p.on('open', () => { clearTimeout(t); ok(p); }); p.on('error', e => { if (!p.open) { clearTimeout(t); no(e); } }); }); }
-  escucha(p) { p.on('connection', c => this.liga(c, false)); p.on('call', m => { m.answer(this.flujo || undefined); this.voz(m); }); p.on('disconnected', () => { if (!this.fin) setTimeout(() => { try { p.reconnect(); } catch { } }, 1500); }); }
-  /** Entra al pueblo; si no hay nadie, lo abre. Regresa 'abre' o 'entra'. */
+  escucha(p) { p.on('connection', c => this.liga(c, false)); p.on('error', e => { if (e.type === 'unavailable-id' && p.lastServerId !== undefined && !this.fin && this.soyAnf() && !this.mz) { this.mz = true; this.manda({ t: 'muda' }); setTimeout(() => this.emite('muda'), 300); } }); /* este teléfono se durmió y otro ya abrió el pueblo: a juntarse */ p.on('call', m => { m.answer(this.flujo || undefined); this.voz(m); }); p.on('disconnected', () => { if (!this.fin) setTimeout(() => { try { p.reconnect(); } catch { } }, 1500); }); }
+  /** Entra al pueblo; si no hay nadie, lo abre. Regresa 'abre' o 'entra'.
+   *  Si el nombre lo tiene un teléfono congelado que no contesta, todos se juntan en el relevo; quien lo abre recupera el nombre en cuanto se libera. */
   async mundo(cod) {
-    let red = 0; for (let i = 0; i < 7; i++) {
-      try { await this.entra(cod); return 'entra'; } catch (e) { this.p?.destroy(); this.p = null; this.con = {}; this.lista = []; if (/llena|doble/.test(e.message)) throw e; if (e.message !== 'no-existe') { if (++red > 1) throw e; await espera(1500); continue; } }
-      try { this.p = await this.par(PRE + cod); this.id = this.anf = this.p.id; this.escucha(this.p); this.lista = [{ id: this.id, j: this.jid }]; return 'abre'; } catch (e) { if (e.type !== 'unavailable-id') throw e; await espera(1800 + Math.random() * 1500); } // alguien lo abrió al mismo tiempo
+    let red = 0, rel = ''; for (let i = 0; i < 9; i++) {
+      try { await this.entra(cod, rel); return 'entra'; } catch (e) { this.p?.destroy(); this.p = null; this.con = {}; this.lista = []; if (/llena|doble/.test(e.message)) throw e; if (e.message !== 'no-existe') { if (++red > 3) throw e; rel = rel ? '' : RELEVO; await espera(300); continue; } }
+      try { this.p = await this.par(PRE + cod + rel); this.cod = cod; this.id = this.anf = this.p.id; this.escucha(this.p); this.lista = [{ id: this.id, j: this.jid }]; if (rel) this.recupera(); return 'abre'; } catch (e) { if (e.type !== 'unavailable-id') throw e; await espera(1800 + Math.random() * 1500); } // alguien lo abrió al mismo tiempo
     } throw new Error('red');
   }
-  async entra(cod) {
-    this.cod = cod; const p = this.p = await this.par(); this.id = p.id; this.escucha(p); this.anf = PRE + cod;
-    await new Promise((ok, no) => { let c; const t = setTimeout(() => fin(new Error('red')), 11000), f = e => { if (e.type === 'peer-unavailable') fin(new Error('no-existe')); }, fin = e => { clearTimeout(t); p.off('error', f); this.bien = null; if (e) { try { c?.close(); } catch { } no(e); } else ok(); }; p.on('error', f); this.bien = r => fin(r ? new Error(r) : null); c = p.connect(this.anf, { reliable: true }); this.liga(c, true); });
+  async entra(cod, rel = '') {
+    this.cod = cod; const p = this.p = await this.par(); this.id = p.id; this.escucha(p); this.anf = PRE + cod + rel;
+    await new Promise((ok, no) => { let c; const t = setTimeout(() => fin(new Error('red')), 9000), f = e => { if (e.type === 'peer-unavailable') fin(new Error('no-existe')); }, fin = e => { clearTimeout(t); p.off('error', f); this.bien = null; if (e) { try { c?.close(); } catch { } no(e); } else ok(); }; p.on('error', f); this.bien = r => fin(r ? new Error(r) : null); c = p.connect(this.anf, { reliable: true }); this.liga(c, true); });
   }
   liga(c, mia) {
     c.rid = c.peer; if (c.metadata?.sonda) return; // alguien sólo pregunta si aquí hay un pueblo abierto

@@ -1,0 +1,34 @@
+# 20. Correr, fluidez en celular y límites altos
+
+**Pedido:** poder prender o apagar *Correr* sin dejar de caminar, que el juego no se trabe en celular y se vea mejor, y que en las mesas altas se pueda apostar más.
+
+## Correr
+- El botón responde al tocarlo (`pointerdown`), no con `click`: el teléfono no manda `click` de un segundo dedo mientras el primero sigue en la palanca.
+- `pruebas/correr.mjs` lo prueba con dos dedos a la vez.
+
+## Fluidez
+- Nada de `transmission` en celular: obliga a dibujar toda la escena dos veces. El cristal es transparente normal.
+- `herramientas/ligero.mjs zonas` aligera los muebles (error de 9 mm) y corta lo grande en cuadros de 18 m. Correrlo después de cada horneado.
+- Lo que no sale en pantalla no se dibuja ni se calcula (`Mundo.recorta`): gente, mesas y la zona donde no estás.
+- Quien no cambió de pose conserva sus huesos del cuadro anterior.
+- Cada valor de ficha se dibuja de una vez, no de tres.
+- La resolución sólo baja si eso de verdad lo hace más fluido; si no, regresa (`Mundo.afina`). La calidad que escogió la persona no se toca.
+- Medir con `pruebas/fluidez.mjs`, `pruebas/peso.mjs` y `pruebas/perfil.mjs`.
+
+## Límites
+| Mesas altas | Antes | Ahora |
+|---|---|---|
+| Ruleta, blackjack, baccarat, Dragón Tigre, Dados | 100,000 | 10,000,000 |
+| Hold'em | 50,000 | 10,000,000 |
+| Apuestas de lado | 10,000 | 1,000,000 |
+| Entrada al póker alto | 400,000 | 1,000,000 |
+
+Hay fichas de 100 mil, 500 mil y un millón; la charola enseña cinco según lo que traigas. Los mínimos no cambian.
+
+## Entrar siempre
+- El pueblo vive en el teléfono de quien lo abre. Si ese teléfono se congela, el nombre queda ocupado hasta minuto y medio y nadie podía entrar.
+- Ahora, si no contesta en 9 segundos, todos se juntan en un relevo con el mismo nombre; quien lo abre recupera el nombre en cuanto se libera (`Red.mundo`, `Red.recupera`).
+- `pruebas/dormido.mjs` imita el teléfono congelado.
+
+## Negocios
+- La caja no tiene límite de horas: junta hasta que se cobre.
