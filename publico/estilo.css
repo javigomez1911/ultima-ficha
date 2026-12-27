@@ -152,3 +152,5 @@ dialog:has(.pest)>button:last-child{position:absolute;right:20px;top:16px;margin
 /* totales de blackjack: a un lado de las cartas del dealer y arriba de cada mano, sin taparlas */#letras .dl{translate:-50% 0}#letras .ma{translate:0 -30%}
 
 /* saldo enorme: que no llegue al letrero de la mesa */@media(max-height:520px){.enmesa #bolsa.lar #fi{font-size:18px}.enmesa #bolsa.lar #fi+span{display:none}#tot b{white-space:nowrap;font-size:15.5px}}
+
+/* las mesas altas dicen "sin límite" también en celular */@media(max-height:520px){#mesa.alta #fase{padding-bottom:4px}#mesa.alta #fase small{display:block;font-size:11.5px;margin-top:3px;white-space:nowrap}.enmesa:has(#mesa.alta) #aviso{top:68px}}

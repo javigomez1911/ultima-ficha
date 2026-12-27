@@ -11,7 +11,7 @@ export const MESAS = {
   d: { nom: 'Dados', lug: 7, min: 10, max: 5000, lado: { min: 5, max: 500 }, zo: 'casino' }, d2: { nom: 'Dados altos', lug: 7, min: 1000, max: Infinity, lado: { min: 500, max: Infinity }, zo: 'casino' } };
 const ZON = { r: G.APR, b: { a: 1, pp: 1, t3: 1 }, c: { j: 1, b: 1, e: 1, pj: 1, pb: 1, s6: 1 }, h: { a: 1, t: 1, j: 1 }, t: DT.PAGOS, d: DD.CAS, p: {}, z: Object.fromEntries(CZ.TIPOS.map(k => [k, 1])) }, PRINC = { b: { a: 1 }, h: { a: 1 }, c: { j: 1, b: 1 }, t: { d: 1, t: 1 }, d: DD.PRIN };
 /** Lo que se puede apostar en una mesa, en palabras. Crazy Time y las mesas altas no tienen tope: cada quien juega lo que tenga */
-export const rango = m => { const C = MESAS[m], n = x => x.toLocaleString('es-MX'); return C.cg ? `ciegas ${n(C.cg / 2)} y ${n(C.cg)}` : C.max === Infinity ? `desde ${n(C.min)}, sin límite` : `de ${n(C.min)} a ${n(C.max)}`; };
+export const rango = m => { const C = MESAS[m], n = x => x.toLocaleString('es-MX'); return C.cg ? `ciegas ${n(C.cg / 2)} y ${n(C.cg)}${C.max === Infinity ? ', sin límite' : ''}` : C.max === Infinity ? `desde ${n(C.min)}, sin límite` : `de ${n(C.min)} a ${n(C.max)}`; };
 /** Límite que le toca a una casilla */
 export const limite = (m, z) => { const C = MESAS[m], k = m[0]; if (k === 'h' && z === 'j') return { min: C.jp, max: C.jp }; return C.lado && !PRINC[k][z] ? C.lado : C; };
 /** Lo que tarda el dealer en cada carta, en milisegundos */

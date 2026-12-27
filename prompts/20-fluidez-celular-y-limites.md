@@ -47,3 +47,10 @@ Hay fichas de 100 mil, 500 mil y un millón; la charola enseña cinco según lo 
 - El jackpot de Hold'em sigue siendo una apuesta fija.
 - Fichas nuevas de 100 millones, y de mil, 10 mil y 100 mil millones. La barra del póker avanza por proporción cuando la cantidad es enorme.
 - Una cuenta guarda hasta 1,000,000,000,000,000 fichas (`TOPE` en `src/sim.js` y `base/v5-tope.sql`).
+
+## Actualización automática
+- Quien abre el pueblo reparte con sus propias reglas. Si trae una versión vieja, todos juegan con las reglas viejas (así seguía saliendo el tope de 50,000,000).
+- `herramientas/construye.mjs` pone una marca en `publico/version.json` y en los enlaces de `index.html`. `src/version.js` la revisa al entrar, cada 45 segundos y al volver a la pestaña.
+- Si hay otra versión, avisa, espera a que termine la ronda o el trabajo, recarga y regresa a la persona al mismo pueblo.
+- Si cambian las reglas de forma incompatible, también hay que subir `PRE` en `src/red.js`.
+- En celular, el letrero de la mesa alta dice "sin límite". Prueba: `node pruebas/actualiza.mjs`.
