@@ -144,3 +144,7 @@ dialog:has(.pest){width:min(800px,94vw)}
 @media(max-height:520px){dialog:has(.pest){width:min(800px,96vw)}.pest{padding:0 0 6px}.dias li{padding:5px 2px}.enc{padding:7px 12px}.pcu{gap:8px}.bd{padding:8px 12px;gap:4px;top:50px}.gfa svg{height:52px}.bd .cnt{font-size:24px}.bd .tit{font-size:13px;min-height:2.4em}.dialog h2{font-size:20px}}
 dialog:has(.pest)>button:last-child{position:absolute;right:20px;top:16px;margin:0;background:var(--hondo);color:var(--hueso);border-color:#ffffff3d;min-height:44px;z-index:3}
 @media(max-height:520px){dialog:has(.pest)>button:last-child{right:16px;top:12px}dialog:has(.pest){padding:12px 16px;max-height:96dvh;height:96dvh}dialog:has(.pest) h2{display:none}.pest{padding-right:92px}.gfa svg{height:58px}}
+@media(max-height:520px){#sub{left:calc(50% - 40px);width:min(400px,50vw)}#sub .bs button,.mto .at button{font-size:14px;padding:4px}}
+@media(min-width:701px) and (max-width:1150px) and (min-height:521px){.enmesa #bmic{display:none}.enmesa #bneg span{display:none}}
+@media(max-width:740px) and (max-height:520px){.enmesa[data-m^=p] #mano{width:150px;padding:4px 7px 6px}.enmesa[data-m^=p] #izq button{padding:6px 8px;font-size:12.5px}}
+@media(max-width:740px) and (max-height:520px){.enmesa[data-m^=p] #mano p{font-size:12px;white-space:nowrap}.enmesa[data-m^=p] #mano .mf:last-child span:has(+b:not(:empty)){display:none}}

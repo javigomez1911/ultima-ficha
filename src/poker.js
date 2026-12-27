@@ -5,7 +5,7 @@ const pon = (h, id, v) => { const p = h.P[id], x = Math.min(v, h.st[id]); h.st[i
 /** ord: quienes juegan, del primero a la izquierda del botón hasta el botón. saca(): una carta del mazo */
 export function inicia({ ord, st, cg, saca }) {
   const h = { ord, st, cg, et: 'pre', com: [], sub: cg, inc: cg, P: {}, tu: null, ult: {} }; for (const id of ord) h.P[id] = { c: [], ap: 0, tot: 0 };
-  const dos = ord.length === 2, ch = dos ? ord[1] : ord[0], gr = dos ? ord[0] : ord[1]; pon(h, ch, cg / 2); pon(h, gr, cg); h.ult[ch] = 'Ciega chica'; h.ult[gr] = 'Ciega grande'; for (let v = 0; v < 2; v++) for (const id of ord) h.P[id].c.push(saca()); h.tu = sigue(h, gr); return h;
+  const dos = ord.length === 2, ch = dos ? ord[1] : ord[0], gr = dos ? ord[0] : ord[1]; pon(h, ch, cg / 2); pon(h, gr, cg); h.ult[ch] = 'Ciega'; h.ult[gr] = 'Ciega'; for (let v = 0; v < 2; v++) for (const id of ord) h.P[id].c.push(saca()); h.tu = sigue(h, gr); return h;
 }
 export const vivos = h => h.ord.filter(id => !h.P[id].f);
 const puede = (h, id) => { const p = h.P[id]; return !p.f && !p.ai; };

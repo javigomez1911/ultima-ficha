@@ -34,8 +34,8 @@ export class MesaP extends Mesa {
   tic(dt, reloj, cerca) { if (this.btp) this.bot.position.lerp(this.btp, amort(4, dt)); super.tic(dt, reloj, cerca); }
   letras() {
     const v = this.v, l = [], m = this.m; if (!v) return l; const P = (p, y, t, c) => l.push([p[0] + m.x, y, p[2] + m.z, t, c]);
-    v.as.forEach((id, i) => { if (!id) return; const p = v.P?.[id], g = v.res?.[id], fin = v.fase === 'pago', ga = fin && g?.v > 0, f = p?.f || (fin && !g); P(this.pto(i, 0, .3), Y + .1, `${id === this.yo ? 'Tú' : nomP(id, this.J)}\n${ga ? '+' + num(g.v) : p?.ai ? 'Todo adentro' : num(v.st[id] || 0)}`, 'pj' + (v.tu === id ? ' tu' : '') + (ga ? ' gana' : f && !fin ? ' fu' : ''));
-      const u = v.ult?.[id], ap = p?.ap; if (fin && g?.j && v.abre) P(this.pto(i, 0, -.09), Y + .02, g.j, ga ? 'gana' : ''); else if (ap > 0 && v.fase !== 'junta') P(this.pto(i, 0, AP + .075), Y + .02, u && u !== 'Se retira' ? `${u} ${num(ap)}` : num(ap), 'mon2'); else if (u === 'Pasa' || (u === 'Se retira' && !fin)) P(this.pto(i, 0, -.07), Y + .02, u, 'mon2 ap'); });
+    v.as.forEach((id, i) => { if (!id) return; const p = v.P?.[id], g = v.res?.[id], fin = v.fase === 'pago', ga = fin && g?.v > 0, f = p?.f || (fin && !g); P(this.pto(i, 0, .3), Y + .1, `${id === this.yo ? 'Tú' : nomP(id, this.J)}\n${ga ? '+' + num(g.v) : f && !fin ? 'Se retiró' : p?.ai ? 'Todo adentro' : num(v.st[id] || 0)}${fin && g?.j && v.abre ? '\n' + g.j : ''}`, 'pj' + (v.tu === id ? ' tu' : '') + (ga ? ' gana' : f && !fin ? ' fu' : ''));
+      const u = v.ult?.[id], ap = p?.ap; if (ap > 0 && v.fase !== 'junta') P(this.pto(i, 0, AP - .07), Y + .02, u && u !== 'Se retira' ? `${u} ${num(ap)}` : num(ap), 'mon2'); else if (u === 'Pasa' && !fin) P(this.pto(i, 0, -.07), Y + .02, u, 'mon2 ap'); });
     const b = v.P ? v.bote - Object.values(v.P).reduce((s, p) => s + p.ap, 0) : 0; if (b > 0) P([0, 0, BOTE[1] + .075], Y + .02, `Bote ${num(b)}`, 'mon2'); return l;
   }
   /** Tus cartas y las de la mesa, en grande. Al enseñar, también las de quien ganó */
@@ -44,7 +44,7 @@ export class MesaP extends Mesa {
     if (ga && v.C[ga]) R.push({ t: nomP(ga, this.J), n: v.res[ga]?.j || '', c: ya(v.C[ga]), r: 'gana' }); if (com.length) R.push({ t: 'Mesa', n: '', c: com }); if (mi.length) R.push({ t: 'Tu mano', n: mi.length === 2 && com.length >= 3 ? G.nomJugada(G.evalua([...mi, ...com])) : '', c: mi, on: v.tu === yo, r: fin && v.res[yo]?.v > 0 ? 'gana' : '' }); return R;
   }
   vista() {
-    const m = this.m, H = this.hueco || { l: 0, t: 0, r: 0, b: 0 }, o = (x, y, z) => V(x + m.x, y, z + m.z), fw = Math.max(200, innerWidth - H.l - H.r), fh = Math.max(140, innerHeight - H.t - H.b), s_ = fh / innerHeight, f = 46, tv = Math.tan(f / 2 * PI / 180) * s_, inc = 1.0, W = 3.36, D = 2.02, d = Math.max(W / 2 / (tv * fw / fh) + .3, D / 2 * Math.sin(inc) / tv + D / 2 * Math.cos(inc)); return { p: o(0, Y + Math.sin(inc) * d, Math.cos(inc) * d), o: o(0, Y, 0), f, c: [(H.l - H.r) / 2, (H.t - H.b) / 2] };
+    const m = this.m, H = this.hueco || { l: 0, t: 0, r: 0, b: 0 }, o = (x, y, z) => V(x + m.x, y, z + m.z), fw = Math.max(200, innerWidth - H.l - H.r), fh = Math.max(140, innerHeight - H.t - H.b), s_ = fh / innerHeight, inc = 1.0, W = 3.36, D = 2.02; let f = 44, d; do { f += 2; const tv = Math.tan(f / 2 * PI / 180) * s_; d = Math.max(W / 2 / (tv * (fw - 44) / fh) + .3, D / 2 * Math.sin(inc) / tv + D / 2 * Math.cos(inc)); } while (d > 2.75 && f < 78); /* la cámara se queda debajo de la lámpara */ return { p: o(0, Y + Math.sin(inc) * d, Math.cos(inc) * d), o: o(0, Y, 0), f, c: [(H.l - H.r) / 2, (H.t - H.b) / 2] };
   }
 }
 const CREMA_ = '#f6ecd2';
