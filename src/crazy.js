@@ -2,7 +2,7 @@
 import { T, V, PI, lim, mez, sua, amort, mat, lienzo } from './mundo.js'; import { FORO } from './planos.js'; import { TZ, lugares } from './sim.js'; import * as CZ from './crazymath.js';
 const P2 = PI * 2, N = CZ.WHEEL_SEGMENTS.length, PASO = P2 / N, CY = 2.72, R = 1.72, ZR = -25.25, TX = c => new T.MeshBasicMaterial({ map: c, transparent: true });
 export const COLZ = { 1: '#a4dad0', 2: '#f2cb3f', 5: '#efa5a4', 10: '#b7a1d9', cf: '#2a55c0', ch: '#2c9549', pa: '#d2379a', ct: '#c61f2b' };
-export const DENZ = [1, 5, 25, 100, 500, 1000, 5000, 25000, 100000, 500000, 1000000, 5000000];
+export const DENZ = [1, 5, 25, 100, 500, 1000, 5000, 25000, 100000, 500000, 1000000, 5000000, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13];
 const TXT = { cf: 'COIN FLIP', ch: 'CASH HUNT', pa: 'PACHINKO', ct: 'CRAZY TIME' }, CPUN = { v: '#2fbf5b', a: '#2f7de0', m: '#f2c22e' };
 /* ---------- dibujos ---------- */
 const letra = (g, t, x, y, s, c, borde, f = 'Limelight', an) => { const F = () => { g.font = `${f === 'Archivo' ? '800 ' : ''}${s}px ${f}`; }; F(); if (an) while (g.measureText(t).width > an) { s *= .95; F(); } g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (borde) { g.strokeStyle = borde; g.lineWidth = s * .16; g.strokeText(t, x, y); } g.fillStyle = c; g.fillText(t, x, y); };

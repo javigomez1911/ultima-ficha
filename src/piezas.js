@@ -12,12 +12,12 @@ export const quien = (no = []) => { const l = (LIG.si ? [4, 2, 6, 10, 15, 12] : 
 /** Suelta lo que un trabajo dibujó */
 export const tira3 = g => { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); }); };
 /** Un turno contra reloj. Las propinas que se ven son las que se pagan. Siempre termina, aunque nadie toque nada. */
-export const TOPE = 250;
+import { PROPINA } from './negocios.js';
 export class Turno {
   turno(h, niv, dur, meta) { this.h = h; this.niv = niv; this.dur = dur; this.meta_ = meta; this.t = 0; this.pts = 0; this.combo = 0; this.mejor = 0; this.le = []; this.nl = 0; }
   get mult() { return Math.min(3, 1 + Math.floor(this.combo / 3) * .5); }
   /** Un acierto: suma propina, sube el combo y lo escribe ahí mismo */
-  gana(v, p, x = '') { const m0 = this.mult; this.combo++; this.mejor = Math.max(this.mejor, this.combo); const q = Math.round(v * this.mult); this.pts = Math.min(TOPE, this.pts + q); this.di(`${x ? x + ' ' : ''}+$${q}`, p, 'si'); if (this.mult > m0) this.h.son('top', .8); }
+  gana(v, p, x = '') { const m0 = this.mult; this.combo++; this.mejor = Math.max(this.mejor, this.combo); const q = Math.round(v * this.mult); this.pts = Math.min(PROPINA, this.pts + q); this.di(`${x ? x + ' ' : ''}+$${q}`, p, 'si'); if (this.mult > m0) this.h.son('top', .8); }
   falla(p, x) { this.combo = 0; this.h.son('no'); if (x) this.di(x, p, 'no'); }
   di(x, p, c = '') { this.le.push({ x, p: p.clone(), c, t: 1.25, k: this.nl++ }); if (this.le.length > 6) this.le.shift(); }
   letras() { return this.le.map(l => ['f' + l.k, l.p.x, l.p.y + (1.25 - l.t) * .22, l.p.z, l.x, 'flota ' + l.c]); }
