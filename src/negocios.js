@@ -45,4 +45,6 @@ export function limpiaN(c, t) {
   const nc = n(c?.nc, 1e14), nk = Object.hasOwn(NEG, c?.nk || '') ? c.nk : null, o = { neg, ca: n(c?.ca, CAJA), nc: nc && nc <= t ? nc : t, nk, nx: nk ? Math.min(n(c?.nx, 1e14), t + LLENO * MIN) : 0, cl: {} }; for (const k in neg) { const v = Math.floor(n(c?.cl?.[k], 1e14)); if (v > t - 7 * 864e5) o.cl[k] = Math.min(v, t + CLIEN * MIN); } return o;
 }
 /** Lo más que se junta de propinas en un turno. Alcanza para que jugar bien valga hasta el último segundo */
-export const PROPINA = 600;
+export const PROPINA = 90, TAJO = .2;
+/** Las propinas que deja un turno con esos puntos. Son un extra: el sueldo siempre es lo grande */
+export const propinas = p => Math.min(PROPINA, Math.floor(p * TAJO + 1e-9));

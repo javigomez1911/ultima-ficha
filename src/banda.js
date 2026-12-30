@@ -63,7 +63,7 @@ export class Cajas extends Turno {
   enfoca() { let b = null; for (const q of this.B) if (q.et === 'banda' && q.p.x > X0 + .5 && (!b || q.p.x > b.p.x)) b = q; return b; }
   alto(b) { return V(b.p.x, b.p.y + .42, b.p.z); }
   voltea(b) { b.ok = true; b.gi = 0; this.h.son('voltea'); }
-  calma(b) { b.br--; b.sal = 1; this.h.son('gallina', .8); if (!b.br) { b.gl.visible = false; this.suma(1); this.di('Tranquila +$1', this.alto(b), 'si'); this.h.son('pone', .6); } }
+  calma(b) { b.br--; b.sal = 1; this.h.son('gallina', .8); if (!b.br) { b.gl.visible = false; this.premia('Tranquila', 1, this.alto(b)); this.h.son('pone', .6); } }
   /** Vuela a la camioneta k. d: lo que tarda */
   manda(b, k, d) { const c = this.C[k]; if (c.ce) { this.di('Va saliendo', V(RUTAS[k].x, 2.2, 15.4), ''); return this.vuelve(b); } b.et = 'vuela'; b.k = k; b.A = b.p.clone(); const n = c.l.length + c.va | 0; b.sitio = this.sitio(k, Math.min(CAP - 1, n)); c.va = (c.va | 0) + 1; b.tv = 0; b.dv = d + Math.max(0, b.A.distanceTo(b.sitio) - 4.4) * .03; b.ry = b.o.rotation.y; b.gx = b.ti === 'fra' ? 0 : (R() < .5 ? -1 : 1) * 2 * PI; this.h.son(b.ti === 'fra' ? 'pone' : 'aventar', .8); }
   sitio(k, n) { return V(RUTAS[k].x + [.62, 0, -.62][n % 3], .35 + .17 + (n > 2 ? .345 : 0), 16.72 + (n > 2 ? .03 : 0)); }
@@ -72,7 +72,7 @@ export class Cajas extends Turno {
   llega(b) {
     const c = this.C[b.k]; c.va--; const q = V(RUTAS[b.k].x, 1.75, 15.5); if (b.r !== b.k) { c.ma++; this.h.son('golpe', .5); this.falla(q, `Iba a ${RUTAS[b.r].n}`); b.et = 'rebota'; b.tv = 0; b.A = b.p.clone(); return; }
     b.et = 'puesta'; b.o.position.copy(b.sitio); b.p.copy(b.sitio); b.o.rotation.set(0, (R() - .5) * .14, 0); c.l.push(b); if (b.gal2) b.gal2.visible = false; this.h.son('caja', .9); const pre = b.ti === 'oro' && b.vi > 0 ? 6 : b.ti === 'nor' || b.ti === 'oro' ? 2 : 3; if (b.ti === 'oro' && b.vi > 0) { this.hizo('oro'); this.h.son('campana'); } else this.h.son('bien', .7); this.gana(pre, q, b.ti === 'oro' && b.vi > 0 ? '¡Exprés!' : '');
-    if (c.l.length >= CAP) { c.ce = .001; const pe = !c.ma, x = pe ? 8 : 4; this.suma(x); this.hizo('llena'); this.di(pe ? `Camioneta perfecta +$${x}` : `Camioneta llena +$${x}`, q.clone().setY(2.35), 'si'); this.h.son('claxon', .7); }
+    if (c.l.length >= CAP) { c.ce = .001; const pe = !c.ma, x = pe ? 8 : 4; this.hizo('llena'); this.premia(pe ? 'Camioneta perfecta' : 'Camioneta llena', x, q.clone().setY(2.35)); this.h.son('claxon', .7); }
   }
   /** Mezcla según lo que va del turno: los primeros 15 segundos sólo hay dos rutas y cajas normales */
   nueva() {

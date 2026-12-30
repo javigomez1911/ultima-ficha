@@ -26,11 +26,14 @@ export function lienzo(w, h, f, o = {}) {
 /** Material escaneado por nombre (materiales.json). rep: repeticiones por unidad de uv */
 export function mat(n, o = {}, rep = 1) { const q = MAT[n] || {}, m = new T.MeshStandardMaterial({ color: q.c || '#ffffff', roughness: q.r ?? .8, metalness: q.k ? .85 : 0, ...o }); const t = o.t || (q.t && n); if (q.t) { const u = q.u || n; m.map = tex(`mat/${u}_c.webp`, 1, rep); if (!LIG.poco) m.normalMap = tex(`mat/${u}_n.webp`, 0, rep); } delete m.t; return m; }
 const CH = T.ShaderChunk, LB = CH.lights_fragment_begin, SIN = LB.slice(0, LB.indexOf('#if ( NUM_POINT_LIGHTS > 0 )')) + '\nvec3 iblIrradiance = vec3(0.); vec3 irradiance = vec3(0.);\nvec3 radiance = vec3(0.); vec3 clearcoatRadiance = vec3(0.);\n';
+/** Lo que cuelga sobre la mesa que estás viendo (lámpara, cadenas) no se dibuja: en pantallas chicas la cámara queda arriba y tapaba a quien reparte. x, altura, z, radio; radio 0 = se dibuja todo */
+export const TAPA = { value: new T.Vector4(0, 2, 0, 0) };
 /** mapa: luz horneada en textura · vertice: horneada en los vértices · vivo: tiñe según dónde está parado */
 export function hornea(m, modo, amb, dia) {
   m.onBeforeCompile = s => {
     if (dia) { pide(s); if (modo === 'mapa') s.uniforms.uDia = { value: dia }; else s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _dia; varying vec3 vDia;').replace('#include <color_vertex>', '#include <color_vertex>\nvDia = _dia;'); }
     if (amb) { s.uniforms.uAmb = amb.c; s.uniforms.uDir = amb.d; }
+    if (modo !== 'vivo' && !dia) { s.uniforms.uTapa = TAPA; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW_;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW_ = (modelMatrix * vec4(transformed, 1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW_; uniform vec4 uTapa;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vW_.y > uTapa.y && distance(vW_.xz, uTapa.xz) < uTapa.w) discard;'); }
     let f = s.fragmentShader; const refl = 'float lu_ = dot(hl_, vec3(.3,.55,.15)); vec3 rq_ = getIBLRadiance(geometryViewDir, geometryNormal, material.roughness); rq_ *= min(1., 1.6 / max(max(rq_.r, rq_.g), max(rq_.b, .001))); radiance += rq_ * (clamp(lu_*REF, 0., 1.6) + mo_*6.5);'.replace('REF', modo === 'vivo' ? '.35' : '.6');
     if (modo !== 'vivo') f = f.replace('#include <lights_fragment_begin>', SIN);
     if (modo === 'vertice') f = f.replace('#include <color_fragment>', '');

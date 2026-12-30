@@ -54,6 +54,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 48 | [Día, noche y lluvia](48-dia-noche-y-lluvia.md) | Atardeceres, sol, faroles y tormentas |
 | 49 | [Bar y mesero](49-bar-y-mesero.md) | Barra abierta, pedidos a la mesa y propinas |
 | 50 | [Un pueblo que responde](50-pueblo-que-responde.md) | Sentarse, comer en la mesa, telescopio, músico, perro |
+| 51 | [Mesas limpias, propinas justas y músico de fondo](51-mesas-limpias-y-propinas-justas.md) | Nada encimado al sentarse, propinas chicas frente al turno y música baja |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.
