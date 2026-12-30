@@ -55,6 +55,10 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 49 | [Bar y mesero](49-bar-y-mesero.md) | Barra abierta, pedidos a la mesa y propinas |
 | 50 | [Un pueblo que responde](50-pueblo-que-responde.md) | Sentarse, comer en la mesa, telescopio, músico, perro |
 | 51 | [Mesas limpias, propinas justas y músico de fondo](51-mesas-limpias-y-propinas-justas.md) | Nada encimado al sentarse, propinas chicas frente al turno y música baja |
+| 52 | [Hambre que obliga a comer y menús con fotos](52-hambre-y-menus-con-fotos.md) | Cada nivel de hambre se nota, el desmayo y cartas con foto de cada platillo |
+| 53 | [La comanda de la taquería](53-comanda-de-la-taqueria.md) | El pedido del cliente sin rayas ni fondo oscuro |
+| 54 | [Tu casa: del departamento a la mansión](54-casas.md) | Cuatro propiedades, diez mejoras de tres niveles, mascotas y visitas |
+| 55 | [De noche, todos a dormir](55-dormir-juntos.md) | Todos se acuestan y sólo entonces amanece |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

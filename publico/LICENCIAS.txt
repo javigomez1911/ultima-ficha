@@ -290,3 +290,10 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+== Modelos y texturas de Poly Haven (CC0 1.0) ==
+Muebles, plantas, objetos, texturas y cielos de https://polyhaven.com, publicados al dominio público con CC0 1.0.
+
+== Fotos de la comida y cuadros de las casas ==
+Imágenes hechas para este juego con el modelo SSD-1B de Segmind (licencia Apache 2.0, https://www.apache.org/licenses/LICENSE-2.0).
+No muestran productos ni marcas reales.

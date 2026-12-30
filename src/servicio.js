@@ -1,5 +1,5 @@
 // El bar y el mesero: asientos, pedidos y propinas. Lo lleva quien reparte, igual que las fichas. Nada de esto toca las cartas, la ruleta ni los dados.
-import { MESA, FORO } from './planos.js'; import { PLATOS, hambre, fian, FIADO } from './comida.js';
+import { MESA, FORO } from './planos.js'; import { PLATOS, hambre, fian, FIADO, lejos } from './comida.js';
 /** Los seis bancos de la barra: [x, alto del asiento, z, hacia dónde miran] */
 export const BANCOS = Array.from({ length: 6 }, (_, i) => [-14.7, .76, +(-11.3 - i * 1.44).toFixed(2), -Math.PI / 2]);
 /** Por dónde sale el mesero con la charola, y a qué paso camina */
@@ -21,7 +21,7 @@ const dinero = v => Math.ceil(v).toLocaleString('es-MX');
 /** Pide algo sentado. Se paga al pedir; si se va antes de que llegue, se le regresa. Da el evento, o el texto de por qué no se pudo */
 export function pide(j, x, t) {
   const p = Object.hasOwn(PLATOS, x) ? PLATOS[x] : null; if (!p) return;
-  const dentro = j.lugar === 'casino'; if ((p.l === 'barra') !== dentro) return dentro ? 'Eso se vende en el pueblo.' : 'La barra está dentro del casino.';
+  { const x = lejos(j, p); if (x) return x; } const dentro = j.lugar === 'casino';
   if (j.pd) return 'Tu pedido ya viene en camino.'; if (j.pl) return 'Primero termina lo que tienes enfrente.'; if (hambre(j) > 97) return 'Ya estás lleno.';
   const f = fian(j), hay = j.fichas + j.pesos; if (!f && hay < p.v) return `Te faltan $${dinero(p.v - hay)}.`;
   let v = 0; if (!f) { v = p.v; const a = dentro ? 'fichas' : 'pesos', b = dentro ? 'pesos' : 'fichas', q = Math.min(j[a], v); j[a] -= q; j[b] -= v - q; }

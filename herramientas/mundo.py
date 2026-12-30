@@ -80,6 +80,7 @@ def tubo(P, r, mat, tin='#ffffff', n=8):
 def esfera(x, y, z, r, mat, tin='#ffffff', n=16): return torno(x, y, z, [(max(1e-4, math.sin(PI * i / 10)) * r, -math.cos(PI * i / 10) * r) for i in range(11)], mat, tin, n)
 MOD = {}; INS = {}
 SINO = {'metal_trash_can': 'rust', 'fire_hydrant': 'aged', 'shrub_02': '_[acd]', 'exterior_aircon_unit': 'rusted'}; import re  # variantes que se descartan
+SINO.update(calathea_orbifolia_01='_[b-e]$', anthurium_botany_01='(?<!01_b)$', pachira_aquatica_01='_[abc]$')  # traen varias matas en fila: se usa una
 def modelo(k, meta=4000):
     if k in MOD: return MOD[k]
     a = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{PH}m/{k}/{k}.gltf'); n = [o for o in bpy.data.objects if o not in a]; bpy.context.view_layer.update(); ms = [o for o in n if o.type == 'MESH' and not (k in SINO and re.search(SINO[k], o.name))]; [o.shape_key_clear() for o in ms if o.data.shape_keys]
@@ -105,7 +106,7 @@ def luz(x, y, z, w, col, r=.12, tipo='POINT', tam=None, dir=None, viva=1):
     if dir: o.rotation_euler = Vector((dir[0], -dir[2], dir[1])).to_track_quat('-Z', 'Y').to_euler()
     if viva: LUC.append([round(x, 2), round(y, 2), round(z, 2), round(w * viva, 1), *[round(c, 2) for c in col], *([round(v, 2) for v in dir] if dir else [0, 0, 0])])
 if os.environ.get('REVISA'): pon = lambda k, x, y, z, giro=0, esc=1, *r, **q: np.ones(3) * .5 * esc; malla = lambda *r, **q: None  # sólo interesan las caras planas
-exec(open('herramientas/muebles.py', encoding='utf-8').read()); exec(open(f'herramientas/zona_{ZONA}.py', encoding='utf-8').read())
+exec(open('herramientas/muebles.py', encoding='utf-8').read()); HOG = ZONA in ('depto', 'casa', 'suite', 'mansion'); exec(open(f'herramientas/zona_{"hogar" if HOG else ZONA}.py', encoding='utf-8').read())
 # --- dos caras al mismo lado, en el mismo plano y encimadas parpadean: se buscan antes de hornear
 def encimadas(tol=.0035, amin=.004):
     G = {}; L = []
@@ -136,7 +137,7 @@ def separa(paso=.006, gran=.02):  # la más chica es el detalle: sale seis milí
 separa()
 if os.environ.get('REVISA'): sys.exit()
 # --- acomoda cada rectángulo en el mapa de luz
-T = 2048 if RAP else 4096 if ZONA == 'casino' else 3072; q = sorted(range(len(Q)), key=lambda i: -min(Q[i][3], Q[i][4]))
+T = (1536 if ZONA == 'mansion' and not RAP else 1024) if HOG else 2048 if RAP else 4096 if ZONA == 'casino' else 3072; q = sorted(range(len(Q)), key=lambda i: -min(Q[i][3], Q[i][4]))
 def acomoda(d):
     R = {}; x = y = h = 0
     for i in q:
@@ -159,6 +160,7 @@ a = me.uv_layers.new(name='UVMap'); b = me.uv_layers.new(name='Luz'); a.data.for
 # --- junta curvas y modelos por material
 def junta(L, n): bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]; len(L) > 1 and bpy.ops.object.join(); L[0].name = n; return L[0]
 [bpy.data.objects.remove(o) for o, _ in MOD.values()]; cosas = [junta(L, f'{k}|{t[1:]}') for (k, t), L in CUR.items()] + [junta(L, 'm_' + k) for k, L in INS.items()]
+if os.environ.get('VISTA'): exec(open('recursos/vista.py', encoding='utf-8').read()); sys.exit()  # foto rápida sin hornear
 # --- horneado. Afuera van aparte las lámparas, el cielo, el sol alto y el del atardecer: el juego los mezcla según la hora
 from scipy.ndimage import median_filter
 FUERA = ZONA != 'casino'; TOPE = 1.25  # techo de lo que se guarda de cielo y sol
@@ -176,19 +178,40 @@ def fase(q):
     for o in [o for o in sc.objects if o.name.startswith('sol_')]: bpy.data.objects.remove(o)
     [fondo.id_data.links.remove(l) for l in list(fondo.inputs[0].links)]; fondo.inputs[0].default_value = (1, 1, 1, 1); fondo.inputs[1].default_value = 1 if q == 'cielo' else 0
     if q in ('alto', 'bajo'): l = bpy.data.lights.new('sol_', 'SUN'); l.energy = PI; l.angle = math.radians(.6 if q == 'alto' else 1.4); o = bpy.data.objects.new('sol_', l); sc.collection.objects.link(o); o.rotation_euler = (-hacia(S_ALTO if q == 'alto' else S_BAJO)).to_track_quat('-Z', 'Y').to_euler()
+def suaviza(q):
+    """Quita el grano del mapa de luz sin borrar sombras: promedia sólo lo que se parece"""
+    from scipy.ndimage import gaussian_filter
+    L = np.log(gaussian_filter(q, (1, 1, 0)).mean(2) + .004); S = np.zeros_like(q); W = np.zeros(q.shape[:2], np.float32); hay = q.sum(2) > 0
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            r = np.roll(q, (dy, dx), (0, 1)); w = np.exp(-(dx * dx + dy * dy) / 11 - ((np.roll(L, (dy, dx), (0, 1)) - L) / .13) ** 2 / 2) * np.roll(hay, (dy, dx), (0, 1)); S += r * w[..., None]; W += w
+    return np.where((hay & (W > 0))[..., None], S / np.maximum(W, 1e-6)[..., None], q).astype(np.float32)
 def a_mapa(n):
     for m in me.materials: nd = m.node_tree.nodes.new('ShaderNodeTexImage'); nd.image = im; m.node_tree.nodes.active = nd
-    me.uv_layers.active = me.uv_layers['Luz']; sc.cycles.samples = 48 if RAP else n; bk.target = 'IMAGE_TEXTURES'; solo(casa); bpy.ops.object.bake(type='DIFFUSE'); q = np.empty(T * T * 4, np.float32); im.pixels.foreach_get(q)
+    me.uv_layers.active = me.uv_layers['Luz']; sc.cycles.samples = 48 if RAP else int(n * .8) if HOG else n; bk.target = 'IMAGE_TEXTURES'; solo(casa); bpy.ops.object.bake(type='DIFFUSE'); q = np.empty(T * T * 4, np.float32); im.pixels.foreach_get(q)
     for m in me.materials: t = m.node_tree; t.nodes.remove(t.nodes.active)
-    me.uv_layers.active = me.uv_layers['UVMap']; return median_filter(np.nan_to_num(q.reshape(T, T, 4)[::-1, :, :3]), (3, 3, 1))
+    me.uv_layers.active = me.uv_layers['UVMap']; q = median_filter(np.nan_to_num(q.reshape(T, T, 4)[::-1, :, :3]), (3, 3, 1)); return suaviza(q) if HOG else q
+def nivs(o): m = re.search(r'@[a-z]+(\d+)', o.name); return m and m[1]
+def ver(L): # casas: sólo estorban la luz los muebles de ese nivel
+    for o in cosas: q = nivs(o); o.hide_render = q is not None and str(L) not in q
 def a_vert(n):
-    sc.cycles.samples = 48 if RAP else n; bk.target = 'VERTEX_COLORS'; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in cosas]; bpy.context.view_layer.objects.active = cosas[0]; bpy.ops.object.bake(type='DIFFUSE'); r = []
+    sc.cycles.samples = 48 if RAP else 64 if HOG else n; bk.target = 'VERTEX_COLORS'; r = []; ya = set()
+    for L in ((3, 2, 1, 0) if HOG else (0,)):
+        if HOG: ver(L)
+        l = [o for o in cosas if o.name not in ya and not o.hide_render]; ya |= {o.name for o in l}
+        if l: bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in l]; bpy.context.view_layer.objects.active = l[0]; bpy.ops.object.bake(type='DIFFUSE')
+    if HOG: ver(0)
     for o in cosas: c = o.data.color_attributes['Luz']; q = np.empty(len(c.data) * 4, np.float32); c.data.foreach_get('color', q); r.append(np.nan_to_num(q.reshape(-1, 4)[:, :3]).copy())
     return r
 def guarda(a, n): Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8)).save(f'{SAL}/{ZONA}_{n}.webp', quality=92, method=6)
 import time; t0 = time.time()
+if HOG:
+    ver(0)
+    for o in cosas:
+        if re.match(r'c_(cristal|agua|cascada|espejo)', o.name): o.visible_shadow = o.visible_diffuse = False
 if FUERA: fase('lamp')
-q = a_mapa(160); VL = a_vert(128); print('luz media', q[q.sum(2) > 0].mean(0).round(3), 'alta', np.percentile(q, [50, 90, 99, 99.9]).round(2), round(time.time() - t0)); guarda(np.sqrt(np.clip(q / 6, 0, 1)), 'luz')
+q = a_mapa(160); VL = [] if os.environ.get('SOLOLUZ') else a_vert(128); print('luz media', q[q.sum(2) > 0].mean(0).round(3), 'alta', np.percentile(q, [50, 90, 99, 99.9]).round(2), round(time.time() - t0)); guarda(np.sqrt(np.clip(q / 6, 0, 1)), 'luz')
+if os.environ.get('SOLOLUZ'): sys.exit()
 if FUERA:
     M, VD = [], []
     for k, n in (('cielo', 112), ('alto', 64), ('bajo', 64)): fase(k); q = a_mapa(n); M.append(q.mean(2)); VD.append([a.mean(1) for a in a_vert(n)]); print('  ', k, 'media', M[-1].mean().round(3), 'pct', np.percentile(M[-1], [50, 90, 99]).round(2), round(time.time() - t0))
@@ -200,7 +223,7 @@ for i, o in enumerate(cosas):
 # --- rejilla para la gente, los carros y la lluvia: cuánto cielo ve cada medio metro, si le da el sol y a qué altura hay techo
 if FUERA:
     from mathutils.bvhtree import BVHTree
-    dg = bpy.context.evaluated_depsgraph_get(); BV = [BVHTree.FromObject(o, dg) for o in [casa] + cosas]; x0, z0, x1, z1 = REJ; P_ = .5; nx, nz = int((x1 - x0) / P_), int((z1 - z0) / P_); G = np.zeros((nz, nx, 4), np.uint8); L_ = 30
+    dg = bpy.context.evaluated_depsgraph_get(); BV = [BVHTree.FromObject(o, dg) for o in [casa] + ([] if HOG else cosas)]; x0, z0, x1, z1 = REJ; P_ = .5; nx, nz = int((x1 - x0) / P_), int((z1 - z0) / P_); G = np.zeros((nz, nx, 4), np.uint8); L_ = 30
     pega = lambda p, d: any(b.ray_cast(p, d, 90)[0] is not None for b in BV); rr = np.random.default_rng(5)
     DS = [hacia((math.sqrt(1 - y * y) * math.cos(a), y, math.sqrt(1 - y * y) * math.sin(a))) for y, a in ((math.sqrt((k + .5) / 14), k * 2.39996) for k in range(14))]
     def soles(p, s): return sum(not pega(p, hacia(np.array(s) + rr.normal(0, .012, 3)).normalized()) for _ in range(3)) / 3
@@ -216,6 +239,6 @@ for m in bpy.data.materials:
         for l in list(m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links): m.node_tree.links.remove(l)
 for i in bpy.data.images:
     if max(i.size) > 512 and i.name != 'luz': i.scale(512, 512)
-bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in cosas + [casa]]; bpy.ops.export_scene.gltf(filepath=f'{SAL}/{ZONA}.glb', use_selection=True, export_format='GLB', export_animations=False, export_image_format='AUTO', export_vertex_color='ACTIVE', export_attributes=True, export_yup=True)
+[setattr(o, 'hide_render', False) for o in cosas]; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in cosas + [casa]]; bpy.ops.export_scene.gltf(filepath=f'{SAL}/{ZONA}.glb', use_selection=True, export_format='GLB', export_animations=False, export_image_format='AUTO', export_vertex_color='ACTIVE', export_attributes=True, export_yup=True)
 r = lambda l: [[round(float(v), 3) for v in q] for q in l]; json.dump(dict(col=r(COL), piso=r(PISO), luces=LUC, **(EXTRA if 'EXTRA' in globals() else {})), open(f'{SAL}/{ZONA}.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
 print('ZONA', ZONA, 'caras', len(me.polygons), 'triangulos sueltos', sum(sum(len(f.vertices) - 2 for f in o.data.polygons) for o in cosas), os.path.getsize(f'{SAL}/{ZONA}.glb') // 1024, 'KB')
