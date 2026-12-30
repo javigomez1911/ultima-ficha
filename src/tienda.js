@@ -1,5 +1,5 @@
 // La Percha: el probador. Todo se prueba gratis sobre tu propio personaje; al salir sólo te quedas con lo tuyo.
-import { MODA, SECC, LISTA, tiene, compradas, huella } from './moda.js'; import { T, V, PI, lim, mez, amort } from './mundo.js'; import { PUEBLO } from './planos.js'; import { media } from './numeros.js';
+import { MODA, SECC, LISTA, tiene, compradas, huella } from './moda.js'; import { T, V, PI, lim, mez, amort } from './mundo.js'; import { PUEBLO } from './planos.js'; import { media } from './numeros.js'; import { rango, pideRopa, RANGOS } from './fama.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
 export const ICO = 12; // iconos por renglón en mat/ropa.webp
 /** Lo que va en el torso se reparte en cuatro pestañas, para no buscar entre más de cien */
@@ -41,7 +41,7 @@ export class Tienda {
     const f = this.pi, x = this.sel && MODA[this.sel]; f.replaceChildren(); const l = this.prueba(), to = l.reduce((s, q) => s + MODA[q[0]].v, 0);
     if (!x) { f.append(el('p', '', this.s === 't' ? compradas(r).length ? `Tienes ${compradas(r).length} de ${LISTA.length} productos.` : '' : 'Toca un producto para probártelo.')); if (Object.keys(this.pu).length) { const b = el('button', '', 'Quitarme todo'); b.onclick = () => { this.pu = {}; this.ac({ a: 'ropa', o: 'nada' }); this.viste(); this.pinta(); }; f.append(b); } return; }
     const d = el('div', 'tno'), c = el('div', 'tco'); c.setAttribute('role', 'radiogroup'); c.setAttribute('aria-label', 'Color'); d.append(el('b', '', x.n), el('span', '', x.c[this.co][0])); x.c.forEach((k, i) => { const b = el('button'); b.style.background = k[1]; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', k[0]); b.setAttribute('aria-checked', i === this.co); b.onclick = () => this.color(i); c.append(b); }); d.append(c); f.append(d);
-    const a = el('div', 'tbo'), mio = tiene(r, x.id); if (mio) { const b = el('button', '', 'Quitarme'); b.onclick = () => this.elige(x.id); a.append(el('span', 'tmi', 'Es tuyo'), b); } else { const b = el('button', 'oro', hay < x.v ? `Te faltan ${media(x.v - hay) === String(x.v - hay) ? pesos(Math.ceil(x.v - hay)) : '$' + media(Math.ceil(x.v - hay))}` : `Comprar por ${pesos(x.v)}`); b.disabled = hay < x.v; b.onclick = () => this.compra([[x.id, this.co]]); a.append(b); }
+    const a = el('div', 'tbo'), mio = tiene(r, x.id); if (mio) { const b = el('button', '', 'Quitarme'); b.onclick = () => this.elige(x.id); a.append(el('span', 'tmi', 'Es tuyo'), b); } else { const pi = pideRopa(x.v), cer = rango(this.j().fa) < pi, b = el('button', 'oro', cer ? `Rango ${pi}: ${RANGOS[pi - 1].t}` : hay < x.v ? `Te faltan ${media(x.v - hay) === String(x.v - hay) ? pesos(Math.ceil(x.v - hay)) : '$' + media(Math.ceil(x.v - hay))}` : `Comprar por ${pesos(x.v)}`); b.disabled = cer || hay < x.v; b.onclick = () => this.compra([[x.id, this.co]]); a.append(b); }
     if (l.length > 1 && hay >= to) { const b = el('button', '', `Todo lo que me probé: ${pesos(to)}`); b.onclick = () => this.compra(l); a.append(b); } f.append(a);
   }
   cam(dt) {

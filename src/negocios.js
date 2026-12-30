@@ -9,6 +9,13 @@ export const NIVEL = 50, SUC = 10, POR = 2, LLENO = 30;
 /** Lo más que guarda la caja. Igual que en base/v6-imperio.sql */
 export const CAJA = 1e15;
 const MIN = 60000;
+/** Clientela: un buen turno del giro la deja por medio día. Sin ella el negocio vende la mitad, nunca cero */
+export const CLIEN = 12 * 60, POCO = .5;
+/** Qué trabajo atiende a cada negocio */
+export const GIRO = { elote: 'tacos', nieve: 'nieve', tacos: 'tacos', autos: 'autos', cajas: 'cajas', taxi: 'taxi', luz: 'luz', pits: 'pits', pesca: 'pesca', hotel: 'taxi' };
+export const conCl = (j, k, t) => (j?.cl?.[k] || 0) > t;
+/** Deja con clientela los negocios de ese oficio */
+export const atiende = (j, tr, t) => { const cl = { ...j.cl }; let n = 0; for (const k in j.neg) if (GIRO[k] === tr) { cl[k] = t + CLIEN * MIN; n++; } j.cl = cl; return n; };
 /** Sucursales abiertas en el nivel n: una cada diez niveles */
 export const sucs = n => n > 0 ? Math.min(NIVEL / SUC, 1 + Math.floor((n - 1) / SUC)) : 0;
 const cent = x => Math.round(x * 100) / 100;
@@ -20,20 +27,22 @@ export function compraN(k, n, c, din = Infinity) { let q = 0, v = 0; while (q < 
 /** Minutos de lo que ganan todos tus negocios que te llevas por un turno perfecto en uno tuyo */
 export const PARTE = 6;
 /** Pesos por minuto de todo lo que tiene una persona */
+/** Lo que de verdad entra en este momento, según la clientela y lo lleno */
+export const porMinYa = (j, t) => { let s = 0; for (const k in j?.neg || {}) if (NEG[k]) s += gana(k, j.neg[k]) * ((conCl(j, k, t) ? 1 : POCO) + (lleno(j, k, t) ? 1 : 0)); return cent(s); };
 export const porMin = j => { let s = 0; for (const k in j?.neg || {}) if (NEG[k]) s += gana(k, j.neg[k]); return cent(s); };
 /** ¿Está lleno de clientes en este momento? */
 export const lleno = (j, k, t) => j.nk === k && j.nx > t;
 /** Lo que hay en la caja a la hora t. No se llena: junta hasta que se cobre. Un reloj atrasado nunca quita ni da dinero. */
 export function enCaja(j, t) {
-  if (!j?.neg) return 0; const de = Math.min(j.nc || t, t), min = (t - de) / MIN, p = porMin(j), doble = j.nk && j.neg[j.nk] ? gana(j.nk, j.neg[j.nk]) * Math.max(0, Math.min(t, j.nx || 0) - de) / MIN : 0;
-  return Math.max(j.ca || 0, Math.min(CAJA, (j.ca || 0) + p * min + doble));
+  if (!j?.neg) return 0; const de = Math.min(j.nc || t, t), min = (t - de) / MIN, sol = k => Math.max(0, Math.min(t, j.cl?.[k] || 0) - de) / MIN, doble = j.nk && j.neg[j.nk] ? gana(j.nk, j.neg[j.nk]) * Math.max(0, Math.min(t, j.nx || 0) - de) / MIN : 0; let vend = 0; for (const k in j.neg) if (NEG[k]) vend += gana(k, j.neg[k]) * (POCO * min + (1 - POCO) * sol(k));
+  return Math.max(j.ca || 0, Math.min(CAJA, (j.ca || 0) + vend + doble));
 }
 /** Cierra cuentas hasta la hora t */
 export const corta = (j, t) => { j.ca = enCaja(j, t); j.nc = t; };
 /** Deja sólo negocios conocidos con números sanos. Todos empiezan con el carrito heredado. */
 export function limpiaN(c, t) {
   const neg = { elote: 1 }, n = (x, m) => Number.isFinite(+x) ? Math.min(m, Math.max(0, +x)) : 0; for (const k in NEG) { const v = Math.floor(n(c?.neg?.[k], NIVEL)); if (v) neg[k] = Math.max(neg[k] || 0, v); }
-  const nc = n(c?.nc, 1e14), nk = Object.hasOwn(NEG, c?.nk || '') ? c.nk : null, o = { neg, ca: n(c?.ca, CAJA), nc: nc && nc <= t ? nc : t, nk, nx: nk ? Math.min(n(c?.nx, 1e14), t + LLENO * MIN) : 0 }; return o;
+  const nc = n(c?.nc, 1e14), nk = Object.hasOwn(NEG, c?.nk || '') ? c.nk : null, o = { neg, ca: n(c?.ca, CAJA), nc: nc && nc <= t ? nc : t, nk, nx: nk ? Math.min(n(c?.nx, 1e14), t + LLENO * MIN) : 0, cl: {} }; for (const k in neg) { const v = Math.floor(n(c?.cl?.[k], 1e14)); if (v > t - 7 * 864e5) o.cl[k] = Math.min(v, t + CLIEN * MIN); } return o;
 }
 /** Lo más que se junta de propinas en un turno. Alcanza para que jugar bien valga hasta el último segundo */
 export const PROPINA = 600;

@@ -7,7 +7,7 @@ export const MENU = {
   nieve: { nom: 'Nevería', l: [['nieve', 'Nieve de limón', 30, 14, 'cono'], ['malteada', 'Malteada', 55, 28, 'vaso']] },
   elote: { nom: 'Elotes y esquites', l: [['elote', 'Elote con todo', 30, 20, 'elote'], ['esquite', 'Esquite grande', 40, 27, 'vaso']] },
   curva: { nom: 'La Curva', l: [['burger', 'Hamburguesa doble', 110, 60, 'torta'], ['papas', 'Papas con queso', 50, 25, 'vaso'], ['refresco', 'Refresco', 25, 8, 'vaso']] },
-  barra: { nom: 'Barra del casino', l: [['cafe', 'Café', 45, 10, 'vaso'], ['club', 'Club sándwich', 180, 50, 'torta'], ['corte', 'Corte a la parrilla', 900, 85, 'plato'], ['langosta', 'Langosta del puerto', 5000, 100, 'plato']] },
+  barra: { nom: 'Barra del casino', l: [['cafe', 'Café', 45, 10, 'taza'], ['limon', 'Limonada mineral', 60, 14, 'copa'], ['alitas', 'Alitas al chipotle', 140, 38, 'alitas'], ['club', 'Club sándwich', 180, 50, 'torta'], ['corte', 'Corte a la parrilla', 900, 85, 'plato'], ['langosta', 'Langosta del puerto', 5000, 100, 'plato']] },
 };
 export const PLATOS = Object.fromEntries(Object.entries(MENU).flatMap(([l, m]) => m.l.map(([id, n, v, h, f]) => [id, { id, l, n, v, h, f }])));
 /** Lo más barato de la calle: a quien trae menos que esto y tiene hambre, le fían */

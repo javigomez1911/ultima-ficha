@@ -1,6 +1,6 @@
 # La Última Ficha
 
-Un casino en 3D dentro de un pueblo chico y abierto, para jugar con amigos (hasta ocho por pueblo). Dos mesas de ruleta, blackjack con Pares y 21+3, baccarat y Texas Hold'em contra el dealer con Trips y jackpot progresivo, una de límite bajo y otra de límite alto, y Crazy Time con sus cuatro shows. En el pueblo hay ocho trabajos (taquería, autolavado, paquetería en motoneta, taxi, eléctrica en noche de tormenta, taller Los Pits, nevería y pesca), cada uno con reto y estrellas, y diez negocios que ganan pesos solos, también con el juego cerrado. En celular se juega siempre en horizontal.
+Un casino en 3D dentro de un pueblo chico y abierto, para jugar con amigos (hasta ocho por pueblo). Dos mesas de ruleta, blackjack con Pares y 21+3, baccarat y Texas Hold'em contra el dealer con Trips y jackpot progresivo, una de límite bajo y otra de límite alto, y Crazy Time con sus cuatro shows. En el pueblo hay ocho trabajos (taquería, autolavado, la banda de la paquetería, taxi, eléctrica en noche de tormenta, taller Los Pits, nevería y pesca), cada uno con reto y estrellas, y diez negocios que ganan pesos solos, también con el juego cerrado. El pueblo tiene día, atardecer, noche y lluvia, iguales para todos. Hay barra abierta, mesero que lleva la comida a la mesa y propinas. En celular se juega siempre en horizontal.
 
 **Jugar:** https://javigomez1911.github.io/ultima-ficha/ o doble clic en `JUGAR.cmd`, que abre una ventana aparte con la tarjeta gráfica potente.
 
@@ -28,6 +28,11 @@ Las partidas corren entre los aparatos de quienes juegan, así que el servidor n
 | `src/dinero.js`, `src/platas.js` | Regalo del día, encargos, monedas de plata y Bolsa |
 | `src/poker.js`, `src/salap.js`, `src/npc.js`, `src/mesap.js`, `src/panelp.js` | Póker de seis: reglas, turnos, NPCs, mesa y controles |
 | `src/dragon.js`, `src/dados.js`, `src/mesad.js` | Dragón Tigre y Dados |
+| `src/dia.js` | Sol, luna, nubes, lluvia y charcos. La hora sale del reloj, sin red |
+| `src/servicio.js`, `src/mesero.js`, `src/bocado.js` | Pedidos, propinas, asientos, mesero y platos |
+| `src/vida.js` | Perro, gaviotas, músico y telescopios |
+| `src/fama.js` | Reputación: qué abre cada rango |
+| `src/banda.js` | El trabajo de la paquetería |
 | `src/taqueria.js`, `src/trabajos.js`, `src/moto.js`, `src/nieve.js`, `src/pesca.js`, `src/taxi.js`, `src/luz.js`, `src/pits.js` | Los ocho trabajos; `src/piezas.js` trae el turno, los retos y las estrellas |
 | `src/red.js`, `src/sala.js` | Conexión directa entre aparatos; si se va quien reparte, sigue otra persona |
 | `src/mundo.js`, `src/panos.js`, `src/mesas.js`, `src/crazy.js`, `src/gente.js`, `src/trabajos.js` | Lo que se ve |

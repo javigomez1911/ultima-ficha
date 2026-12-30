@@ -59,6 +59,19 @@ for y in (1.455, 1.975, 2.495, 1.0):
             h, r = rg.uniform(.24, .33), rg.uniform(.033, .045); a = f.p(u, y, .2 + rg.uniform(-.03, .03)); torno(a[0], a[1], a[2], [(1e-3, 0), (r, .003), (r, h * .58), (r * .4, h * .74), (r * .36, h * .95), (r * .42, h * .955), (r * .42, h), (1e-3, h)], 'vidrio', BO[rg.integers(8)], n=9)
         u += rg.uniform(.12, .2)
 for u in (1.6, 7): a = f.p(u, 1.12, 2.35); pon('wine_bottles_01', a[0], 1.12, a[2], PI / 2, 1, meta=3000)
+# lámparas colgantes, llaves de cerveza y charolas de la barra
+for i in range(5):
+    u = .86 + i * 1.72; a = f.p(u, 0, 2.42); tubo([(a[0], 2.62, a[2]), (a[0], H, a[2])], .008, 'negro', n=6); torno(a[0], 2.26, a[2], [(.2, 0), (.205, .012), (.19, .07), (.12, .2), (.045, .29), (.03, .36), (1e-3, .37)], 'laton', n=32); torno(a[0], 2.262, a[2], [(1e-3, .02), (.11, .02), (.185, .012)], 'e_lampara', n=24); luz(a[0], 2.2, a[2], 62, (1, .8, .56), .14)
+a = f.p(5.2, 1.12, 2.28); torno(a[0], 1.12, a[2], [(.085, 0), (.085, .02), (.04, .05), (.036, .3), (.05, .33)], 'laton', n=24); caja(a[0] - .05, 1.45, a[2] - .3, a[0] + .05, 1.55, a[2] + .3, 'laton')
+for k, c in enumerate(('#8e1f2e', '#1f4a6e', '#d9a441', '#23312c')): z = a[2] - .225 + k * .15; tubo([(a[0] - .05, 1.5, z), (a[0] - .12, 1.49, z), (a[0] - .13, 1.42, z)], .011, 'laton', n=8); torno(a[0] - .03, 1.55, z, [(.012, 0), (.02, .03), (.026, .12), (.018, .17), (1e-3, .18)], 'pintura', c, n=14)
+f.c(4.7, 1.12, 2.06, 5.7, 1.135, 2.2, 'acero')
+for i in range(6): a = f.p(.55 + i * 1.44 + .3, 1.12, 2.16); [torno(a[0] + (k % 2) * .085, 1.12, a[2] + (k // 2) * .085, [(1e-3, 0), (.03, 0), (.036, .1), (.033, .1), (.028, .008), (1e-3, .008)], 'vidrio', '#cfd8da', n=12) for k in range(4)]
+# la rocola
+RX, RZ = -17.98, -8.4; caja(RX, 0, RZ - .46, RX + .52, .14, RZ + .46, 'negro'); caja(RX, .14, RZ - .44, RX + .5, 1.02, RZ + .44, 'nogal'); torno(RX, 1.02, RZ, [(.44, 0), (.44, .5), (1e-3, .5)], 'nogal', n=30, eje='x', ang=PI, a0=0); COL.append([RX, RZ - .46, RX + .54, RZ + .46, 1.45])
+torno(RX + .5, 1.02, RZ, [(.41, 0), (.41, .02), (.35, .03), (.35, 0)], 'e_dorado', n=30, eje='x', ang=PI, a0=0); torno(RX + .501, 1.02, RZ, [(.33, .004), (1e-3, .004)], 'negro', n=30, eje='x', ang=PI, a0=0); caja(RX + .5, .2, RZ - .41, RX + .515, 1.0, RZ - .35, 'e_dorado'); caja(RX + .5, .2, RZ + .35, RX + .515, 1.0, RZ + .41, 'e_dorado')
+caja(RX + .5, .24, RZ - .3, RX + .51, .66, RZ + .3, 'tapiz')
+for k in range(5): caja(RX + .51, .28 + k * .08, RZ - .28, RX + .518, .295 + k * .08, RZ + .28, 'laton')
+caja(RX + .5, .72, RZ - .32, RX + .56, .78, RZ + .32, 'laton'); [caja(RX + .505, .82, RZ - .27 + k * .092, RX + .525, .88, RZ - .2 + k * .092, 'pintura', '#f3e6c8' if k % 2 else '#8e1f2e') for k in range(6)]; luz(RX + .75, 1.1, RZ, 7, (1, .6, .28), .1)
 # caja junto a la entrada
 CX, CZ = 15.7, 5.9; caja(CX, 0, CZ, CX + .55, 1.05, Z1, 'nogal', col=True); caja(CX - .08, 1.05, CZ - .05, CX + .62, 1.1, Z1, 'marmolN'); caja(CX, 0, CZ, X1, 1.05, CZ + .16, 'nogal', col=True)
 for i in range(3): z = CZ + .1 + i * 1.35; caja(CX - .02, .15, z + .08, CX, .92, z + 1.2, 'nogal', '#efe0d4'); caja(CX - .035, .25, z + .19, CX - .02, .82, z + 1.09, 'tapiz')

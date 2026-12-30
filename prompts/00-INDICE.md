@@ -47,6 +47,13 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 41 | [Nevería y retos](41-neveria-y-retos.md) | Fiebre de nieve y un reto en cada turno |
 | 42 | [Taller Los Pits](42-taller-pits.md) | Local y trabajo nuevos |
 | 43 | [Dealers que reparten](43-dealers-reparten.md) | Ninguna carta sale del aire |
+| 44 | [Paredes sin parpadeo](44-paredes-sin-parpadeo.md) | El local que se veía en cuadros por fuera |
+| 45 | [Manos del dealer](45-manos-del-dealer.md) | Brazos que no se cruzan, como un dealer de verdad |
+| 46 | [Economía diaria](46-economia-diaria.md) | Reputación, clientela y metas para volver cada día |
+| 47 | [Paquetería: la hora pico](47-paqueteria-la-banda.md) | Trabajo nuevo desde cero: la banda y las camionetas |
+| 48 | [Día, noche y lluvia](48-dia-noche-y-lluvia.md) | Atardeceres, sol, faroles y tormentas |
+| 49 | [Bar y mesero](49-bar-y-mesero.md) | Barra abierta, pedidos a la mesa y propinas |
+| 50 | [Un pueblo que responde](50-pueblo-que-responde.md) | Sentarse, comer en la mesa, telescopio, músico, perro |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

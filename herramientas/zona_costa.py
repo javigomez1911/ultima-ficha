@@ -1,6 +1,10 @@
 # La Costera: circuito junto al mar, la agencia Motores del Puerto y el puesto La Curva. Sigue a la Calle Mirador hacia el oriente
 AB = .13; tonos = lambda h, k: '#%02x%02x%02x' % tuple(int(max(0, min(255, int(h[i:i + 2], 16) * k))) for i in (1, 3, 5)); exec(open('herramientas/plantas.py', encoding='utf-8').read())
 PI_ = PL['PISTA']; CO = PL['COSTA']; P = np.array(PI_['p'], float); N = len(P); AN = PI_['an']; X0, X1, Z0, Z1 = CO['x0'], CO['x1'], CO['z0'], CO['z1']
+SILLAS = []; pon_ = pon
+def pon(k, x, y, z, giro=0, *r, **q):
+    if k == 'plastic_monobloc_chair_01': SILLAS.append([x, y + .43, z, giro])
+    return pon_(k, x, y, z, giro, *r, **q)
 T_ = np.roll(P, -1, 0) - np.roll(P, 1, 0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; NO = np.stack((T_[:, 1], -T_[:, 0]), 1)  # NO: hacia la izquierda de la marcha
 an = np.unwrap(np.arctan2(T_[:, 1], T_[:, 0])); an = np.concatenate((an, [an[0] + round((an[-1] - an[0]) / 2 / PI) * 2 * PI])); CU = np.diff(an) / PI_['paso']; CU = np.convolve(np.concatenate((CU[-3:], CU, CU[:3])), np.ones(7) / 7, 'valid')  # curvatura; positiva hacia la derecha
 lejos = lambda x, z: float(np.hypot(P[:, 0] - x, P[:, 1] - z).min())
@@ -133,5 +137,6 @@ for k in range(K + 1):
 for k in range(K):
     for j in (0, 1): q = k * 3 + j; F.append((q, q + 3, q + 4, q + 1))
 malla('cerro', V, F, U, 'pasto', '#7d8a74')
-EXTRA = dict(postes=[[round(float(a), 2), round(float(b), 2)] for a, b in POS])
+EXTRA = dict(sillas=[[round(float(v), 3) for v in p] for p in SILLAS], postes=[[round(float(a), 2), round(float(b), 2)] for a, b in POS])
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; t = w.node_tree; e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(os.path.abspath(PH + 'c/qwantani_dusk_2_puresky.hdr')); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0]); t.nodes['Background'].inputs[1].default_value = .17
+REJ = (62, -64, 222, 58)

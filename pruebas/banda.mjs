@@ -1,0 +1,13 @@
+// Juega la banda de la paquetería con el dedo: uno bueno y uno torpe. node pruebas/banda.mjs WxH acierto pausa(ms)
+import { abre, pagina, foto, ok, mal, errores } from './nav.mjs'; const [, , S = '667x375', AC = '.96', PA = '120'] = process.argv, [W, H] = S.split('x').map(Number), b = await abre(), p = await pagina(b, 'Banda', { vp: { width: W, height: H }, toque: H < 521, dpr: 1 });
+await p.click('#solo'); await p.waitForFunction(() => UF.modo === 'juego'); await p.evaluate(() => localStorage.setItem('uf-v-cajas', 1)); await p.evaluate(() => UF.sala.accion({ a: 'trabaja', tr: 'cajas' })); await p.waitForFunction(() => UF.trab); await p.waitForTimeout(900);
+const T0 = Date.now(), pr = v => p.evaluate(v => { const x = UF.V(...v).project(UF.w.cam); return [(x.x + 1) / 2 * innerWidth, (1 - x.y) / 2 * innerHeight]; }, v), F = [3, 20, 45, 60]; let nf = 0, ult = 0; const N = {};
+for (;;) {
+  const s = Date.now() - T0; if (nf < F.length && s > F[nf] * 1000) await foto(p, `banda-${S}-${nf++}`); const q = await p.evaluate(() => { const t = UF.trab?.t; if (!t || t.fin_) return null; const b = t.enfoca(); window.ultimo = { pts: t.pts, combo: t.mejor, hz: t.hz, meta: t.meta_, est: t.estrellas, n: t.nb }; return b && b.p.x > -15.6 && b.p.x < -9.3 ? { id: b.id, p: b.p.toArray(), r: b.r, ti: b.ti, br: b.br, ok: b.ok } : 0; }).catch(() => null);
+  if (q === null) { if (s > 5000) break; await p.waitForTimeout(100); continue; } if (!q) { await p.waitForTimeout(60); continue; }
+  const [x, y] = await pr(q.p); if (q.br || (q.ti === 'chu' && !q.ok)) { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(90); continue; }
+  const k = Math.random() < +AC ? q.r : (q.r + 1) % 3, [dx, dy] = await pr([[-9.9, -13, -16.1][k], 1.02, 15.9]); N[q.ti] = (N[q.ti] || 0) + 1; await p.mouse.move(x, y); await p.mouse.down();
+  if (q.ti === 'fra') { for (let i = 1; i <= 14; i++) { await p.mouse.move(x + (dx - x) * i / 14, y + (dy - y) * i / 14); await p.waitForTimeout(28); } await p.waitForTimeout(130); } else for (let i = 1; i <= 4; i++) { await p.mouse.move(x + (dx - x) * i * .14, y + (dy - y) * i * .14); await p.waitForTimeout(14); }
+  await p.mouse.up(); await p.waitForTimeout(+PA);
+}
+const u = await p.evaluate(() => ultimo); console.log(S, AC, PA, JSON.stringify(u), JSON.stringify(N)); await p.waitForSelector('.cob', { timeout: 9000 }).catch(() => { }); await foto(p, `banda-${S}-pago`); ok('paga el turno', await p.evaluate(() => !!document.querySelector('.cob')), await p.evaluate(() => document.querySelector('.cob')?.innerText.replace(/\n+/g, ' ').slice(0, 200))); ok('sin errores', !errores.length, errores.join().slice(0, 400)); console.log(mal.length ? 'FALLAS' : 'TODO BIEN'); await b.close();

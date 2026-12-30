@@ -104,7 +104,37 @@ def luz(x, y, z, w, col, r=.12, tipo='POINT', tam=None, dir=None, viva=1):
     o = bpy.data.objects.new('l', l); sc.collection.objects.link(o); o.location = (x, -z, y)
     if dir: o.rotation_euler = Vector((dir[0], -dir[2], dir[1])).to_track_quat('-Z', 'Y').to_euler()
     if viva: LUC.append([round(x, 2), round(y, 2), round(z, 2), round(w * viva, 1), *[round(c, 2) for c in col], *([round(v, 2) for v in dir] if dir else [0, 0, 0])])
+if os.environ.get('REVISA'): pon = lambda k, x, y, z, giro=0, esc=1, *r, **q: np.ones(3) * .5 * esc; malla = lambda *r, **q: None  # sólo interesan las caras planas
 exec(open('herramientas/muebles.py', encoding='utf-8').read()); exec(open(f'herramientas/zona_{ZONA}.py', encoding='utf-8').read())
+# --- dos caras al mismo lado, en el mismo plano y encimadas parpadean: se buscan antes de hornear
+def encimadas(tol=.0035, amin=.004):
+    G = {}; L = []
+    for i, (p, u, v, w, h, m, tin, _, _) in enumerate(Q):
+        n = np.cross(u, v); e = int(np.argmax(np.abs(n)))
+        if abs(n[e]) < .999: continue
+        o = [k for k in range(3) if k != e]; c = np.array([p, p + u * w + v * h]); lo, hi = c.min(0), c.max(0); G.setdefault((e, int(np.sign(n[e]))), []).append((float(p[e]), lo[o[0]], lo[o[1]], hi[o[0]], hi[o[1]], m, tin, i))
+    for (e, sg), l in G.items():
+        l.sort(key=lambda q: q[0])
+        for a in range(len(l)):
+            for b in range(a + 1, len(l)):
+                A, B = l[a], l[b]
+                if B[0] - A[0] > tol: break
+                if A[5] == B[5] and A[6] == B[6] and B[0] - A[0] < 1e-6 and not os.environ.get('TODO'): continue
+                x, z = min(A[3], B[3]) - max(A[1], B[1]), min(A[4], B[4]) - max(A[2], B[2])
+                if x > .012 and z > .012 and x * z > amin and 'pintura' not in (A[5], B[5]): L.append((round(x * z, 3), 'xyz'[e] + '+-'[sg < 0], round(A[0], 3), round(B[0] - A[0], 4), [round(float(max(A[1], B[1])), 2), round(float(max(A[2], B[2])), 2), round(float(min(A[3], B[3])), 2), round(float(min(A[4], B[4])), 2)], A[5] + A[6], B[5] + B[6], A[7], B[7]))
+    return sorted(L, reverse=True)
+def separa(paso=.006, gran=.02):  # la más chica es el detalle: sale seis milímetros. Lo grande se queda donde está
+    for vez in range(9):
+        L = encimadas(); ya = set()
+        if vez == 0: print('ENCIMADAS', ZONA, len(L)); [print('  ', *q[:7]) for q in L[:int(os.environ.get('REVISA') or 0)]]
+        if not L: return print('SEPARADAS en', vez, 'pasadas')
+        for q in L:
+            a, b = q[-2:]; A, B = Q[a][3] * Q[a][4], Q[b][3] * Q[b][4]; g = a if A < B * .999 else b if B < A * .999 else max(a, b)
+            if a in ya or b in ya: continue
+            ya.add(g); o = b if g == a else a; Q[g] = (Q[g][0] + np.cross(Q[g][1], Q[g][2]) * ((gran if q[0] > 3 else paso) + max(0., float((Q[o][0] - Q[g][0]) @ np.cross(Q[g][1], Q[g][2])))),) + Q[g][1:]
+    raise SystemExit(f'QUEDAN CARAS ENCIMADAS: {encimadas()[:5]}')
+separa()
+if os.environ.get('REVISA'): sys.exit()
 # --- acomoda cada rectángulo en el mapa de luz
 T = 2048 if RAP else 4096 if ZONA == 'casino' else 3072; q = sorted(range(len(Q)), key=lambda i: -min(Q[i][3], Q[i][4]))
 def acomoda(d):
@@ -129,27 +159,63 @@ a = me.uv_layers.new(name='UVMap'); b = me.uv_layers.new(name='Luz'); a.data.for
 # --- junta curvas y modelos por material
 def junta(L, n): bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]; len(L) > 1 and bpy.ops.object.join(); L[0].name = n; return L[0]
 [bpy.data.objects.remove(o) for o, _ in MOD.values()]; cosas = [junta(L, f'{k}|{t[1:]}') for (k, t), L in CUR.items()] + [junta(L, 'm_' + k) for k, L in INS.items()]
-# --- horneado
+# --- horneado. Afuera van aparte las lámparas, el cielo, el sol alto y el del atardecer: el juego los mezcla según la hora
+from scipy.ndimage import median_filter
+FUERA = ZONA != 'casino'; TOPE = 1.25  # techo de lo que se guarda de cielo y sol
 def solo(o): bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
-sc.cycles.samples = 64 if RAP else 160; sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 5; sc.cycles.sample_clamp_indirect = 6; bk = sc.render.bake; bk.use_pass_color = False; bk.use_pass_direct = bk.use_pass_indirect = True; bk.margin = 3
+sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 5; sc.cycles.sample_clamp_indirect = 6; bk = sc.render.bake; bk.use_pass_color = False; bk.use_pass_direct = bk.use_pass_indirect = True; bk.margin = 3
 im = bpy.data.images.new('luz', T, T, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Non-Color'
-for m in me.materials: nd = m.node_tree.nodes.new('ShaderNodeTexImage'); nd.image = im; m.node_tree.nodes.active = nd
-me.uv_layers.active = me.uv_layers['Luz']; solo(casa); bpy.ops.object.bake(type='DIFFUSE'); q = np.empty(T * T * 4, np.float32); im.pixels.foreach_get(q); q = np.nan_to_num(q.reshape(T, T, 4)[::-1, :, :3])
-from scipy.ndimage import median_filter; q = median_filter(q, (3, 3, 1)); print('luz media', q[q.sum(2) > 0].mean(0).round(3), 'alta', np.percentile(q, [50, 90, 99, 99.9]).round(2)); Image.fromarray((np.sqrt(np.clip(q / 6, 0, 1)) * 255).round().astype(np.uint8)).save(f'{SAL}/{ZONA}_luz.webp', quality=92, method=6)
-for m in me.materials: n = m.node_tree; n.nodes.remove(n.nodes.active)
-me.uv_layers.active = me.uv_layers['UVMap']; sc.cycles.samples = 64 if RAP else 128; bk.target = 'VERTEX_COLORS'
 for o in cosas:
-    A = o.data.color_attributes; A.new('Luz', 'FLOAT_COLOR', 'POINT'); i = [a.name for a in A].index('Luz'); A.active_color_index = i; A.render_color_index = i; [u.__setattr__('active', u.name == o.data.uv_layers[0].name) for u in o.data.uv_layers][:0]
-bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in cosas]; bpy.context.view_layer.objects.active = cosas[0]; bpy.ops.object.bake(type='DIFFUSE')
-for o in cosas:
-    c = o.data.color_attributes['Luz']; q = np.empty(len(c.data) * 4, np.float32); c.data.foreach_get('color', q); q = q.reshape(-1, 4); q[:, :3] = np.sqrt(np.clip(np.nan_to_num(q[:, :3]) / 6, 0, 1)); q[:, 3] = 1; c.data.foreach_set('color', q.ravel())
-    print('  luz', o.name, q[:, :3].mean().round(3)); [o.data.color_attributes.remove(o.data.color_attributes[n]) for n in [a.name for a in o.data.color_attributes] if n != 'Luz']; o.data.color_attributes.active_color_index = 0
+    A = o.data.color_attributes; A.new('Luz', 'FLOAT_COLOR', 'POINT'); i = [a.name for a in A].index('Luz'); A.active_color_index = i; A.render_color_index = i
+def hacia(s): return Vector((s[0], -s[2], s[1]))
+def sol(az, el): c = math.cos(math.radians(el)); n = math.hypot(*az); return (az[0] / n * c, math.sin(math.radians(el)), az[1] / n * c)
+S_ALTO, S_BAJO = sol((-.35, .94), 46), sol((-.35, .94), 13); LAMP = [o for o in sc.objects if o.type == 'LIGHT']; EMI = [(b, b.inputs['Emission Strength'].default_value) for m in bpy.data.materials if m.use_nodes for b in m.node_tree.nodes if b.type == 'BSDF_PRINCIPLED']; fondo = sc.world.node_tree.nodes['Background']
+def fase(q):
+    for o in LAMP: o.hide_render = q != 'lamp'
+    for b, v in EMI: b.inputs['Emission Strength'].default_value = v if q == 'lamp' else 0
+    for o in [o for o in sc.objects if o.name.startswith('sol_')]: bpy.data.objects.remove(o)
+    [fondo.id_data.links.remove(l) for l in list(fondo.inputs[0].links)]; fondo.inputs[0].default_value = (1, 1, 1, 1); fondo.inputs[1].default_value = 1 if q == 'cielo' else 0
+    if q in ('alto', 'bajo'): l = bpy.data.lights.new('sol_', 'SUN'); l.energy = PI; l.angle = math.radians(.6 if q == 'alto' else 1.4); o = bpy.data.objects.new('sol_', l); sc.collection.objects.link(o); o.rotation_euler = (-hacia(S_ALTO if q == 'alto' else S_BAJO)).to_track_quat('-Z', 'Y').to_euler()
+def a_mapa(n):
+    for m in me.materials: nd = m.node_tree.nodes.new('ShaderNodeTexImage'); nd.image = im; m.node_tree.nodes.active = nd
+    me.uv_layers.active = me.uv_layers['Luz']; sc.cycles.samples = 48 if RAP else n; bk.target = 'IMAGE_TEXTURES'; solo(casa); bpy.ops.object.bake(type='DIFFUSE'); q = np.empty(T * T * 4, np.float32); im.pixels.foreach_get(q)
+    for m in me.materials: t = m.node_tree; t.nodes.remove(t.nodes.active)
+    me.uv_layers.active = me.uv_layers['UVMap']; return median_filter(np.nan_to_num(q.reshape(T, T, 4)[::-1, :, :3]), (3, 3, 1))
+def a_vert(n):
+    sc.cycles.samples = 48 if RAP else n; bk.target = 'VERTEX_COLORS'; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in cosas]; bpy.context.view_layer.objects.active = cosas[0]; bpy.ops.object.bake(type='DIFFUSE'); r = []
+    for o in cosas: c = o.data.color_attributes['Luz']; q = np.empty(len(c.data) * 4, np.float32); c.data.foreach_get('color', q); r.append(np.nan_to_num(q.reshape(-1, 4)[:, :3]).copy())
+    return r
+def guarda(a, n): Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8)).save(f'{SAL}/{ZONA}_{n}.webp', quality=92, method=6)
+import time; t0 = time.time()
+if FUERA: fase('lamp')
+q = a_mapa(160); VL = a_vert(128); print('luz media', q[q.sum(2) > 0].mean(0).round(3), 'alta', np.percentile(q, [50, 90, 99, 99.9]).round(2), round(time.time() - t0)); guarda(np.sqrt(np.clip(q / 6, 0, 1)), 'luz')
+if FUERA:
+    M, VD = [], []
+    for k, n in (('cielo', 112), ('alto', 64), ('bajo', 64)): fase(k); q = a_mapa(n); M.append(q.mean(2)); VD.append([a.mean(1) for a in a_vert(n)]); print('  ', k, 'media', M[-1].mean().round(3), 'pct', np.percentile(M[-1], [50, 90, 99]).round(2), round(time.time() - t0))
+    guarda(np.sqrt(np.clip(np.dstack(M) / TOPE, 0, 1)), 'dia')
+for i, o in enumerate(cosas):
+    c = o.data.color_attributes['Luz']; q = np.ones((len(c.data), 4), np.float32); q[:, :3] = np.sqrt(np.clip(VL[i] / 6, 0, 1)); c.data.foreach_set('color', q.ravel())
+    [o.data.color_attributes.remove(o.data.color_attributes[n]) for n in [a.name for a in o.data.color_attributes] if n != 'Luz']; o.data.color_attributes.active_color_index = 0
+    if FUERA: a = o.data.attributes.new('_DIA', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.sqrt(np.clip(np.stack([v[i] for v in VD], 1) / TOPE, 0, 1)).astype(np.float32).ravel())
+# --- rejilla para la gente, los carros y la lluvia: cuánto cielo ve cada medio metro, si le da el sol y a qué altura hay techo
+if FUERA:
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get(); BV = [BVHTree.FromObject(o, dg) for o in [casa] + cosas]; x0, z0, x1, z1 = REJ; P_ = .5; nx, nz = int((x1 - x0) / P_), int((z1 - z0) / P_); G = np.zeros((nz, nx, 4), np.uint8); L_ = 30
+    pega = lambda p, d: any(b.ray_cast(p, d, 90)[0] is not None for b in BV); rr = np.random.default_rng(5)
+    DS = [hacia((math.sqrt(1 - y * y) * math.cos(a), y, math.sqrt(1 - y * y) * math.sin(a))) for y, a in ((math.sqrt((k + .5) / 14), k * 2.39996) for k in range(14))]
+    def soles(p, s): return sum(not pega(p, hacia(np.array(s) + rr.normal(0, .012, 3)).normalized()) for _ in range(3)) / 3
+    for j in range(nz):
+        for i in range(nx):
+            x, z = x0 + (i + .5) * P_, z0 + (j + .5) * P_; h = max((q[0].z for q in (b.ray_cast(Vector((x, -z, L_)), Vector((0, 0, -1)), 60) for b in BV) if q[0] is not None), default=-1); p = Vector((x, -z, 1.15)); G[j, i, 3] = int(np.clip((h + 1) / 12 * 255, 0, 255))
+            if h > 1.2 and (i + j) % 2 and False: continue
+            G[j, i, :3] = [int(255 * v) for v in (sum(not pega(p, d) for d in DS) / 14, soles(p, S_ALTO), soles(p, S_BAJO))]
+    import base64, zlib; EXTRA['rej'] = dict(x=x0, z=z0, p=P_, nx=nx, nz=nz, d=base64.b64encode(G.tobytes()).decode()); Image.fromarray(np.dstack((G[..., :3],))).save(f'{SAL}/{ZONA}_rej.png'); print('rejilla', nx, nz, round(time.time() - t0))
 # los materiales propios se reemplazan en el juego por su nombre: aquí salen lisos
 for m in bpy.data.materials:
     if m.name in mats:
         for l in list(m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links): m.node_tree.links.remove(l)
 for i in bpy.data.images:
     if max(i.size) > 512 and i.name != 'luz': i.scale(512, 512)
-bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in cosas + [casa]]; bpy.ops.export_scene.gltf(filepath=f'{SAL}/{ZONA}.glb', use_selection=True, export_format='GLB', export_animations=False, export_image_format='AUTO', export_vertex_color='ACTIVE', export_yup=True)
+bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in cosas + [casa]]; bpy.ops.export_scene.gltf(filepath=f'{SAL}/{ZONA}.glb', use_selection=True, export_format='GLB', export_animations=False, export_image_format='AUTO', export_vertex_color='ACTIVE', export_attributes=True, export_yup=True)
 r = lambda l: [[round(float(v), 3) for v in q] for q in l]; json.dump(dict(col=r(COL), piso=r(PISO), luces=LUC, **(EXTRA if 'EXTRA' in globals() else {})), open(f'{SAL}/{ZONA}.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
 print('ZONA', ZONA, 'caras', len(me.polygons), 'triangulos sueltos', sum(sum(len(f.vertices) - 2 for f in o.data.polygons) for o in cosas), os.path.getsize(f'{SAL}/{ZONA}.glb') // 1024, 'KB')

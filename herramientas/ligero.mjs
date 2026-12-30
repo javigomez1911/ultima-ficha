@@ -1,13 +1,14 @@
 // Copia ligera de imágenes y zonas para celulares: publico/lig/. node herramientas/ligero.mjs
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { textureCompress, compactPrimitive } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'; import sharp from 'sharp'; import fs from 'fs'; import path from 'path';
 const P = 'publico/', L = P + 'lig/', pon = async (u, lado, q = 80) => { fs.mkdirSync(path.dirname(L + u), { recursive: true }); const m = await sharp(P + u).metadata(), s = Math.min(1, lado / Math.max(m.width, m.height)); await sharp(P + u).resize(Math.round(m.width * s), Math.round(m.height * s), { kernel: 'lanczos3' }).webp({ quality: q, alphaQuality: 90 }).toFile(L + u); };
-await pon('zonas/casino_luz.webp', 2048, 88); await pon('zonas/pueblo_luz.webp', 1536, 88); await pon('zonas/costa_luz.webp', 1024, 88);
+await pon('zonas/casino_luz.webp', 2048, 88); await pon('zonas/pueblo_luz.webp', 1536, 88); await pon('zonas/costa_luz.webp', 1024, 88); await pon('zonas/pueblo_dia.webp', 1536, 86); await pon('zonas/costa_dia.webp', 1024, 86);
 if (process.argv[2] !== 'zonas') { // 'zonas': sólo las zonas
 for (const f of fs.readdirSync(P + 'mat')) if (/\.webp$/.test(f) && !['ropa.webp', 'autos.webp', 'graf.webp'].includes(f)) await pon('mat/' + f, f === 'cartas.webp' ? 2496 : /_n\./.test(f) ? 256 : 512, f === 'cartas.webp' ? 90 : 80);
 await pon('mat/graf.webp', 1536, 86); // los dibujos de la ropa: más chicos se ven borrosos
 const G = { b: 384, h: 384, o: 256, bn: 256, hn: 256, m: 256 }; for (const f of fs.readdirSync(P + 'gente')) if (/\.webp$/.test(f)) await pon('gente/' + f, G[f.match(/_(\w+)\./)[1]] || 256, 82);
 for (const f of fs.readdirSync(P + 'cielo')) if (/\.webp$/.test(f)) await pon('cielo/' + f, 1024);
 }
+for (const f of ['dia', 'tarde', 'ocaso', 'noche', 'nublado']) await pon(`cielo/${f}.webp`, 1024, 84);
 // publico/min/: la mitad de eso, para el teléfono que ya cerró la página una vez. Las cartas y las zonas salen de lig/
 for (const d of ['mat', 'gente', 'cielo', 'zonas']) { fs.mkdirSync(P + 'min/' + d, { recursive: true }); for (const f of fs.readdirSync(L + d)) if (/\.webp$/.test(f) && f !== 'cartas.webp' && !/_(n|bn|hn)\./.test(f)) { const m = await sharp(L + d + '/' + f).metadata(); await sharp(L + d + '/' + f).resize(Math.max(8, m.width >> 1), Math.max(8, m.height >> 1), { kernel: 'lanczos3' }).webp({ quality: 84, alphaQuality: 90 }).toFile(P + 'min/' + d + '/' + f); } }
 await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
