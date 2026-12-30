@@ -31,6 +31,11 @@ export const LETREROS = [
   { id: 'anzuelo', w: 4.6, h: 1.16, p: [11, 3.98, 62.1], g: 0, forma: 'arco', f: '#0f4f5c', o: '#ffe2a3', n: 2, d(g, W, H) { DIB.anzuelo(g, W * .14, H * .53, H * .27); DIB.pez(g, W * .885, H * .6, H * .13); pon(g, 'El Anzuelo', W * .51, H * .5, H * .44, 'Bevan', '#fff3d6', { an: W * .58, borde: '#052a32', gr: .1 }); pon(g, 'CARNADA Y CAÑAS', W * .51, H * .83, H * .13, 'Cifras', '#ffe2a3', { an: W * .5, esp: .1 }); } },
   { id: 'percha', w: 4.7, h: .84, p: [-6.38, 3.54, 24.5], g: PI / 2, forma: 'recta', f: '#0d3b2e', o: '#e2b456', n: 2, d(g, W, H) { DIB.gancho(g, W * .14, H * .52, H * .28); pon(g, 'La Percha', W * .47, H * .52, H * .66, 'Yeseva One', '#ffe3a6', { an: W * .5 }); pon(g, 'ROPA', W * .84, H * .4, H * .19, 'Cifras', '#fff6e2', { an: W * .2, esp: .16 }); pon(g, 'Y SOMBREROS', W * .84, H * .64, H * .13, 'Cifras', '#fff6e2', { an: W * .2, esp: .06 }); } },
 ];
+/** Los de La Costera, que se cuelgan cuando esa zona termina de bajar */
+export const LETREROSC = [
+  { id: 'motores', w: 9.6, h: 1.12, p: [77, 5.7, -9.08], g: 0, forma: 'recta', f: '#17191c', o: '#c9a35a', n: 4, d(g, W, H) { DIB.auto(g, W * .105, H * .57, H * .25); pon(g, 'Motores del Puerto', W * .56, H * .53, H * .56, 'Racing Sans One', '#f3ead6', { an: W * .74 }); } },
+  { id: 'curva', w: 5.6, h: .84, p: [85, 3.88, 8.05], g: PI, forma: 'pildora', f: '#a32018', o: '#ffe2a3', n: 3, d(g, W, H) { pon(g, 'La Curva', W * .5, H * .52, H * .64, 'Oleo', '#fff3d6', { an: W * .6, borde: '#3d0a06', gr: .1 }); for (const x of [.13, .87]) { g.fillStyle = '#e8b04a'; g.beginPath(); g.arc(W * x, H * .47, H * .19, PI, 0); g.closePath(); g.fill(); g.fillStyle = '#5a2412'; g.fillRect(W * x - H * .2, H * .5, H * .4, H * .07); g.fillStyle = '#7fb04a'; g.fillRect(W * x - H * .21, H * .575, H * .42, H * .035); g.fillStyle = '#e8b04a'; g.beginPath(); g.roundRect(W * x - H * .19, H * .62, H * .38, H * .1, H * .04); g.fill(); } } },
+];
 /** Silueta del tablero, en metros y centrada */
 function silueta(k, w, h) {
   const s = new T.Shape(), a = w / 2, b = h / 2, red = (r, y1 = b) => { s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, y1 - r); s.quadraticCurveTo(a, y1, a - r, y1); s.lineTo(-a + r, y1); s.quadraticCurveTo(-a, y1, -a, y1 - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); };
@@ -49,9 +54,9 @@ function pintura(L) {
   });
 }
 /** Cuelga todos los letreros en el grupo G */
-export function cuelga(G) {
+export function cuelga(G, lista = LETREROS) {
   const V3 = T.Vector3, M = new T.Matrix4(), Q = new T.Quaternion(), LA = [], hoy = new T.MeshBasicMaterial({ color: '#2a1c12' });
-  for (const L of LETREROS) {
+  for (const L of lista) {
     const sh = silueta(L.forma, L.w, L.h), g = new T.Group(), fr = new T.ShapeGeometry(sh, 18), u = fr.attributes.uv, p = fr.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / L.w + .5, p.getY(i) / L.h + .5); fr.translate(0, 0, .101);
     const m = new T.Mesh(fr, new T.MeshBasicMaterial({ map: pintura(L), color: new T.Color(.82, .8, .76) })), c = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .1, bevelEnabled: false, curveSegments: 18 }), hoy); g.add(c, m); g.position.set(...L.p); g.rotation.y = L.g; g.name = 'letrero-' + L.id; G.add(g); g.updateMatrix();
     for (let i = 0; i < L.n; i++) LA.push(new T.Matrix4().multiplyMatrices(g.matrix, M.makeTranslation((i - (L.n - 1) / 2) * L.w / L.n, L.h / 2 + (L.forma === 'arco' && L.n === 2 ? -.06 : 0), 0).scale(new V3(1.7, 1.7, 1.7))));

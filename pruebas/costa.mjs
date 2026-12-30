@@ -1,0 +1,6 @@
+// Vistas de La Costera, la agencia y un paseo corto. node pruebas/costa.mjs [vp]
+import { abre, pagina, foto, ok, mal, errores } from './nav.mjs'; const [vw, vh] = (process.argv[2] || '1280x720').split('x').map(Number), t = vw < 1000, b = await abre(), p = await pagina(b, 'Ana', { vp: { width: vw, height: vh }, toque: t });
+await p.click('#solo'); await p.waitForFunction(() => UF.modo === 'juego'); await p.evaluate(() => document.querySelector('#hoja')?.close?.()); const t0 = Date.now(); await p.waitForFunction(() => UF.calle.costa.lista, null, { timeout: 60000 }); console.log('La Costera lista en', Date.now() - t0, 'ms');
+await p.evaluate(() => { UF.sala.P.J[UF.yo].fichas = 2e9; UF.vistaF = null; }); const pon = async (x, z, g, n) => { await p.evaluate(([x, z, g]) => { Object.assign(UF.Y, { x, z, g, yaw: g + Math.PI, pit: .12, dist: 5 }); UF.camara(); }, [x, z, g]); await p.waitForTimeout(2600); await foto(p, 'co-' + n); };
+await pon(56, 0, Math.PI / 2, 'calle'); await pon(77, -4, Math.PI, 'agencia'); await pon(77, -13, Math.PI, 'sala'); await pon(85, 2, 0, 'curva'); await pon(103.9, -30, 0, 'arco'); await pon(100, -18, -Math.PI / 2, 'tablero'); await pon(160, 0, Math.PI / 2, 'pista');
+console.log('errores', JSON.stringify(errores).slice(0, 900)); ok('sin errores', !errores.length); await b.close();

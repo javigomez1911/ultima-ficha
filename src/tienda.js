@@ -2,20 +2,23 @@
 import { MODA, SECC, LISTA, tiene, compradas, huella } from './moda.js'; import { T, V, PI, lim, mez, amort } from './mundo.js'; import { PUEBLO } from './planos.js'; import { media } from './numeros.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
 export const ICO = 12; // iconos por renglón en mat/ropa.webp
-const POR = Object.fromEntries(SECC.map(([s]) => [s, LISTA.filter(i => MODA[i].s === s).sort((a, b) => MODA[a].v - MODA[b].v)]));
+/** Lo que va en el torso se reparte en cuatro pestañas, para no buscar entre más de cien */
+const torso = n => /^(Hoodie|Sudadera|Suéter|Cuello alto)/.test(n) ? 'cs' : /^(Bomber|Varsity|Chamarra|Saco|Chaleco|Biker|Mezclilla|Acolchada|Deportiva)/.test(n) ? 'cj' : /^(Camisa|Polo|Leñadora|Hawaiana)/.test(n) ? 'cm' : 'c';
+const LUJO = 1e5, PES = SECC.flatMap(q => q[0] === 'c' ? [q, ['cm', 'Camisas'], ['cs', 'Hoodies'], ['cj', 'Chamarras']] : [q]), EN = Object.fromEntries(LISTA.map(i => [i, MODA[i].s === 'c' ? torso(MODA[i].n) : MODA[i].s]));
+const POR = Object.fromEntries([...PES.map(([s]) => [s, LISTA.filter(i => EN[i] === s)]), ['l', LISTA.filter(i => MODA[i].v >= LUJO)]].map(([s, l]) => [s, l.sort((a, b) => MODA[a].v - MODA[b].v)]));
 /** Encuadre por sección: distancia, altura desde la cabeza, ángulo de la cámara y giro del personaje */
-const TOMA = { g: [1.75, .02, 24, .3], o: [1.2, -.06, 20, .3], f: [1.2, -.09, 20, .3], k: [2.1, -.28, 25, .2], c: [3, -.42, 27, .25], p: [3.7, -1.02, 28, .3], z: [2.1, -1.52, 26, .55], m: [1.7, -.83, 25, -.75], e: [3.6, -.42, 28, PI + .55], t: [4.4, -.82, 27, .3] };
-const pesos = n => '$' + n.toLocaleString('es-MX');
+const TOMA = { g: [1.75, .02, 24, .3], o: [1.2, -.06, 20, .3], f: [1.2, -.09, 20, .3], k: [2.1, -.28, 25, .2], c: [3, -.42, 27, .25], p: [3.7, -1.02, 28, .3], z: [2.1, -1.52, 26, .55], w: [2, -.86, 25, .2], m: [1.7, -.83, 25, -.75], r: [1.15, -.98, 24, -.75], e: [3.6, -.42, 28, PI + .55], t: [4.4, -.82, 27, .3] };
+const toma = s => TOMA[s === 'l' ? 't' : s[0]], pesos = n => '$' + n.toLocaleString('es-MX');
 export class Tienda {
   /** o: { p: tu personaje, j(): tu cuenta, ac(accion), toca(sonido), sale() } */
   constructor(raiz, o) {
     Object.assign(this, o); this.r = raiz; this.s = 'g'; this.pu = { ...(this.j().rp?.p || {}) }; this.sel = null; this.co = 0; this.g = this.gm = .3; this.to = TOMA.t.slice(); this.za = 1; this.arr = null; this.cab = 1.68; raiz.hidden = false; raiz.replaceChildren();
     const gi = el('div', 'tgi'), pa = el('section', 'tpa'), iz = el('div', 'tiz'), b = el('button', '', 'Salir'); b.onclick = () => this.cierra(); this.di = el('div', 'tdi'); iz.append(b, this.di); this.ta = el('div', 'tta'); this.ta.setAttribute('role', 'tablist'); this.re = el('div', 'tre'); this.pi = el('div', 'tpi'); pa.append(this.ta, this.re, this.pi); pa.setAttribute('aria-label', 'La Percha'); raiz.append(gi, iz, pa); this.pa = pa;
-    for (const [s, n] of [...SECC, ['t', 'Lo mío']]) { const q = el('button', '', n); q.dataset.s = s; q.setAttribute('role', 'tab'); q.onclick = () => this.seccion(s); this.ta.append(q); }
+    for (const [s, n] of [['l', 'De lujo'], ...PES, ['t', 'Lo mío']]) { const q = el('button', '', n); q.dataset.s = s; q.setAttribute('role', 'tab'); q.onclick = () => this.seccion(s); this.ta.append(q); }
     gi.onpointerdown = e => { gi.setPointerCapture(e.pointerId); this.arr = [e.pointerId, e.clientX]; }; gi.onpointermove = e => { if (this.arr?.[0] !== e.pointerId) return; this.gm += (e.clientX - this.arr[1]) * .011; this.arr[1] = e.clientX; }; gi.onpointerup = gi.onpointercancel = () => { this.arr = null; }; gi.onwheel = e => { this.za = lim(this.za + e.deltaY * .0008, .72, 1.25); };
-    this.tecla = e => { if (e.key === 'Escape') { e.preventDefault(); this.cierra(); } }; addEventListener('keydown', this.tecla); this.seccion('g', true);
+    this.tecla = e => { if (e.key === 'Escape') { e.preventDefault(); this.cierra(); } }; addEventListener('keydown', this.tecla); this.seccion('g', true); this.ta.scrollLeft = 0;
   }
-  seccion(s, ya) { this.s = s; this.za = 1; this.gm = TOMA[s][3]; if (ya) this.g = this.gm; const q = this.pu[s]; this.sel = q ? q[0] : null; this.co = q ? q[1] : 0; for (const b of this.ta.children) b.setAttribute('aria-selected', b.dataset.s === s); if (!ya) { const b = [...this.ta.children].find(b => b.dataset.s === s); this.ta.scrollTo({ left: b.offsetLeft - this.ta.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); } this.re.scrollTop = 0; this.lista(); this.pinta(); }
+  seccion(s, ya) { this.s = s; this.za = 1; this.gm = toma(s)[3]; if (ya) this.g = this.gm; const q = s !== 'l' && s !== 't' && Object.values(this.pu).find(q => EN[q[0]] === s); this.sel = q ? q[0] : null; this.co = q ? q[1] : 0; for (const b of this.ta.children) b.setAttribute('aria-selected', b.dataset.s === s); if (!ya) { const b = [...this.ta.children].find(b => b.dataset.s === s); this.ta.scrollTo({ left: b.offsetLeft - this.ta.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); } this.re.scrollTop = 0; this.lista(); this.pinta(); }
   lista() {
     const r = this.j().rp, l = this.s === 't' ? compradas(r).sort((a, b) => MODA[b].v - MODA[a].v) : POR[this.s]; this.re.replaceChildren(); this.ct = new Map();
     if (this.s === 't' && !l.length) { this.re.append(el('p', 'tva', 'Todavía no compras nada. Todo lo de la tienda te lo puedes probar gratis.')); return; }
@@ -25,7 +28,7 @@ export class Tienda {
   elige(id) {
     const x = MODA[id], mio = tiene(this.j().rp, id); this.toca('clic');
     if (this.puesto(id) && this.sel === id) { const { [x.s]: _, ...p } = this.pu; this.pu = p; this.sel = null; if (mio) this.ac({ a: 'ropa', o: 'quita', x: id }); }
-    else { this.sel = id; this.co = this.puesto(id) ? this.pu[x.s][1] : 0; this.pu = { ...this.pu, [x.s]: [id, this.co] }; if (mio) this.ac({ a: 'ropa', o: 'pon', x: id, c: this.co }); if (this.s === 't') this.gm = TOMA[x.s][3]; } this.viste(); this.pinta();
+    else { this.sel = id; this.co = this.puesto(id) ? this.pu[x.s][1] : 0; this.pu = { ...this.pu, [x.s]: [id, this.co] }; if (mio) this.ac({ a: 'ropa', o: 'pon', x: id, c: this.co }); if (x.s === 'e' || this.s === 't' || this.s === 'l') this.gm = x.b === 'cruzada' ? .75 : TOMA[x.s][3]; } this.viste(); this.pinta();
   }
   color(c) { const x = MODA[this.sel]; this.co = c; this.pu = { ...this.pu, [x.s]: [x.id, c] }; if (tiene(this.j().rp, x.id)) this.ac({ a: 'ropa', o: 'pon', x: x.id, c }); this.viste(); this.pinta(); }
   viste() { this.p.viste(this.pu); }
@@ -42,7 +45,7 @@ export class Tienda {
     if (l.length > 1 && hay >= to) { const b = el('button', '', `Todo lo que me probé: ${pesos(to)}`); b.onclick = () => this.compra(l); a.append(b); } f.append(a);
   }
   cam(dt) {
-    const [x, z] = PUEBLO.ropa.pr, s = this.s === 't' && this.sel ? MODA[this.sel].s : this.s, t = TOMA[s], k = amort(5, dt); for (let i = 0; i < 3; i++) this.to[i] = mez(this.to[i], t[i], k); this.g = mez(this.g, this.gm, amort(9, dt)); const p = this.p; p.position.set(x, .184, z); p.rotation.y = this.g; const h = p.h?.Bip01_Head; if (h) { h.getWorldPosition(this.v ||= V()); this.cab = mez(this.cab, this.v.y - .18, .2); }
+    const [x, z] = PUEBLO.ropa.pr, t = toma((this.s === 't' || this.s === 'l') && this.sel ? MODA[this.sel].s : this.s), k = amort(5, dt); for (let i = 0; i < 3; i++) this.to[i] = mez(this.to[i], t[i], k); this.g = mez(this.g, this.gm, amort(9, dt)); const p = this.p; p.position.set(x, .184, z); p.rotation.y = this.g; const h = p.h?.Bip01_Head; if (h) { h.getWorldPosition(this.v ||= V()); this.cab = mez(this.cab, this.v.y - .18, .2); }
     const y = this.cab + .27 + this.to[1], d = this.to[0] * this.za; return { p: V(x, y + .06 * d, z + d), o: V(x, y, z), f: this.to[2], c: [-this.pa.offsetWidth / 2, 0] };
   }
   cierra() { removeEventListener('keydown', this.tecla); this.r.hidden = true; this.r.replaceChildren(); this.p.viste(this.j()?.rp?.p || {}); this.sale(); }

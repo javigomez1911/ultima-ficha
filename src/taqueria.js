@@ -19,7 +19,7 @@ const DOT = k => `<i style="background:${(COLI[k] || [COLB[k]])[0]}"></i>`;
 const CORTO = { cebolla: 'Cebolla', cilantro: 'Cilantro', pina: 'Piña', verde: 'Verde', roja: 'Roja', jamaica: 'Jamaica', horchata: 'Horchata', limon: 'Limón' };
 export class Tacos extends Turno {
   constructor(w, i, h, niv = 0, ped = () => []) {
-    super(); this.turno(h, niv, 95, 75); this.sv = 0; this.w = w; this.ped = ped; this.vis = new Set(); const [x, z] = PUEBLO.tacos.pu[i]; this.x = x; const g = this.g = new T.Group(); g.position.set(x, 0, 0); w.Z.pueblo.g.add(g); this.fly = []; this.hum = []; this.van = []; this.nc = 0; const ac = est('#a9afb3', .42, { metalness: .35 }), Y = this.Y = 1.02;
+    super(); this.turno(h, niv, 95, 68); this.sv = 0; this.w = w; this.ped = ped; this.vis = new Set(); const [x, z] = PUEBLO.tacos.pu[i]; this.x = x; const g = this.g = new T.Group(); g.position.set(x, 0, 0); w.Z.pueblo.g.add(g); this.fly = []; this.hum = []; this.van = []; this.nc = 0; const ac = est('#a9afb3', .42, { metalness: .35 }), Y = this.Y = 1.02;
     g.add(malla(new T.BoxGeometry(2.7, .035, .78), ac, 0, Y - .0175, 9.42)); g.add(malla(new T.BoxGeometry(2.6, .9, .03), ac, 0, .55, 9.76));
     const CO = this.CO = [-1.0, 9.46, .215]; g.add(malla(new T.CylinderGeometry(CO[2], CO[2] * .96, .03, 56), est('#1c1a19', .5, { metalness: .5 }), CO[0], Y + .02, CO[1])); const ar = malla(new T.TorusGeometry(CO[2], .006, 8, 56), est('#4a4644', .4, { metalness: .7 }), CO[0], Y + .036, CO[1]); ar.rotation.x = PI / 2; g.add(ar);
     const d = CO[2] * .53; this.com = [[-d, -d * .75], [d, -d * .75], [-d, d * .75], [d, d * .75]].map(([a, b], k) => ({ x: CO[0] + a, z: CO[1] + b, o: null, t: 1.4 - k * .5 })); this.zo = [{ k: 'tortilla', x: CO[0], z: CO[1], r: CO[2] * 1.12 }];

@@ -1,0 +1,6 @@
+// Hojas de contacto del catálogo de autos: node pruebas/autos.mjs a01,a02,…   (seis por hoja). Con "mini" escribe las fotos de la agencia.
+import { abre } from './nav.mjs'; import fs from 'fs'; import { NUEVOS } from '../src/autos.js'; import { TINTAS } from '../src/garaje.js';
+const b = await abre(), p = await b.newPage({ viewport: { width: 1520, height: 1600 } }); let mal = 0; p.on('pageerror', e => { mal++; console.log('ERROR', e.message); }); p.on('console', m => m.type() === 'error' && console.log('E', m.text().slice(0, 700)));
+fs.writeFileSync('publico/_autos.html', '<!doctype html><meta charset=utf-8><link rel=stylesheet href=estilo.css><body style="margin:0;overflow:auto"><script type=module src=_autos.js></script>'); await p.goto('http://localhost:8140/_autos.html'); await p.waitForFunction(() => window.listo, null, { timeout: 20000 });
+const id = process.argv[2] === 'todos' ? NUEVOS.map(q => q.id) : process.argv[2].split(','), PO = [0, 4, 7, 3, 1, 8, 10, 2, 6, 5, 9, 11];
+for (let i = 0; i < id.length; i += 6) { const l = id.slice(i, i + 6).map((k, j) => [k, TINTAS[PO[(i + j) % 12]][1], (i + j) % 4]); console.log(JSON.stringify(await p.evaluate(l => varios(l), l))); await p.locator('canvas').screenshot({ path: `recursos/f2/au-${id[i]}.jpg`, type: 'jpeg', quality: 86 }); } console.log(mal ? 'FALLAS' : 'TODO BIEN'); await b.close();

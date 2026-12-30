@@ -5,3 +5,6 @@ publico/_visor.*
 publico/_ropero.*
 __pycache__/
 pruebas/_*
+publico/_*
+publico/gente/telas.bin
+publico/gente/telas.json

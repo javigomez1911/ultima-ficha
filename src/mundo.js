@@ -68,8 +68,16 @@ export class Mundo {
   async carga(av = () => { }) {
     let n = 0; const paso = p => p.then(x => { av(++n / 8); return x; }), zo = k => Promise.all([paso(terco(() => gl.loadAsync(lig(`zonas/${k}.glb`)))), paso(terco(() => tl.loadAsync(lig(`zonas/${k}_luz.webp`)))), paso(trae(`zonas/${k}.json`))]);
     const [c, p, cn, cs] = await Promise.all([zo('casino'), zo('pueblo'), paso(this.cielo('noche', 1)), paso(this.cielo('salon')), ...['Titulo', 'Cifras', 'Paytone One', 'Chango', 'Titan One', 'Racing Sans One', 'Bungee', 'Bowlby One', 'Bevan', 'Yeseva One', 'Oleo'].map(n => document.fonts.load(`40px "${n}"`, 'Año').catch(() => 0)), document.fonts.load('800 40px Letra')]);
-    this.Z.casino = this.arma('casino', ...c, cs); this.Z.pueblo = this.arma('pueblo', ...p, cn); this.Z.pueblo.D.col.push(...BORDE); this.letreros(); this.mar(); this.lamparas(); this.e.add(this.Z.casino.g, this.Z.pueblo.g);
+    this.Z.casino = this.arma('casino', ...c, cs); this.Z.pueblo = this.arma('pueblo', ...p, cn); this.Z.pueblo.D.col.push(...BORDE, this.tranca = [61.4, -9, 62, 9, 3]); this.letreros(); this.mar(); this.lamparas(); this.e.add(this.Z.casino.g, this.Z.pueblo.g);
   }
+  /** Agrega otra zona al pueblo ya estando adentro: se baja, se compila aparte y aparece completa, sin tirones */
+  async suma(k) {
+    const [g, lm, D] = await Promise.all([terco(() => gl.loadAsync(lig(`zonas/${k}.glb`))), terco(() => tl.loadAsync(lig(`zonas/${k}_luz.webp`))), trae(`zonas/${k}.json`)]), z = this.arma(k, g, lm, D, {}), P = this.Z.pueblo;
+    const s = new Set(); z.g.traverse(o => { if (o.material) for (const q in o.material) if (o.material[q]?.isTexture) s.add(o.material[q]); }); await this.compila(z.g); for (const t of s) { const i = t.image; if (i?.tagName === 'IMG' && !i.complete) await i.decode().catch(() => { }); if (t.image) this.r.initTexture(t); await new Promise(r => setTimeout(r, 12)); }
+    P.g.add(z.g); P.D.col.push(...D.col); P.D.piso.push(...D.piso); P.D.luces.push(...D.luces); return z;
+  }
+  /** Compila los sombreados de algo que todavía no está en la escena, de a pocos */
+  async compila(g) { const v = new Set(), l = []; g.traverse(o => { if (!o.material || !o.geometry) return; const k = [].concat(o.material).map(m => m.uuid).join() + !!o.isInstancedMesh + o.receiveShadow; if (!v.has(k)) { v.add(k); l.push(o); } }); for (let i = 0; i < l.length; i += 3) { await Promise.all(l.slice(i, i + 3).map(o => this.r.compileAsync(o, this.cam, this.e).catch(() => { }))); await new Promise(r => setTimeout(r, 8)); } }
   arma(k, g, lm, D, cie) {
     lm.flipY = false; lm.channel = 1; lm.colorSpace = T.NoColorSpace; lm.anisotropy = 4; encoge(lm); const gr = new T.Group(), ms = new Map(); gr.add(g.scene);
     const E = { e_ventana: [1.5, .82, .4], e_calido: [1.35, .95, .55], e_blanco: [1.7, 1.9, 2.1], e_dorado: [1.5, .85, .35], e_lampara: [2.2, 1.5, .85], e_rojo: [2.4, .3, .25] };

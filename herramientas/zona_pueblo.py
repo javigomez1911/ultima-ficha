@@ -14,9 +14,8 @@ for i in range(12): caja(-3.8 + i * .7, 0, -4.7, -3.45 + i * .7, .004, 4.7, 'pin
 for x0, z0, x1, z1 in ((-90, -40, -60, -5), (60, -40, 90, -5), (-90, 5, -60, 60), (60, 5, 90, 60), (-60, -40, 60, -20), (-60, 18.5, -16.5, 57), (16.5, 18.5, 60, 57), (42, -20, 43, -8.5)): suelo(x0, z0, x1, z1, .01, 'pasto')
 suelo(-8, 8.5, -6.5, 20.5, .02, 'concreto'); suelo(6.5, 8.5, 8, 20.5, .02, 'concreto'); suelo(-20, 8.5, -18, 18.5, .02, 'pasto'); suelo(18, 8.5, 20, 18.5, .02, 'pasto')
 # --- faroles
+exec(open('herramientas/plantas.py', encoding='utf-8').read())
 FAR = [(x, -6) for x in (-52, -39, -27, 14.2, 49)] + [(x, 6) for x in (-46, -33, -20, -6.2, 6.2, 20, 33, 46)] + [(s * 4.4, z) for z in (17, 29, 41, 53) for s in ((-1) ** int(z // 12),)]
-def farol(x, z):
-    torno(x, AB, z, [(.16, 0), (.16, .12), (.1, .2), (.08, .7), (.055, .8), (.045, 3.3), (.07, 3.36), (.05, 3.42)], 'hierro', n=14); torno(x, AB + 3.42, z, [(.06, 0), (.15, .1), (.19, .42)], 'e_lampara', n=8); torno(x, AB + 3.84, z, [(.23, 0), (.2, .06), (.07, .18), (.03, .3), (.001, .34)], 'hierro', n=8); luz(x, AB + 3.6, z, 330, (1, .7, .42), .2); COL.append([x - .12, z - .12, x + .12, z + .12, 4])
 for x, z in FAR: farol(x, z)
 # --- casas
 def ventana(f, u0, h0, u1, h1, luz_, reja, marco='#ffffff'):
@@ -149,27 +148,10 @@ for s in (-1, 1):
     for z in (-12.6, -10.4): tubo([(s * 1.7, 1.0 - .28 * math.sin(PI * t / 10), z + 2.2 * t / 10) for t in range(11)], .025, 'terciopelo')
     for x in (4.2, 8.4, 12.6): luz(s * x, .35, -13, 34, (1, .62, .3), tipo='SPOT', tam=1.2, dir=(0, 1, -.22), r=.05, viva=0)
 # --- palmeras y árboles
-def palma(x, z, h, y=AB):
-    a = rg.uniform(0, 6.28); P = [(x + math.cos(a) * .5 * (t / 8) ** 2, y + h * t / 8, z + math.sin(a) * .5 * (t / 8) ** 2) for t in range(9)]; tubo(P, [.2 - .085 * t / 8 + .05 * (t == 0) for t in range(9)], 'tronco', n=10); cx, cy, cz = P[-1]; COL.append([x - .2, z - .2, x + .2, z + .2, 6])
-    for k in range(22):
-        g = k * 2.4 + rg.uniform(-.2, .2); e = .95 - k / 22 * 1.5; L = rg.uniform(2.3, 2.9); V, U, F = [], [], []; dx, dz = math.cos(g), math.sin(g); px, py, pz = cx, cy, cz; an = e
-        for i in range(9):
-            t = i / 8; w = .42 * (1 - .3 * t)
-            for s in (-1, 0, 1): V.append((px - dz * w * s, py - abs(s) * w * .45, pz + dx * w * s)); U.append((t, .5 + s * .5))
-            px += dx * math.cos(an) * L / 8; pz += dz * math.cos(an) * L / 8; py += math.sin(an) * L / 8; an -= .2 + .06 * i / 4
-        for i in range(8):
-            for s in (0, 1): q = i * 3 + s; F.append((q, q + 1, q + 4, q + 3))
-        malla('p', V, F, U, 'palmera')
-def arbol(x, z, h=4.6, y=AB):
-    P = [(x + .12 * math.sin(t), y + h * .5 * t / 5, z + .1 * math.cos(t * 1.3)) for t in range(6)]; tubo(P, [.17, .13, .12, .11, .1, .09], 'tronco', n=9); cx, cy, cz = P[-1]; COL.append([x - .18, z - .18, x + .18, z + .18, 3]); N_ = 95; V, U, F = [], [], []
-    for k in range(5): g = k * 1.26 + x; tubo([(cx, cy - .3, cz), (cx + math.cos(g) * .6, cy + .5, cz + math.sin(g) * .6), (cx + math.cos(g) * 1.1, cy + 1.2, cz + math.sin(g) * 1.1)], [.06, .04, .02], 'tronco', n=6)
-    for k in range(N_):
-        v = rg.normal(size=3); v /= np.linalg.norm(v); r = rg.uniform(.6, 1); c = np.array((cx, cy + 1.1, cz)) + v * np.array((1.65, 1.25, 1.65)) * r; n = v + rg.normal(size=3) * .35; n /= np.linalg.norm(n); a = np.cross(n, (0, 1, .1)); a /= np.linalg.norm(a); b = np.cross(n, a); s = rg.uniform(.45, .7); q = len(V); V += [c - a * s - b * s, c + a * s - b * s, c + a * s + b * s, c - a * s + b * s]; U += [(0, 0), (1, 0), (1, 1), (0, 1)]; F.append((q, q + 1, q + 2, q + 3))
-    malla('h', V, F, U, 'copa')
 for x in (-12, -7, 7, 12): palma(x, -7.2, rg.uniform(5.6, 6.8)); caja(x - .55, AB, -7.75, x + .55, AB + .3, -6.65, 'granito')
 for x, z in ((-49, 6.1), (-29, -6.1), (31.5, 6.1), (52, -6.1), (-42, -6.1), (40, 6.1)): arbol(x, z)
 for z in (18.7, 35, 47): arbol(-4.7 if z != 35 else 4.7, z)
-for x, z in ((-70, 9), (-68, -10), (-78, -12), (-80, 14), (70, 10), (68, -11), (79, -9), (82, 12), (18.5, -17.5), (-24, 63), (24, 63), (-33, 61), (33, 61)): arbol(x, z, rg.uniform(5, 7.5), 0)
+for x, z in ((-70, 9), (-68, -10), (-78, -12), (-80, 14), (18.5, -17.5), (-24, 63), (24, 63), (-33, 61), (33, 61)): arbol(x, z, rg.uniform(5, 7.5), 0)
 # --- Taquería El Compadre
 f = Fren(18, 8.5, 'N'); W, H = 10, 4.3; f.muro(W, H, [(1, 1.0, 9, 3.1)], 'pared', '#d8472f'); f.vano(1, 1.0, 9, 3.1, .25, 'pared', '#f0e2c4'); f.c(0, 0, 0, W, .95, .03, 'azulejo'); f.c(.8, .95, -.6, 9.2, 1.02, .25, 'acero'); f.c(0, H, -.2, W, H + .5, 0, 'pared', '#d8472f'); f.c(-.03, H + .5, -.23, W + .03, H + .57, .04, 'pintura', '#efe6d2')
 f.c(0, 3.12, 0, W, 3.17, 1.5, 'lamina', '#e04a34'); [f.c(u - .02, 2.75, .02, u + .02, 3.12, .06, 'hierro') for u in (.3, 5, 9.7)]
@@ -268,13 +250,13 @@ torno(46, 12.3, 92, [(1.35, 0), (1.35, .15), (.001, .15)], 'hierro', n=20); torn
 # --- vida de la calle
 [pon('covered_car', x, 0, z, PI / 2 + r, 1, True, 6000) for x, z, r in ((-36, 3.7, 0), (37, 3.7, PI))]; [pon('metal_trash_can', x, AB, z, 0, 1, True, 1500) for x, z in ((-22, 7.9), (-14, -8), (5.9, 16.5))]; pon('fire_hydrant', 7.6, AB, 5.5, 0, 1, True, 2500); pon('fire_hydrant', -34, AB, -5.5, 0, 1, True, 2500)
 [pon('painted_wooden_bench', x, AB, z, r, 1, True, 1800) for x, z, r in ((-9.5, -9.6, 0), (9.5, -9.6, 0), (-5.9, 31, PI / 2), (5.9, 43, -PI / 2))]; [pon('planter_box_01', x, AB, -13.4, 0, 1.2, True, 1800) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('shrub_02', x, AB + .3, -13.4, x, .8, meta=3500) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('trashbag', x, AB, 8, x, 1, meta=800) for x in (-21.1, 28.9)]
-for s in (-1, 1): [pon('concrete_road_barrier', s * 59.4, 0, z, PI / 2, 1, meta=900) for z in (-4, -2, 0, 2, 4)]
+for s in (-1,): [pon('concrete_road_barrier', s * 59.4, 0, z, PI / 2, 1, meta=900) for z in (-4, -2, 0, 2, 4)]
 # postes y cables
 PO = [(-55, 5.5), (-40.5, 5.5), (-24.5, 5.5), (29.2, 5.5), (43, 5.5), (56, 5.5)]
 for x, z in PO: torno(x, 0, z, [(.15, 0), (.1, 8.2), (.001, 8.21)], 'concreto', n=12); caja(x - .05, 7.6, z - .8, x + .05, 7.72, z + .8, 'tabla'); COL.append([x - .15, z - .15, x + .15, z + .15, 8])
 for (a, z), (b, _) in list(zip(PO, PO[1:])):
     for dz in (-.7, 0, .7): tubo([(a + (b - a) * t / 14, 7.75 - (abs(b - a) * .028) * 4 * (t / 14) * (1 - t / 14), z + dz) for t in range(15)], .014, 'negro', n=4)
-COL += [[-62, -9, -59.2, 9, 4], [59.2, -9, 62, 9, 4], [15, -20, 22, -8.45, 4], [-26, -20, -15, -8.45, 4], [20, 8.2, 28, 18.5, 4], [42, -20, 43, -8.6, 4], [-20.2, 8.6, -18, 20, 4], [18, 8.6, 20.2, 20, 4], [-8, 18.4, -6.5, 20.5, 4], [6.5, 18.4, 8, 20.5, 4], [-8.1, 8.6, -6.5, 19, 4], [6.5, 8.6, 8.1, 19, 4], [58.5, -20, 62, -8.4, 4], [-61, -20, -59.5, -8.4, 4], [-61, 8.4, -53, 20, 4], [53.5, 8.4, 62, 20, 4]]
+COL += [[-62, -9, -59.2, 9, 4], [15, -20, 22, -8.45, 4], [-26, -20, -15, -8.45, 4], [20, 8.2, 28, 18.5, 4], [42, -20, 43, -8.6, 4], [-20.2, 8.6, -18, 20, 4], [18, 8.6, 20.2, 20, 4], [-8, 18.4, -6.5, 20.5, 4], [6.5, 18.4, 8, 20.5, 4], [-8.1, 8.6, -6.5, 19, 4], [6.5, 8.6, 8.1, 19, 4], [58.5, -20, 62, -8.4, 4], [-61, -20, -59.5, -8.4, 4], [-61, 8.4, -53, 20, 4], [53.5, 8.4, 62, 20, 4]]
 EXTRA = dict(focos=[[round(float(v), 2) for v in p] for p in FOCOS], numeros=[[round(float(v), 3) for v in p] for p in NUMS], faroles=FAR)
 # cielo al anochecer
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; t = w.node_tree; e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(os.path.abspath(PH + 'c/qwantani_dusk_2_puresky.hdr')); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0]); t.nodes['Background'].inputs[1].default_value = .17

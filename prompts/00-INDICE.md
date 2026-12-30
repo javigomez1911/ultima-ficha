@@ -37,6 +37,9 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 31 | [Letreros y letras](31-letreros-y-letras.md) | Logotipos legibles y números claros |
 | 32 | [Autolavado](32-autolavado.md) | Cinco coches, jabón y ninguna mancha olvidada |
 | 33 | [Taquería fácil](33-taqueria-facil.md) | Pedidos claros y más tiempo |
+| 34 | [Hambre y comida](34-hambre.md) | El personaje tiene hambre y sale a comer |
+| 35 | [Carros y agencia](35-carros.md) | Ochenta y dos carros, La Costera y manejo |
+| 36 | [La Percha crece](36-mas-ropa.md) | Más de 380 prendas cosidas a la medida |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

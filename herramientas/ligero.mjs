@@ -2,10 +2,11 @@
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { textureCompress, compactPrimitive } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'; import sharp from 'sharp'; import fs from 'fs'; import path from 'path';
 const P = 'publico/', L = P + 'lig/', pon = async (u, lado, q = 80) => { fs.mkdirSync(path.dirname(L + u), { recursive: true }); const m = await sharp(P + u).metadata(), s = Math.min(1, lado / Math.max(m.width, m.height)); await sharp(P + u).resize(Math.round(m.width * s), Math.round(m.height * s), { kernel: 'lanczos3' }).webp({ quality: q, alphaQuality: 90 }).toFile(L + u); };
 if (process.argv[2] !== 'zonas') { // 'zonas': sólo las zonas
-for (const f of fs.readdirSync(P + 'mat')) if (/\.webp$/.test(f) && f !== 'ropa.webp') await pon('mat/' + f, f === 'cartas.webp' ? 2496 : /_n\./.test(f) ? 256 : 512, f === 'cartas.webp' ? 90 : 80);
+for (const f of fs.readdirSync(P + 'mat')) if (/\.webp$/.test(f) && !['ropa.webp', 'autos.webp', 'graf.webp'].includes(f)) await pon('mat/' + f, f === 'cartas.webp' ? 2496 : /_n\./.test(f) ? 256 : 512, f === 'cartas.webp' ? 90 : 80);
+await pon('mat/graf.webp', 1536, 86); // los dibujos de la ropa: más chicos se ven borrosos
 const G = { b: 384, h: 384, o: 256, bn: 256, hn: 256, m: 256 }; for (const f of fs.readdirSync(P + 'gente')) if (/\.webp$/.test(f)) await pon('gente/' + f, G[f.match(/_(\w+)\./)[1]] || 256, 82);
 for (const f of fs.readdirSync(P + 'cielo')) if (/\.webp$/.test(f)) await pon('cielo/' + f, 1024);
-await pon('zonas/casino_luz.webp', 2048, 88); await pon('zonas/pueblo_luz.webp', 1536, 88);
+await pon('zonas/casino_luz.webp', 2048, 88); await pon('zonas/pueblo_luz.webp', 1536, 88); await pon('zonas/costa_luz.webp', 1024, 88);
 // publico/min/: la mitad de eso, para el teléfono que ya cerró la página una vez. Las cartas y las zonas salen de lig/
 for (const d of ['mat', 'gente', 'cielo', 'zonas']) { fs.mkdirSync(P + 'min/' + d, { recursive: true }); for (const f of fs.readdirSync(L + d)) if (/\.webp$/.test(f) && f !== 'cartas.webp' && !/_(n|bn|hn)\./.test(f)) { const m = await sharp(L + d + '/' + f).metadata(); await sharp(L + d + '/' + f).resize(Math.max(8, m.width >> 1), Math.max(8, m.height >> 1), { kernel: 'lanczos3' }).webp({ quality: 84, alphaQuality: 90 }).toFile(P + 'min/' + d + '/' + f); } }
 }
@@ -21,5 +22,5 @@ const CEL = 18, ERR = .009; function aligera(d) {
       const buf = ix.getBuffer(); for (const g of G.values()) { const c = d.createPrimitive().copy(p); c.setIndices(d.createAccessor().setType('SCALAR').setArray(new Uint32Array(g)).setBuffer(buf)); compactPrimitive(c); me.addPrimitive(c); n++; } me.removePrimitive(p); p.dispose(); } }
   for (const x of d.getRoot().listAccessors()) if (!x.listParents().some(p => p.propertyType !== 'Root')) x.dispose(); return `${a / 1000 | 0}k a ${b / 1000 | 0}k triángulos, ${n} piezas`;
 }
-for (const z of ['casino', 'pueblo']) { const d = await io.read(P + `zonas/${z}.glb`); for (const m of d.getRoot().listMaterials()) { if (m.getMetallicRoughnessTexture()) { m.setMetallicRoughnessTexture(null).setRoughnessFactor(.72).setMetallicFactor(0); } m.setOcclusionTexture(null); }
+for (const z of process.argv[3]?.split(',') || ['casino', 'pueblo', 'costa']) { const d = await io.read(P + `zonas/${z}.glb`); for (const m of d.getRoot().listMaterials()) { if (m.getMetallicRoughnessTexture()) { m.setMetallicRoughnessTexture(null).setRoughnessFactor(.72).setMetallicFactor(0); } m.setOcclusionTexture(null); }
   for (const t of d.getRoot().listTextures()) if (!t.listParents().some(p => p.propertyType === 'Material')) t.dispose(); await d.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [256, 256], quality: 80 })); const al = aligera(d); await io.write(L + `zonas/${z}.glb`, d); console.log(z, al, d.getRoot().listTextures().length, 'imágenes', (fs.statSync(L + `zonas/${z}.glb`).size / 1048576).toFixed(1), 'MB'); }

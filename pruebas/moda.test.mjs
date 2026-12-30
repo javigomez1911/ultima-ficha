@@ -23,7 +23,7 @@ test('sólo te pones lo tuyo, con cualquiera de sus colores', () => {
 });
 test('nombres raros no rompen nada', () => { const [p, j] = nuevo({ fichas: 1e12 }), f = j.fichas; for (const x of ['__proto__', 'constructor', 'toString', '', null, undefined, 5, {}, []]) for (const o of ['compra', 'pon', 'quita', 'otra', undefined]) ro(p, o, x, 0); assert.equal(j.fichas, f); assert.deepEqual(j.rp, RVACIA()); });
 test('todo el catálogo se guarda completo y ocupa poco', () => {
-  let r = RVACIA(); for (const i of LISTA) r = suma(r, i); assert.deepEqual(compradas(r), LISTA); for (const [s] of SECC) r.p[s] = [de(s)[0], 0]; const g = JSON.stringify(r); assert.ok(g.length < 300, g.length + ''); assert.deepEqual(limpiaR(JSON.parse(g)), r); assert.match(r.t, /^[0-9a-f]+$/);
+  let r = RVACIA(); for (const i of LISTA) r = suma(r, i); assert.deepEqual(compradas(r), LISTA); for (const [s] of SECC) r.p[s] = [de(s)[0], 0]; const g = JSON.stringify(r); assert.ok(g.length < 400, g.length + ''); assert.deepEqual(limpiaR(JSON.parse(g)), r); assert.match(r.t, /^[0-9a-f]+$/);
   for (const i of LISTA) { const u = suma(RVACIA(), i); assert.deepEqual(compradas(u), [i]); assert.deepEqual(limpiaR(u), u); }
 });
 test('una cuenta alterada no regala ropa puesta', () => {

@@ -88,6 +88,35 @@ t.c[0] = Image.new('L', (W, W), 255); t.d[0] = ImageDraw.Draw(t.c[0])
 for j in range(8):
     for i in range(8): cx, cy = (i + (j % 2) * .5) / 8, j / 8; t.pol(0, [(cx - .054, cy - .04), (cx - .04, cy - .053), (cx + .04, cy - .053), (cx + .054, cy - .04), (cx + .054, cy + .04), (cx + .04, cy + .053), (cx - .04, cy + .053), (cx - .054, cy + .04)], 0)
 t.fin('escamas')
+# ---- línea de lujo
+t = Tela()
+for i in range(2): # monograma propio: pica en rombo, trébol y ficha
+    for j in range(2):
+        cx, cy = (i + .25) / 2, (j + .25) / 2; k = (i + j) % 2; q = .1; t.pol(0, [(cx, cy - q), (cx + q, cy), (cx, cy + q), (cx - q, cy)]); t.pol(0, [(cx, cy - .085), (cx + .085, cy), (cx, cy + .085), (cx - .085, cy)], 0); naipe(t, 0, cx, cy, .04, 2 if k else 0); cx, cy = cx + .25, cy + .25; t.cir(0, cx, cy, .085); t.cir(0, cx, cy, .072, 0); [t.cir(0, cx + math.cos(a * math.pi / 2 + .785) * .03, cy + math.sin(a * math.pi / 2 + .785) * .03, .026) for a in range(4)]; t.cir(1, cx, cy, .013); cx -= .25; [t.pol(0, [(x_, y_ - .022), (x_ + .022, y_), (x_, y_ + .022), (x_ - .022, y_)]) for x_, y_ in ((cx, cy), (cx + .25, cy - .25))]
+t.fin('mono')
+t = Tela()
+for i in range(4): # greca
+    for j in range(4): x0, y0 = i / 4, j / 4; g = .026; t.lin(0, [(x0, y0 + .2), (x0 + .2, y0 + .2), (x0 + .2, y0 + .04), (x0 + .06, y0 + .04), (x0 + .06, y0 + .13), (x0 + .13, y0 + .13)], g); t.lin(0, [(x0 + .2, y0 + .2), (x0 + .25, y0 + .2)], g)
+t.fin('greca')
+t = Tela(); [rec(t, 0, i / 4, j / 4 + .1, i / 4 + .25, j / 4 + .15) or rec(t, 0, i / 4 + .1, j / 4, i / 4 + .15, j / 4 + .25) or t.pol(1, [(i / 4 + .125, j / 4 + .085), (i / 4 + .165, j / 4 + .125), (i / 4 + .125, j / 4 + .165), (i / 4 + .085, j / 4 + .125)]) for i in range(4) for j in range(4)]; t.fin('cruces')
+t = Tela(); [t.pol(0, [(i / 4, 0), (i / 4 + .11, 0), (i / 4 + 1.11, 1), (i / 4 + 1, 1)]) for i in range(-4, 4)]; t.fin('diagonal')
+r1, r2, r3 = ruido([1, 2, 3, 5, 8], 21), ruido([2, 4, 7], 33), ruido([1, 2], 8); arr('acido', np.clip(r1 * .75 + .3, 0, 1) * .85, np.clip(r2 * .9 - .15, 0, 1) * .7)
+an = np.arctan2(y - .5, x - .5); ra = np.hypot(x - .5, y - .5); e_ = np.sin(an * 3 + ra * 26 + r1 * .5); bo_ = np.clip((np.minimum.reduce([x, y, 1 - x, 1 - y])) * 12, 0, 1); arr('tiedye', np.clip(e_ * 1.6 * bo_ + .4 * (1 - bo_), 0, 1), np.clip(-e_ * 1.6 - .3, 0, 1) * bo_)
+t = Tela(); R2 = random.Random(77)
+for _ in range(70): px, py, q, k = R2.random(), R2.random(), .004 + R2.random() ** 3 * .045, R2.random() < .5; t.cir(int(k), px, py, q); [t.cir(int(k), px + (R2.random() - .5) * q * 6, py + (R2.random() - .5) * q * 6, q * .22) for _ in range(4)]
+t.fin('salpica')
+t = Tela()
+from PIL import ImageFont
+fo = ImageFont.truetype('C:/Windows/Fonts/georgiab.ttf', int(W * .105)); fs = ImageFont.truetype('C:/Windows/Fonts/impact.ttf', int(W * .1)); an_ = fs.getlength('ÚLTIMA FICHA  ')
+for j in range(8):
+    for q in range(-2, 3): z_ = Image.new('L', (int(an_), int(W * .125)), 0); ImageDraw.Draw(z_).text((0, W * .062), 'ÚLTIMA FICHA', font=fs, fill=255, anchor='lm'); z_ = z_.resize((W // 2, z_.height)); t.c[j % 2].paste(255, (int(q * W / 2 + (j % 2) * W / 4), int(j * W / 8)), z_)
+t.fin('letrero')
+t = Tela()
+for i in range(3): # medallas barrocas grandes con orla de greca
+    pass
+for ox, oy, f_ in ((.25, .25, 1), (.75, .75, 1), (.75, .25, .72), (.25, .75, .72)): [t.cir(k, ox, oy, r_ * f_, v_) for k, r_, v_ in ((0, .205, 255), (0, .19, 0), (0, .165, 255), (0, .155, 0))]; [t.cir(1, ox + math.cos(q * math.tau / 20) * .178 * f_, oy + math.sin(q * math.tau / 20) * .178 * f_, .008) for q in range(20)]; [voluta(t, 0, ox + math.cos(q * 1.5708 + .785) * .085 * f_, oy + math.sin(q * 1.5708 + .785) * .085 * f_, q * 1.5708, .06 * f_, 1) for q in range(4)]; naipe(t, 1, ox, oy, .05 * f_, 2)
+t.fin('medalla')
+t = Tela(); [(t.pol(0, [(cx + math.cos(a * math.pi / 3) * .118, cy + math.sin(a * math.pi / 3) * .118) for a in range(6)]), t.pol(0, [(cx + math.cos(a * math.pi / 3) * .1, cy + math.sin(a * math.pi / 3) * .1) for a in range(6)], 0)) for i in range(3) for j in range(4) for cx, cy in [((i + .5) / 3 - .1667 + (.1667 if j % 2 else 0), (j + .5) / 4)]]; t.fin('panal')
 import glob, os; F = sorted(glob.glob('publico/mat/t_*.webp')); H = Image.new('RGB', (7 * 260, (len(F) + 6) // 7 * 260))
 for i, f in enumerate(F):
     a = np.asarray(Image.open(f).convert('RGB')).astype(float) / 255; A, B = np.array([165, 29, 34]), np.array([233, 220, 196]); C = (A + B) / 2 * [.7, 1, .8]; o = A * (1 - a[..., 1:2]) + B * a[..., 1:2]; o = o * (1 - a[..., 2:]) + C * a[..., 2:]; H.paste(Image.fromarray(o.astype('u1')), (i % 7 * 260, i // 7 * 260))
