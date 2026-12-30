@@ -76,6 +76,9 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 70 | [Reputación que se entiende](70-reputacion-clara.md) | Qué es, cómo sube y qué abre; y quien atiende los elotes |
 | 71 | [Dormir con la cara al aire](71-dormir-bien.md) | Almohada baja y cojines contra la cabecera |
 | 72 | [Baños de verdad](72-banos-de-verdad.md) | Muro a muro, tres niveles, cuatro casas |
+| 73 | [Una sola X y ventanas que caben](73-ventanas-parejas.md) | Cierre chico e igual en todas y textos completos |
+| 74 | [Tu casa, ordenada](74-tu-casa-ordenada.md) | Lista de propiedades, foto grande y barra de mejoras |
+| 75 | [Menú, Amigos y Negocios pulidos](75-menu-amigos-negocios.md) | Menú sin deslizar y negocios por renglón |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.
