@@ -8,7 +8,7 @@ const FC = { a: 1.76, b: 1.27, z0: -.52, lado: .28 }, FH = { a: 1.74, b: 1.47, z
 /** Reparte n lugares iguales sobre la curva, medidos a d metros de la orilla. th: centros; bor: divisiones */
 const reparte = (F, T, n, d) => { const N = 1200, L = [0], p = t => { const o = orilla(F, t); return [o.x - o.nx * d, o.z - o.nz * d]; }; let a = p(-T); for (let k = 1; k <= N; k++) { const b = p(-T + 2 * T * k / N); L.push(L[k - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); a = b; } const en = u => { const q = u * L[N]; let k = 1; while (L[k] < q - 1e-9) k++; return +(-T + 2 * T * (k - (L[k] - q) / (L[k] - L[k - 1])) / N).toFixed(4); }, e = Array.from({ length: 2 * n + 1 }, (_, k) => k <= n ? en(k / (2 * n)) : 0); for (let k = n + 1; k <= 2 * n; k++) e[k] = -e[2 * n - k]; e[n] = 0; return { th: e.filter((_, k) => k % 2), bor: e.filter((_, k) => !(k % 2)) }; };
 const LC = reparte(FC, 1.42, 7, .34), LH = reparte(FH, 1.36, 6, .3);
-const media = (x, z, F, th, bor) => ({ x, z, forma: 'd', ...F, th, bor, as: th.map(t => { const o = orilla(F, t); return [+(o.x + o.nx * .4).toFixed(3), +(o.z + o.nz * .4).toFixed(3), +Math.atan2(-o.nx, -o.nz).toFixed(3)]; }), dealer: [0, F.z0 - .44] });
+const media = (x, z, F, th, bor) => ({ x, z, forma: 'd', ...F, th, bor, as: th.map(t => { const o = orilla(F, t); return [+(o.x + o.nx * .4).toFixed(3), +(o.z + o.nz * .4).toFixed(3), +Math.atan2(-o.nx, -o.nz).toFixed(3)]; }), dealer: [0, F.z0 - .36] });
 const oval = (x, z) => { const F = { a: 1.56, b: 1.56, z0: -.78 }, T = [-2.2, -1.36, -.45, .45, 1.36, 2.2]; return { ...media(x, z, F, T, []), forma: 'o', as: T.map(t => { const o = orilla({ ...F, forma: 'o' }, t); return [+(o.x + o.nx * .42).toFixed(3), +(o.z + o.nz * .42).toFixed(3), +Math.atan2(-o.nx, -o.nz).toFixed(3)]; }), dealer: [0, F.z0 - .42] }; };
 const dad = (x, z) => ({ x, z, forma: 'r', x0: -1.4, x1: 1.4, z0: -.72, z1: .72, as: [...[-1.04, -.52, 0, .52, 1.04].map(x => [x, 1.16, Math.PI]), [1.86, .2, -Math.PI / 2], [-1.86, .2, Math.PI / 2]], dealer: [0, -1.08] });
 const rul = (x, z) => ({ x, z, forma: 'r', x0: -2, x1: 2.1, z0: -.68, z1: .68, as: [...[-1.75, -1.05, -.35, .35, 1.05, 1.75].map(x => [x, 1.12, Math.PI]), [2.55, -.32, -Math.PI / 2], [2.55, .4, -Math.PI / 2]], dealer: [-.58, -1.04] });
@@ -39,11 +39,13 @@ export const marco = ([x, z, , d]) => { const [ux, uz, nx, nz] = D[d]; return { 
 /** Dónde se deja el paquete de cada casa */
 /** La Percha ocupa la primera casa de la avenida: ahí no se entregan paquetes */
 export const LOCAL = 11;
-export const PUERTAS = CASAS.filter(c => c[6] !== LOCAL).map(c => { const m = marco(c), u = c[2] * .24; return { num: c[6], calle: CALLES[c[7]], p: m.p(u, .9), giro: m.giro }; });
+/** Y Los Pits, la de enfrente: un taller de dos bahías. Los carros entran de frente, viendo al oriente */
+export const TALLER = 12;
+export const PUERTAS = CASAS.filter(c => c[6] !== LOCAL && c[6] !== TALLER).map(c => { const m = marco(c), u = c[2] * .24; return { num: c[6], calle: CALLES[c[7]], p: m.p(u, .9), giro: m.giro }; });
 /** p: dónde se para uno para trabajar. pu: los dos puestos. le: dónde flota su nombre */
 /** Orillas del malecón: nadie sale caminando del pueblo */
 export const BORDE = [[-18.5, 52, -17, 67, 2], [17, 52, 18.5, 67, 2]];
-export const PUEBLO = { casino: [0, -13], tacos: { p: [13, 7.2], pu: [[11, 10.35], [15, 10.35]] }, autos: { p: [32, -7.2], pu: [[28, -13.5], [36, -13.5]] }, cajas: { p: [-13, 7.2], co: [-12, 2.4] }, taxi: { p: [17.2, -7], co: [18.6, -3.5] }, luz: { p: [-20.6, -7.4], pu: [[-23.2, -12.2], [-18.6, -12.2]] }, nieve: { p: [24, 7.2], pu: [[22.4, 10.2], [25.6, 10.2]] }, pesca: { p: [11, 63.4], pu: [[-1.0, 85.6], [1.0, 85.6]] }, ropa: { p: [-5.6, 27.1], pr: [-9.3, 22.6, 0] }, elote: { p: [5.2, -7.0] }, hotel: { p: [5.2, 50] }, malecon: { x: 17, z0: 57, z1: 66, mu: 2.2, z2: 88 }, inicio: [0, 2] };
+export const PUEBLO = { casino: [0, -13], tacos: { p: [13, 7.2], pu: [[11, 10.35], [15, 10.35]] }, autos: { p: [32, -7.2], pu: [[28, -13.5], [36, -13.5]] }, cajas: { p: [-13, 7.2], co: [-12, 2.4] }, taxi: { p: [17.2, -7], co: [18.6, -3.5] }, luz: { p: [-20.6, -7.4], pu: [[-23.2, -12.2], [-18.6, -12.2]] }, nieve: { p: [24, 7.2], pu: [[22.4, 10.2], [25.6, 10.2]] }, pesca: { p: [11, 63.4], pu: [[-1.0, 85.6], [1.0, 85.6]] }, pits: { p: [5.5, 25], pu: [[10.4, 22.85], [10.4, 27.15]] }, ropa: { p: [-5.6, 27.1], pr: [-9.3, 22.6, 0] }, elote: { p: [5.2, -7.0] }, hotel: { p: [5.2, 50] }, malecon: { x: 17, z0: 57, z1: 66, mu: 2.2, z2: 88 }, inicio: [0, 2] };
 /** La Costera: circuito cerrado al oriente. p: el centro cada 2.5 m, en el sentido de la marcha; s: metros recorridos; an: medio ancho; meta: índice de la salida */
 export const PISTA = (() => {
   const C = [[104, -30], [104, 0], [104, 22], [110, 40], [126, 49], [150, 50], [178, 49], [200, 45], [209, 30], [200, 16], [180, 13], [160, 20], [142, 22], [130, 10], [138, -6], [158, -9], [182, -8], [203, -14], [210, -32], [200, -48], [178, -50], [160, -38], [144, -34], [130, -44], [116, -52], [106, -46]], n = C.length, f = [];
@@ -53,6 +55,6 @@ export const PISTA = (() => {
 })();
 /** El campo que rodea la pista: por dentro de su barda se puede andar */
 export const COSTA = { x0: 62, x1: 222, z0: -66, z1: 58, agencia: { p: [77, -11.4], gira: [77, -18.6], lados: [[69.8, -20.4, .55], [84.2, -20.4, -.55]] }, curva: { p: [85, 7.3] }, tablero: [96.4, -22] };
-if (typeof process !== 'undefined' && process.argv?.[2] === 'json') console.log(JSON.stringify({ PISTA, COSTA, MESA, SALON, FORO, CASINO, CASAS, PUERTAS, PUEBLO, ALTOM, LOCAL }));
+if (typeof process !== 'undefined' && process.argv?.[2] === 'json') console.log(JSON.stringify({ PISTA, COSTA, MESA, SALON, FORO, CASINO, CASAS, PUERTAS, PUEBLO, ALTOM, LOCAL, TALLER }));
 /** Donde puede salir una moneda de plata. Se calcula con herramientas/monedas.mjs */
 export const MONEDA = [[0.5,-8],[-1.5,87],[-58.5,7.5],[58.5,7.5],[6,39.5],[32.5,-10.5],[-27,8],[-16,60.5],[16,65],[-3.5,16.5],[18.5,8],[-42.5,-8],[39,8],[-18,-8],[50,-8],[-1,69.5],[-43,8],[-58,-8],[-6,49],[16,-7],[-5,30.5],[6,55.5],[-13.5,7],[6,24.5],[-30,-5.5],[6,9],[28.5,4.5],[58.5,-2.5],[49,8],[-3,58.5],[-8.5,-10.5],[-35.5,2],[-4,40],[1.5,78.5],[6.5,64.5],[41.5,-10.5],[24,-10],[-8.5,65],[8.5,-10.5],[5.5,47.5],[-6,9],[4.5,16.5],[14.5,57.5],[-12,54]];

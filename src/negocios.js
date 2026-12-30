@@ -1,23 +1,26 @@
 // Los negocios del pueblo: ganan pesos cada segundo, también con el juego cerrado. No tocan nada del casino.
 /** costo: lo que vale comprarlo. gana: pesos por minuto en el nivel 1 */
 export const NEG = {
-  elote: { nom: 'Carrito de elotes', costo: 600, gana: 20 }, nieve: { nom: 'Nevería Copo', costo: 2500, gana: 45 }, tacos: { nom: 'Taquería El Compadre', costo: 6000, gana: 90 },
-  autos: { nom: 'Autolavado La Espuma', costo: 12000, gana: 160 }, cajas: { nom: 'Paquetería Rápido', costo: 25000, gana: 290 }, taxi: { nom: 'Sitio Mirador', costo: 45000, gana: 460 },
-  luz: { nom: 'Eléctrica Don Volta', costo: 80000, gana: 740 }, pesca: { nom: 'El Anzuelo', costo: 150000, gana: 1250 }, hotel: { nom: 'Hotel Bahía', costo: 400000, gana: 3000 } };
+  elote: { nom: 'Carrito de elotes', costo: 1200, gana: 1.5 }, nieve: { nom: 'Nevería Copo', costo: 8000, gana: 4 }, tacos: { nom: 'Taquería El Compadre', costo: 22000, gana: 10 },
+  autos: { nom: 'Autolavado La Espuma', costo: 55000, gana: 22 }, cajas: { nom: 'Paquetería Rápido', costo: 130000, gana: 46 }, taxi: { nom: 'Sitio Mirador', costo: 280000, gana: 90 },
+  luz: { nom: 'Eléctrica Don Volta', costo: 600000, gana: 175 }, pits: { nom: 'Taller Los Pits', costo: 1300000, gana: 340 }, pesca: { nom: 'El Anzuelo', costo: 2700000, gana: 640 }, hotel: { nom: 'Hotel Bahía', costo: 6000000, gana: 1300 } };
 /** Nivel más alto, niveles por sucursal, cuánto multiplica cada sucursal nueva y minutos que dura el lleno después de un buen turno */
-export const NIVEL = 50, SUC = 10, POR = 12, LLENO = 30;
+export const NIVEL = 50, SUC = 10, POR = 2, LLENO = 30;
 /** Lo más que guarda la caja. Igual que en base/v6-imperio.sql */
 export const CAJA = 1e15;
 const MIN = 60000;
 /** Sucursales abiertas en el nivel n: una cada diez niveles */
 export const sucs = n => n > 0 ? Math.min(NIVEL / SUC, 1 + Math.floor((n - 1) / SUC)) : 0;
-export const gana = (k, n) => n > 0 ? Math.round(NEG[k].gana * (1 + .5 * (n - 1)) * POR ** (sucs(n) - 1)) : 0;
+const cent = x => Math.round(x * 100) / 100;
+export const gana = (k, n) => n > 0 ? cent(NEG[k].gana * (1 + .25 * (n - 1)) * POR ** (sucs(n) - 1)) : 0;
 /** Lo que cuesta pasar del nivel n al siguiente. Nulo si ya no hay más */
-export const costo = (k, n) => n >= NIVEL ? null : n ? Math.round(NEG[k].costo * .6 * 1.45 ** (Math.min(n, SUC) - 1) * 1.28 ** Math.max(0, n - SUC) / 50) * 50 : NEG[k].costo;
+export const costo = (k, n) => n >= NIVEL ? null : n ? Math.round(NEG[k].costo * .4 * 1.15 ** (n - 1) / 50) * 50 : NEG[k].costo;
 /** Cuántos niveles se compran de un jalón (hasta c) con ese dinero, y lo que cuestan */
 export function compraN(k, n, c, din = Infinity) { let q = 0, v = 0; while (q < c) { const x = costo(k, n + q); if (x === null || v + x > din) break; v += x; q++; } return { q, v }; }
+/** Minutos de lo que ganan todos tus negocios que te llevas por un turno perfecto en uno tuyo */
+export const PARTE = 6;
 /** Pesos por minuto de todo lo que tiene una persona */
-export const porMin = j => { let s = 0; for (const k in j?.neg || {}) if (NEG[k]) s += gana(k, j.neg[k]); return s; };
+export const porMin = j => { let s = 0; for (const k in j?.neg || {}) if (NEG[k]) s += gana(k, j.neg[k]); return cent(s); };
 /** ¿Está lleno de clientes en este momento? */
 export const lleno = (j, k, t) => j.nk === k && j.nx > t;
 /** Lo que hay en la caja a la hora t. No se llena: junta hasta que se cobre. Un reloj atrasado nunca quita ni da dinero. */

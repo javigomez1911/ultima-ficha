@@ -1,6 +1,6 @@
 // Los pizarrones de banqueta de tus negocios.
 import { T, PI, lienzo } from './mundo.js'; import { PUEBLO } from './planos.js'; import { NEG, NIVEL, SUC, sucs } from './negocios.js';
-const CORTO = { elote: 'Elotes', nieve: 'Nevería', tacos: 'Taquería', autos: 'Autolavado', cajas: 'Paquetería', taxi: 'Taxis', luz: 'Taller', pesca: 'El Anzuelo', hotel: 'Hotel' };
+const CORTO = { elote: 'Elotes', nieve: 'Nevería', tacos: 'Taquería', autos: 'Autolavado', cajas: 'Paquetería', taxi: 'Taxis', luz: 'Eléctrica', pits: 'Los Pits', pesca: 'El Anzuelo', hotel: 'Hotel' };
 /** Pizarrón de banqueta junto a cada negocio propio, con su nivel y sus sucursales */
 export class Pizarrones {
   constructor(w) { this.w = w; this.L = {}; this.cl = ''; this.ma = new T.MeshStandardMaterial({ color: '#5b3a20', roughness: .75 }); this.pl = new T.PlaneGeometry(.62, .78); this.tb = new T.BoxGeometry(.7, .88, .035); this.pa = new T.BoxGeometry(.05, 1.12, .05); }

@@ -1,13 +1,13 @@
 // El pueblo: quien lo abre lleva la partida; los demás piden y dibujan. Si se va, otra persona la toma.
 // Cada quien guarda su cuenta en su propio aparato y la trae consigo a donde vaya.
 import { nube } from './nube.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js';
-const copia = x => structuredClone(x), KC = 'uf-cuenta', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+const copia = x => structuredClone(x), KC = 'uf-cuenta-2', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 /** Reloj que no se duerme aunque la pestaña quede atrás */
 const latido = f => { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = f; return () => w.terminate(); };
 /** Fichas, pesos y experiencia guardados en este aparato */
-export function cuenta(clave) { if (nube.on) return nube.est; const c = lee(KC); if (c) return c; const n = lee('uf-noche'), j = n?.g?.J?.find(x => x.id === idDe(clave)); if (!j) return null; const m = { fichas: j.fichas + (j.ej || 0), pesos: j.pesos, exp: j.exp, racha: j.racha, turnos: j.turnos, max: j.max, rev: 1, cu: n.cu }; pon(KC, m); return m; } // la noche guardada de la versión anterior se conserva
+export function cuenta(clave) { if (nube.on) return nube.est; return lee(KC); } // el 2 marca el nuevo comienzo: lo guardado antes, sin cuenta, ya no se lee
 /** Lo que había sin cuenta ya se pasó a una cuenta */
-export const olvidaCuenta = () => { try { localStorage.removeItem(KC); localStorage.removeItem('uf-noche'); } catch { } };
+export const olvidaCuenta = () => { try { localStorage.removeItem(KC); } catch { } };
 /** Nombre válido para un pueblo */
 export const nombreMundo = x => { const n = String(x || '').normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 14); return n.length >= 4 ? n : null; };
 export class Sala {

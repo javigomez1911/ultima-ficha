@@ -1,6 +1,6 @@
 # La Última Ficha
 
-Un casino en 3D dentro de un pueblo chico y abierto, para jugar con amigos (hasta ocho por pueblo). Dos mesas de ruleta, blackjack con Pares y 21+3, baccarat y Texas Hold'em contra el dealer con Trips y jackpot progresivo, una de límite bajo y otra de límite alto, y Crazy Time con sus cuatro shows. En el pueblo hay siete trabajos (taquería, autolavado, paquetería en motoneta, taxi, electricista, nevería y pesca) y nueve negocios que ganan pesos solos, también con el juego cerrado. En celular se juega siempre en horizontal.
+Un casino en 3D dentro de un pueblo chico y abierto, para jugar con amigos (hasta ocho por pueblo). Dos mesas de ruleta, blackjack con Pares y 21+3, baccarat y Texas Hold'em contra el dealer con Trips y jackpot progresivo, una de límite bajo y otra de límite alto, y Crazy Time con sus cuatro shows. En el pueblo hay ocho trabajos (taquería, autolavado, paquetería en motoneta, taxi, eléctrica en noche de tormenta, taller Los Pits, nevería y pesca), cada uno con reto y estrellas, y diez negocios que ganan pesos solos, también con el juego cerrado. En celular se juega siempre en horizontal.
 
 **Jugar:** https://javigomez1911.github.io/ultima-ficha/ o doble clic en `JUGAR.cmd`, que abre una ventana aparte con la tarjeta gráfica potente.
 
@@ -28,7 +28,7 @@ Las partidas corren entre los aparatos de quienes juegan, así que el servidor n
 | `src/dinero.js`, `src/platas.js` | Regalo del día, encargos, monedas de plata y Bolsa |
 | `src/poker.js`, `src/salap.js`, `src/npc.js`, `src/mesap.js`, `src/panelp.js` | Póker de seis: reglas, turnos, NPCs, mesa y controles |
 | `src/dragon.js`, `src/dados.js`, `src/mesad.js` | Dragón Tigre y Dados |
-| `src/taqueria.js`, `src/trabajos.js`, `src/moto.js`, `src/nieve.js`, `src/pesca.js` | Los siete trabajos |
+| `src/taqueria.js`, `src/trabajos.js`, `src/moto.js`, `src/nieve.js`, `src/pesca.js`, `src/taxi.js`, `src/luz.js`, `src/pits.js` | Los ocho trabajos; `src/piezas.js` trae el turno, los retos y las estrellas |
 | `src/red.js`, `src/sala.js` | Conexión directa entre aparatos; si se va quien reparte, sigue otra persona |
 | `src/mundo.js`, `src/panos.js`, `src/mesas.js`, `src/crazy.js`, `src/gente.js`, `src/trabajos.js` | Lo que se ve |
 | `src/app.js`, `src/panelz.js` | Interfaz y controles |
@@ -41,7 +41,7 @@ node herramientas/construye.mjs
 node herramientas/servidor.mjs 8140 publico
 ```
 
-Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el servidor encendido: `nuevas.mjs` (póker, Dragón Tigre y Dados), `dinero.mjs`, `poker2.mjs` (dos personas en el póker), `invitado.mjs` (dos personas con clics), `cuentas.mjs` (una cuenta en dos aparatos), `show.mjs` (Crazy Time) y `trabajos.mjs tacos|autos|cajas|taxi|luz|nieve|pesca`, `asientos.mjs` (monitos y tachas en cada mesa), `horizontal.mjs` (girar el teléfono, calidad y negocios) y `tope.mjs` (Crazy Time sin límite).
+Pruebas: `node --test pruebas/*.test.mjs` y `node pruebas/reglas.mjs`. Con el servidor encendido: `nuevas.mjs` (póker, Dragón Tigre y Dados), `dinero.mjs`, `poker2.mjs` (dos personas en el póker), `invitado.mjs` (dos personas con clics), `cuentas.mjs` (una cuenta en dos aparatos), `show.mjs` (Crazy Time) y `trabajos.mjs tacos|autos|cajas|taxi|nieve|pesca`, `luz.mjs`, `pits.mjs`, `pitsver.mjs` y `birlos.mjs` (taller), `fiebre.mjs` (nevería), `manejar.mjs` (volante y pedales), `encima.mjs` (nada encimado en ningún trabajo), `asientos.mjs` (monitos y tachas en cada mesa), `horizontal.mjs` (girar el teléfono, calidad y negocios) y `tope.mjs` (Crazy Time sin límite).
 
 ## Barra de apuestas, historial y sonido de la ruleta
 

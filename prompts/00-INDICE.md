@@ -40,6 +40,13 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 34 | [Hambre y comida](34-hambre.md) | El personaje tiene hambre y sale a comer |
 | 35 | [Carros y agencia](35-carros.md) | Ochenta y dos carros, La Costera y manejo |
 | 36 | [La Percha crece](36-mas-ropa.md) | Más de 380 prendas cosidas a la medida |
+| 37 | [La economía larga](37-economia-larga.md) | Ser dueño del pueblo toma meses y trabajar pesa |
+| 38 | [Manejo de celular](38-manejo-de-celular.md) | Volante y pedales, sin palanca |
+| 39 | [Noche de tormenta](39-electrica-noche-de-tormenta.md) | La eléctrica, de cables a reflejos |
+| 40 | [Pasajeros con carácter](40-taxi-con-pasajeros.md) | Tráfico, derrapes y propina viva |
+| 41 | [Nevería y retos](41-neveria-y-retos.md) | Fiebre de nieve y un reto en cada turno |
+| 42 | [Taller Los Pits](42-taller-pits.md) | Local y trabajo nuevos |
+| 43 | [Dealers que reparten](43-dealers-reparten.md) | Ninguna carta sale del aire |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

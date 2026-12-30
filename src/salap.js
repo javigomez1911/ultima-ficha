@@ -1,6 +1,6 @@
 // Las mesas de póker: quién se sienta, los NPCs, los turnos y el reloj. Se le agrega a Partida y corre sólo en el anfitrión.
 import { azar, barajas, evalua, nomJugada } from './reglas.js'; import * as PK from './poker.js'; import { NPCS, decide } from './npc.js';
-export const TP = { carta: 170, turno: 25000, pago: 6500, solo: 2600, entre: 1400 };
+export const TP = { carta: 230, turno: 25000, pago: 6500, solo: 2600, entre: 1400 };
 /** Los NPCs se llaman ~0, ~1… Nunca están en la lista de personas */
 export const esNpc = id => typeof id === 'string' && id[0] === '~', npc = id => NPCS[+id.slice(1)], esPk = m => m?.[0] === 'p';
 const num = x => x.toLocaleString('es-MX');

@@ -1,7 +1,7 @@
 // La partida: quién está, cuánto trae y qué pasa en cada mesa. Corre sólo en el aparato del anfitrión.
 import { limpiaH, pasa, come, hambre, BIEN } from './comida.js'; import { limpiaA, compraA, pintaA } from './garaje.js';
-import { anota } from './caminos.js'; import * as G from './reglas.js'; import * as HE from './holdem.js'; import * as CZ from './crazymath.js'; import { NEG, PROPINA, LLENO, compraN, costo, porMin, sucs, enCaja, corta, limpiaN } from './negocios.js'; import { HACE, limpiaX, alDia, avanza, enBolsa, premio, oficio } from './dinero.js'; import { MODA, RVACIA, limpiaR, tiene, suma as sumaR } from './moda.js'; import * as DT from './dragon.js'; import * as DD from './dados.js'; import { SalaP, esPk } from './salap.js'; import { evaluatePerfectPairs, evaluate21Plus3 } from './sidebets.js';
-export const REG = { inicio: 1000, entrada: 200, minimo: 5, compra: 100000, topeJug: 8 };
+import { anota } from './caminos.js'; import * as G from './reglas.js'; import * as HE from './holdem.js'; import * as CZ from './crazymath.js'; import { NEG, PROPINA, LLENO, PARTE, compraN, costo, porMin, sucs, enCaja, corta, limpiaN } from './negocios.js'; import { HACE, limpiaX, alDia, avanza, enBolsa, premio, oficio } from './dinero.js'; import { MODA, RVACIA, limpiaR, tiene, suma as sumaR } from './moda.js'; import * as DT from './dragon.js'; import * as DD from './dados.js'; import { SalaP, esPk } from './salap.js'; import { evaluatePerfectPairs, evaluate21Plus3 } from './sidebets.js';
+export const REG = { inicio: 10000, entrada: 200, minimo: 5, compra: 2500000, topeJug: 8 };
 /** Límites de cada mesa. `lado`: apuestas secundarias. `jp`: apuesta fija del jackpot. `zo`: en qué zona está. */
 export const MESAS = {
   r: { nom: 'Ruleta', lug: 8, min: 10, max: 5000, zo: 'casino' }, b: { nom: 'Blackjack', lug: 7, min: 10, max: 5000, lado: { min: 5, max: 500 }, zo: 'casino' }, c: { nom: 'Baccarat', lug: 7, min: 10, max: 5000, lado: { min: 5, max: 500 }, zo: 'casino' }, h: { nom: "Texas Hold'em", lug: 6, min: 10, max: 2000, lado: { min: 5, max: 500 }, jp: 5, zo: 'casino' },
@@ -16,11 +16,11 @@ export const rango = m => { const C = MESAS[m], n = x => x.toLocaleString('es-MX
 /** Límite que le toca a una casilla */
 export const limite = (m, z) => { const C = MESAS[m], k = m[0]; if (k === 'h' && z === 'j') return { min: C.jp, max: C.jp }; return C.lado && !PRINC[k][z] ? C.lado : C; };
 /** Lo que tarda el dealer en cada carta, en milisegundos */
-export const PASO = 540;
+export const PASO = 600;
 /** Tiempos de Crazy Time, en milisegundos */
 export const TZ = { apuesta: 15000, giro: 12500, intro: 3400, moneda: 8200, muestra: 3500, mezcla: 3200, elige: 10000, tiro: 6200, tablero: 2600, cae: 2200, vuelta: 9000, pausa: 2600, pago: 5200 };
 const PALOS = ['spades', 'hearts', 'clubs', 'diamonds'], naipe = c => ({ rank: G.NOMV[G.valor(c)], suit: PALOS[G.palo(c)] });
-export const TRAB = { tacos: { nom: 'Taquería El Compadre', min: 25 }, autos: { nom: 'Autolavado La Espuma', min: 20 }, cajas: { nom: 'Paquetería Rápido', min: 20 }, taxi: { nom: 'Sitio Mirador', min: 25 }, luz: { nom: 'Eléctrica Don Volta', min: 20 }, nieve: { nom: 'Nevería Copo', min: 20 }, pesca: { nom: 'Muelle El Anzuelo', min: 20 } };
+export const TRAB = { tacos: { nom: 'Taquería El Compadre', min: 25 }, autos: { nom: 'Autolavado La Espuma', min: 20 }, cajas: { nom: 'Paquetería Rápido', min: 20 }, taxi: { nom: 'Sitio Mirador', min: 25 }, luz: { nom: 'Eléctrica Don Volta', min: 20 }, nieve: { nom: 'Nevería Copo', min: 20 }, pits: { nom: 'Taller Los Pits', min: 20 }, pesca: { nom: 'Muelle El Anzuelo', min: 20 } };
 /** Lo que cuesta pedir tacos desde una mesa: se le paga completo a quien está en la taquería */
 export const TACOS = 40;
 const SINCOMER = 'Tienes demasiada hambre. Come algo primero.';
@@ -111,7 +111,7 @@ export class Partida {
       case 'trabaja': if (!Object.hasOwn(TRAB, a.tr) || j.lugar !== 'pueblo') return; if (hambre(j) <= 0) return SINCOMER; if (this.ocupado(a.tr, id)) return 'Ya no hay lugar en este turno. Prueba en otro negocio.'; j.trab = a.tr; j.t0 = this.t; j.comp = 0; this.marca('J'); return;
       case 'deja': if (j.trab) j.racha = 0; j.trab = null; this.revisaPed(); this.marca('J'); return;
       case 'tacos': return this.pideTacos(id);
-      case 'paga': { if (!j.trab) return; const T = TRAB[j.trab]; if (this.t - j.t0 < T.min * 1000) return 'Todavía no terminas el turno.'; const q = Math.min(1, Math.max(0, +a.q || 0)), r5 = x => Math.round(x / 5) * 5, base = r5(200 + 250 * q + Math.min(PROPINA, Math.max(0, +a.ex || 0))), racha = r5(base * .1 * Math.min(5, j.racha)), comp = Object.values(this.J).some(x => x.id !== id && x.trab) ? 50 : 0, of = oficio(j.exp?.[j.trab]), ofi = r5(base * .1 * (of - 1)), parte = q >= .5 && j.neg[j.trab] ? Math.round(porMin(j) * 5 * q) : 0, bien = hambre(j) >= BIEN ? r5(base * .1) : 0; let prop = 0;
+      case 'paga': { if (!j.trab) return; const T = TRAB[j.trab]; if (this.t - j.t0 < T.min * 1000) return 'Todavía no terminas el turno.'; const q = Math.min(1, Math.max(0, +a.q || 0)), r5 = x => Math.round(x / 5) * 5, base = r5(200 + 250 * q + Math.min(PROPINA, Math.max(0, +a.ex || 0))), racha = r5(base * .1 * Math.min(5, j.racha)), comp = Object.values(this.J).some(x => x.id !== id && x.trab) ? 50 : 0, of = oficio(j.exp?.[j.trab]), ofi = r5(base * .1 * (of - 1)), parte = q >= .5 && j.neg[j.trab] ? Math.round(porMin(j) * PARTE * q) : 0, bien = hambre(j) >= BIEN ? r5(base * .1) : 0; let prop = 0;
         if (j.trab === 'tacos') { for (const p of this.ped) { prop += TACOS; const c = this.J[p.id]; if (c) c.ha = Math.min(100, hambre(c) + 45); this.avisa({ e: 'tacos', id: p.id, de: id }); } const com = this.ped.map(p => p.id); this.ped = []; this.revisaQuiebra(com); } const v = base + racha + comp + prop + ofi + parte + bien; j.pesos += v; j.exp = { ...j.exp, [j.trab]: (j.exp?.[j.trab] || 0) + (q >= .5 ? 1 : 0) }; j.racha = q >= .5 ? (j.racha || 0) + 1 : 0; const tr = j.trab, ll = q >= .5 && j.neg[tr] ? 1 : 0; if (ll) { const t = Date.now(); corta(j, t); j.nk = tr; j.nx = t + LLENO * 60000; } j.trab = null; j.turnos++; this.avisa({ e: 'sueldo', id, v, tr, base, ex: Math.min(PROPINA, Math.max(0, Math.round(+a.ex || 0))), racha, comp, prop, q, n: j.racha, ll, ofi, parte, bien, of, on: oficio(j.exp[tr]) }); this.marca('J'); return; }
       case 'apuesta': if (hambre(j) <= 0) return SINCOMER; return this.apuesta(id, a.m, a.z, +a.v);
       case 'fija': if (hambre(j) <= 0) return SINCOMER; return this.fija(id, a.ap);

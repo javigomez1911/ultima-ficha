@@ -1,20 +1,20 @@
 // Otras formas de ganar dinero: regalo del día, encargos, monedas de plata y la Bolsa del Puerto.
 // Nada de esto toca las cartas, la ruleta ni los dados.
 import { NEG, NIVEL, porMin, sucs } from './negocios.js';
-const DIA = 864e5, MIN = 6e4, TR = { tacos: 'la taquería', autos: 'el autolavado', cajas: 'la paquetería', taxi: 'el taxi', luz: 'el taller eléctrico', nieve: 'la nevería', pesca: 'la pesca' };
+const DIA = 864e5, MIN = 6e4, TR = { tacos: 'la taquería', autos: 'el autolavado', cajas: 'la paquetería', taxi: 'el taxi', luz: 'la eléctrica', nieve: 'la nevería', pits: 'el taller de carros', pesca: 'la pesca' };
 /** Lo que paga el regalo del día 1 al 7 seguido. Después se queda en el último */
 export const REGALO = [300, 450, 600, 800, 1000, 1300, 2000];
 /** Monedas por día, lo que vale cada una y el premio por juntarlas todas */
 export const MONEDAS = 10, PLATA = 40, TODAS = 600;
 /** Acciones que caben por negocio con una sucursal, y comisión de cada compra o venta */
 export const TOPE = 100, COMI = .01;
-/** Con cada sucursal del negocio caben diez veces más acciones */
-export const cabe = (j, k) => TOPE * 10 ** Math.max(0, sucs(j?.neg?.[k] || 0) - 1);
+/** Con cada sucursal del negocio caben cien acciones más */
+export const cabe = (j, k) => TOPE * Math.max(1, sucs(j?.neg?.[k] || 0));
 /** Los premios fijos crecen con lo que ganan tus negocios. Para quien empieza valen lo escrito */
 export const premio = (j, v) => Math.round(v * Math.max(1, porMin(j) / 100));
 /* ---------- oficio ---------- */
 /** Buenos turnos que pide cada nivel de oficio, del 1 al 10 */
-export const OFICIO = [0, 2, 5, 9, 14, 20, 28, 38, 50, 65];
+export const OFICIO = [0, 2, 6, 12, 21, 34, 52, 78, 110, 150];
 export const oficio = e => { let n = 1; while (n < OFICIO.length && (e || 0) >= OFICIO[n]) n++; return n; };
 /* ---------- metas ---------- */
 const mayor = o => Math.max(0, ...Object.values(o || {})), cuantos = (o, m) => Object.values(o || {}).filter(x => x >= m).length;
@@ -22,10 +22,10 @@ const mayor = o => Math.max(0, ...Object.values(o || {})), cuantos = (o, m) => O
 export const METAS = [
   { t: 'Termina 5 turnos de trabajo', n: 5, v: j => j.turnos, p: 800 }, { t: 'Termina 50 turnos de trabajo', n: 50, v: j => j.turnos, p: 4000 },
   { t: 'Llega a oficio 5 en un trabajo', n: 5, v: j => oficio(mayor(j.exp)), p: 3000 }, { t: 'Llega a oficio 10 en un trabajo', n: 10, v: j => oficio(mayor(j.exp)), p: 12000 },
-  { t: 'Trabaja bien en los siete negocios', n: 7, v: j => cuantos(j.exp, 1), p: 3000 },
-  { t: 'Ten 3 negocios', n: 3, v: j => cuantos(j.neg, 1), p: 1500 }, { t: 'Ten los 9 negocios', n: 9, v: j => cuantos(j.neg, 1), p: 10000 },
-  { t: 'Abre tu segunda sucursal', n: 11, v: j => mayor(j.neg), p: 6000, u: 'nivel' }, { t: 'Ten 5 negocios con 2 sucursales', n: 5, v: j => cuantos(j.neg, 11), p: 10000 }, { t: 'Lleva un negocio al nivel 50', n: NIVEL, v: j => mayor(j.neg), p: 20000, u: 'nivel' }, { t: 'Lleva los 9 negocios al nivel 50', n: 9, v: j => cuantos(j.neg, NIVEL), p: 60000 },
-  { t: 'Junta 10,000 fichas', n: 1e4, v: j => j.max, p: 1500 }, { t: 'Junta 1 millón de fichas', n: 1e6, v: j => j.max, p: 8000 }, { t: 'Junta 1,000 millones de fichas', n: 1e9, v: j => j.max, p: 20000 },
+  { t: 'Trabaja bien en los ocho oficios', n: 8, v: j => cuantos(j.exp, 1), p: 3000 },
+  { t: 'Ten 3 negocios', n: 3, v: j => cuantos(j.neg, 1), p: 1500 }, { t: 'Ten los 10 negocios', n: 10, v: j => cuantos(j.neg, 1), p: 10000 },
+  { t: 'Abre tu segunda sucursal', n: 11, v: j => mayor(j.neg), p: 6000, u: 'nivel' }, { t: 'Ten 5 negocios con 2 sucursales', n: 5, v: j => cuantos(j.neg, 11), p: 10000 }, { t: 'Lleva un negocio al nivel 50', n: NIVEL, v: j => mayor(j.neg), p: 20000, u: 'nivel' }, { t: 'Lleva los 10 negocios al nivel 50', n: 10, v: j => cuantos(j.neg, NIVEL), p: 60000 },
+  { t: 'Junta 50,000 fichas', n: 5e4, v: j => j.max, p: 1500 }, { t: 'Junta 1 millón de fichas', n: 1e6, v: j => j.max, p: 8000 }, { t: 'Junta 1,000 millones de fichas', n: 1e9, v: j => j.max, p: 20000 },
   { t: 'Juega 50 manos en el casino', n: 50, v: j => j.dx?.j, p: 2000 }, { t: 'Juega 500 manos en el casino', n: 500, v: j => j.dx?.j, p: 12000 },
   { t: 'Recoge el regalo 7 días seguidos', n: 7, v: j => j.dx?.s, p: 5000 }, { t: 'Ten acciones de 5 negocios', n: 5, v: j => Object.keys(j.dx?.b || {}).length, p: 2500 } ];
 export const vaMeta = (j, i) => Math.min(METAS[i].n, Math.floor(METAS[i].v(j) || 0));
@@ -40,13 +40,13 @@ const baraja = (l, ...s) => { l = [...l]; for (let i = l.length - 1; i > 0; i--)
 const CAS = [{ k: 'mano', n: 10, t: 'Juega 10 manos en el casino', p: 500 }, { k: 'mano', q: 'p', n: 5, t: 'Juega 5 manos de póker', p: 500 }, { k: 'mano', q: 't', n: 6, t: 'Juega 6 manos de Dragón Tigre', p: 500 }, { k: 'mano', q: 'd', n: 6, t: 'Apuesta en 6 tiros de Dados', p: 500 }, { k: 'mano', q: 'b', n: 6, t: 'Juega 6 manos de blackjack', p: 500 }, { k: 'mano', q: 'r', n: 6, t: 'Apuesta en 6 giros de ruleta', p: 500 }, { k: 'mano', q: 'c', n: 6, t: 'Juega 6 manos de baccarat', p: 500 }];
 const OTR = [{ k: 'cobra', n: 300, t: 'Cobra $300 de tus negocios', p: 400 }, { k: 'plata', n: 4, t: 'Encuentra 4 monedas de plata', p: 400 }, { k: 'turno', n: 2, t: 'Termina 2 buenos turnos', p: 700 }];
 /** Los tres encargos del día d: uno de trabajo, uno del casino y uno del pueblo */
-export const encargos = d => { const t = Object.keys(TR)[Math.floor(azar(d, 11) * 7)]; return [{ k: 'turno', q: t, n: 1, t: `Haz un buen turno en ${TR[t]}`, p: 600 }, CAS[Math.floor(azar(d, 12) * CAS.length)], OTR[Math.floor(azar(d, 13) * OTR.length)]]; };
+export const encargos = d => { const t = Object.keys(TR)[Math.floor(azar(d, 11) * 8)]; return [{ k: 'turno', q: t, n: 1, t: `Haz un buen turno en ${TR[t]}`, p: 600 }, CAS[Math.floor(azar(d, 12) * CAS.length)], OTR[Math.floor(azar(d, 13) * OTR.length)]]; };
 /** Qué lugares de los n posibles tienen moneda el día d */
 export const lugaresM = (d, n) => baraja(Array.from({ length: n }, (_, i) => i), d, 14).slice(0, MONEDAS);
 /* ---------- bolsa ---------- */
 const ruido = (s, x) => { const i = Math.floor(x), u = x - i, f = u * u * (3 - 2 * u), a = azar(s, i), b = azar(s, i + 1); return (a + (b - a) * f) * 2 - 1; }, LK = Object.keys(NEG);
 /** Precio de una acción a la hora t. Cambia cada minuto y es el mismo en todos los pueblos */
-export function precio(k, t) { const m = Math.floor(t / MIN), s = 100 + LK.indexOf(k) * 10, b = NEG[k].costo / 50; return Math.max(1, Math.round(b * Math.exp(.3 * ruido(s, m / 1700) + .17 * ruido(s + 1, m / 310) + .08 * ruido(s + 2, m / 47) + .035 * ruido(s + 3, m / 7) + .012 * (azar(s + 4, m) * 2 - 1)) * 10) / 10); }
+export function precio(k, t) { const m = Math.floor(t / MIN), s = 100 + LK.indexOf(k) * 10, b = NEG[k].costo / 100; return Math.max(1, Math.round(b * Math.exp(.2 * ruido(s, m / 1700) + .17 * ruido(s + 1, m / 310) + .08 * ruido(s + 2, m / 47) + .035 * ruido(s + 3, m / 7) + .012 * (azar(s + 4, m) * 2 - 1)) * 10) / 10); }
 /** Los últimos n precios, uno cada p minutos; el más nuevo al final */
 export const serie = (k, t, n = 48, p = 5) => Array.from({ length: n }, (_, i) => precio(k, t - (n - 1 - i) * p * MIN));
 export const cuesta = (k, n, t) => Math.ceil(precio(k, t) * n * (1 + COMI)), rinde = (k, n, t) => Math.floor(precio(k, t) * n * (1 - COMI));
