@@ -8,6 +8,7 @@ export const MENU = {
   tacos: { nom: 'Taquería El Compadre', l: [['taco', 'Taco al pastor', 25, 12, 'taco'], ['orden', 'Orden de cinco', 100, 45, 'taco'], ['torta', 'Torta ahogada', 120, 55, 'torta'], ['jamaica', 'Agua de jamaica', 30, 8, 'vaso']] },
   nieve: { nom: 'Nevería', l: [['nieve', 'Nieve de limón', 40, 14, 'cono'], ['malteada', 'Malteada', 75, 28, 'vaso']] },
   elote: { nom: 'Elotes y esquites', l: [['elote', 'Elote con todo', 40, 20, 'elote'], ['esquite', 'Esquite grande', 55, 27, 'vaso']] },
+  dogos: { nom: 'Dogos del Puerto', l: [['dogo', 'Dogo clásico', 45, 22, 'dogo'], ['sonora', 'Dogo con tocino', 75, 35, 'dogo'], ['chilidog', 'Dogo con chili y cebolla', 90, 42, 'dogo'], ['salchipapas', 'Salchipapas', 65, 28, 'vaso'], ['horchata', 'Agua de horchata', 30, 8, 'vaso']] },
   curva: { nom: 'La Curva', l: [['burger', 'Hamburguesa doble', 150, 60, 'torta'], ['papas', 'Papas con queso', 70, 25, 'vaso'], ['refresco', 'Refresco', 30, 8, 'vaso']] },
   casa: { nom: 'Tu cocina', l: [['chilaquiles', 'Chilaquiles', 28, 45, 'plato'], ['pasta', 'Pasta con albóndigas', 50, 70, 'plato'], ['salmon', 'Salmón al horno', 95, 100, 'plato']] },
   barra: { nom: 'Barra del casino', l: [['cafe', 'Café', 60, 10, 'taza'], ['limon', 'Limonada mineral', 80, 14, 'copa'], ['alitas', 'Alitas al chipotle', 190, 38, 'alitas'], ['club', 'Club sándwich', 240, 50, 'torta'], ['corte', 'Corte a la parrilla', 1200, 85, 'plato'], ['langosta', 'Langosta del puerto', 7500, 100, 'plato']] },

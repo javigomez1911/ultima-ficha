@@ -6,8 +6,8 @@ export const RANGOS = [['Recién llegado', 0], ['Cara conocida', 40], ['Vecino',
 export const PUNTOS = { turno: 10, encargo: 15, cofre: 25, propina: 3 }, PROPINAS = 5;
 export const MAXF = 1e6;
 export const rango = f => { let r = 1; while (r < RANGOS.length && (f || 0) >= RANGOS[r].n) r++; return r; };
-/** Rango que pide cada negocio, en el orden en que valen */
-export const PIDE = Object.fromEntries(Object.keys(NEG).map((k, i) => [k, i + 1]));
+/** Rango que pide cada negocio */
+export const PIDE = { elote: 1, dogos: 2, nieve: 2, tacos: 3, autos: 4, cajas: 5, taxi: 6, luz: 7, pits: 8, pesca: 9, hotel: 10 };
 const grada = (v, l) => { let r = 1; for (const [p, q] of l) if (v >= p) r = q; return r; };
 export const pideAuto = v => grada(v, [[1.5e5, 3], [9e5, 5], [5e6, 7], [3.5e7, 9]]), pideRopa = v => grada(v, [[1e4, 2], [5e4, 4], [2e5, 6], [1e6, 8]]);
 /** Quien ya tenía avance antes de que existiera la reputación empieza donde le toca: nadie pierde lo que abrió */

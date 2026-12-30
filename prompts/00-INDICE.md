@@ -64,6 +64,12 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 58 | [Un foro y unas salas que se vean de casino](58-foro-y-salones-de-casino.md) | Butacas y reservados frente a Crazy Time, sillas tapizadas, alfombra y tapiz nuevos |
 | 59 | [El marcador](59-marcador.md) | Fichas, dinero, hora y comida en un cuadro claro que dice lo que entra y sale |
 | 60 | [El menú: primero tu personaje](60-menu-y-personaje.md) | Personaje de cuerpo entero que se gira con el dedo, y nada encima |
+| 61 | [La flecha del carro](61-flecha-del-taxi.md) | Flecha con volumen, camino en el pavimento y la vuelta dicha con palabras |
+| 62 | [La lluvia se queda afuera](62-lluvia-afuera.md) | Suave en la calle y muda en el casino y en las casas |
+| 63 | [Dogos del Puerto](63-dogos-del-puerto.md) | Puesto de hot dogs con menú de fotos, y también negocio |
+| 64 | [Amigos](64-amigos.md) | Invitar, ver dónde está cada quien, ir con él y darle dinero |
+| 65 | [Un día con calma](65-un-dia-con-calma.md) | El día dura 72 minutos |
+| 66 | [Mi dinero](66-mi-dinero.md) | Capital, negocios con foto, inversiones con gráfica y metas por tema |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

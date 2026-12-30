@@ -344,11 +344,48 @@ for s in (-1, 1): farol(s * 7.3, 64.7)
 torno(46, -2.4, 92, [(7, 0), (5.4, 1.6), (3.2, 2.6), (.001, 2.8)], 'concreto', '#8a8078', n=12)
 for k in range(5): torno(46, .3 + k * 2.4, 92, [(1.75 - k * .14, 0), (1.61 - k * .14, 2.4)], 'yeso', '#c9402f' if k % 2 else '#f6efe0', n=20)
 torno(46, 12.3, 92, [(1.35, 0), (1.35, .15), (.001, .15)], 'hierro', n=20); torno(46, 12.45, 92, [(.7, 0), (.7, 1.2)], 'e_lampara', n=14); torno(46, 13.65, 92, [(.95, 0), (.5, .5), (.001, .8)], 'hierro', n=14)
-# telescopios del malecón y el rincón del músico
+# telescopios del malecón
 for x in (-10.6, 10.6):
     torno(x, AB, 64.75, [(.001, 0), (.2, 0), (.2, .03), (.06, .07), (.045, .12), (.04, 1.12), (.07, 1.16), (.07, 1.22), (.001, 1.24)], 'pintura', '#1f4d63', n=20); COL.append([x - .14, 64.6, x + .14, 64.9, 1.4])
     tubo([(x, 1.52, 64.35), (x, 1.56, 65.0)], .062, 'laton', n=16); tubo([(x, 1.555, 64.98), (x, 1.575, 65.28)], .078, 'laton', n=18); tubo([(x, 1.51, 64.24), (x, 1.52, 64.36)], .034, 'negro', n=14); caja(x - .03, 1.34, 64.68, x + .03, 1.5, 64.82, 'laton')
-suelo(-11.3, -8.3, -9.1, -6.1, AB + .004, 'alfombraT' if 'alfombraT' in MAT else 'tapiz', '#a8423a'); torno(-10.3, AB, -7.4, [(.001, 0), (.17, 0), (.18, .03), (.15, .05), (.15, .4), (.19, .43), (.19, .47), (.001, .48)], 'tabla', '#8a5a34', n=22)
+# puesto de hot dogs, entre las dos palmeras del casino
+hx, hz = -9.5, -7.55; RJ_, CM = '#b3261c', '#f6ead0'; caja(hx - 1.2, .46, hz - .4, hx + 1.2, 1.0, hz + .4, 'pintura', RJ_); caja(hx - 1.24, .40, hz - .43, hx + 1.24, .46, hz + .43, 'acero'); caja(hx - 1.26, 1.0, hz - .46, hx + 1.26, 1.05, hz + .5, 'acero'); COL.append([hx - 1.3, hz - .5, hx + 1.3, hz + .52, 1.1]); COL.append([hx - .25, -8.85, hx + .25, -8.4, 1.5])
+for s in (-1, 1):
+    caja(hx + s * 1.2, .52, hz - .34, hx + s * 1.212, .94, hz + .34, 'pintura', CM)
+    for q in (-1, 1): torno(hx + s * .78, AB + .24, hz + q * .37, [(.001, -.035), (.07, -.035), (.08, -.02), (.19, -.02), (.24, -.035), (.245, .0), (.24, .035), (.19, .02), (.08, .02), (.07, .035), (.001, .035)], 'negro', n=26, eje='z'); torno(hx + s * .78, AB + .24, hz + q * .41, [(.001, .02), (.09, .015), (.1, -.01)][::q], 'pintura', CM, n=20, eje='z')
+    tubo([(hx + s * 1.18, 1.05, hz - .4), (hx + s * 1.18, 2.62, hz - .4)], .018, 'acero'); tubo([(hx + s * 1.18, 1.05, hz + .42), (hx + s * 1.18, 2.5, hz + .42)], .018, 'acero')
+    tubo([(hx + s * 1.18, 2.36, hz + .42), (hx + s * 1.18, 2.42, hz + .74)], .012, 'acero')
+n_ = 12  # toldo a rayas, con su caída al frente y ondas
+for i in range(n_):
+    a, b = hx - 1.5 + i * 3 / n_, hx - 1.5 + (i + 1) * 3 / n_; c = RJ_ if i % 2 else CM; V = [(a, 2.78, hz - .62), (b, 2.78, hz - .62), (b, 2.50, hz + .80), (a, 2.50, hz + .80)]; uv = [(0, 1), (1, 1), (1, 0), (0, 0)]
+    malla('toldo', V, [(3, 2, 1, 0)], uv, 'pintura', c, suave=False); malla('toldo', [(v[0], v[1] - .012, v[2]) for v in V], [(0, 1, 2, 3)], uv, 'pintura', tonos(c, .8), suave=False)
+    for (z0, y0, g_) in ((hz + .80, 2.50, 1), (hz - .62, 2.78, -1)):
+        m_ = 6; W_ = [(a + (b - a) * t / m_, y0 - .13 - .06 * math.sin(PI * t / m_), z0 + .004 * g_) for t in range(m_ + 1)]; V = [(a, y0, z0), (b, y0, z0)] + W_[::-1]; f_ = tuple(range(len(V))); malla('toldo', V, [f_[::-1] if g_ > 0 else f_], [(0, 0)] * len(V), 'pintura', c, suave=False); malla('toldo', [(v[0], v[1], v[2] - .01 * g_) for v in V], [f_ if g_ > 0 else f_[::-1]], [(0, 0)] * len(V), 'pintura', tonos(c, .8), suave=False)
+tubo([(hx - 1.4 + k * .1, 2.33 - .05 * abs(math.sin(k * PI / 7)), hz + .7) for k in range(29)], .006, 'negro', n=5); [esfera(hx - 1.4 + k * .4, 2.27, hz + .7, .038, 'e_lampara', n=10) for k in range(8)]; luz(hx, 2.12, hz + .35, 62, (1, .8, .52), .08); luz(hx, 2.2, hz - .3, 26, (1, .82, .58), .08)
+# plancha con salchichas y cebolla
+caja(hx - 1.1, 1.05, hz - .36, hx - .28, 1.12, hz + .26, 'acero'); caja(hx - 1.07, 1.12, hz - .33, hx - .31, 1.128, hz + .23, 'negro'); [tubo([(hx + .35 * s - .69, 1.13, hz - .37), (hx + .35 * s - .69, 1.13, hz - .41)], .02, 'negro', n=10) for s in (-1, 0, 1)]
+def salchicha(x, y, z, c='#a8402a', L=.16, r=.0165): tubo([(x - L / 2 + L * t / 8, y + .004 * math.sin(PI * t / 8), z) for t in range(9)], [r * (.35 if t in (0, 8) else .85 if t in (1, 7) else 1) for t in range(9)], 'pintura', c, n=12)
+for r_ in range(6):
+    for c_ in range(3): salchicha(hx - .95 + c_ * .2, 1.146, hz - .27 + r_ * .062, ('#a8402a', '#96341f', '#b5502f')[(r_ + c_) % 3])
+for r_ in range(4):  # con tocino
+    x_, z_ = hx - .95 + r_ * .19, hz + .15; salchicha(x_, 1.15, z_, '#9a3a24'); [torno(x_ - .06 + q * .03, 1.15, z_, [(.0172, -.009), (.0195, 0), (.0172, .009)], 'pintura', '#d98a6a' if q % 2 else '#8f2f22', n=12, eje='x') for q in range(5)]
+[esfera(hx - .42 + rg.uniform(-.07, .07), 1.133, hz - .2 + rg.uniform(-.06, .26), .012, 'pintura', '#f0dfb4', n=6) for _ in range(22)]
+# vitrina de pan
+caja(hx + .30, 1.05, hz - .30, hx + 1.12, 1.07, hz + .16, 'tabla', '#c8a070')
+for (x_, z_) in ((hx + .31, hz - .29), (hx + 1.11, hz - .29), (hx + .31, hz + .15), (hx + 1.11, hz + .15)): tubo([(x_, 1.05, z_), (x_, 1.42, z_)], .008, 'acero', n=6)
+caja(hx + .29, 1.42, hz - .31, hx + 1.13, 1.44, hz + .17, 'acero'); caja(hx + .30, 1.07, hz + .15, hx + 1.12, 1.10, hz + .16, 'acero')
+def pan(x, y, z, L=.15): [tubo([(x - L / 2 + L * t / 6, y, z + s * .02) for t in range(7)], [.026 * (.45 if t in (0, 6) else .9 if t in (1, 5) else 1) for t in range(7)], 'pintura', c, n=12) for s, c in ((-1, '#d49a55'), (1, '#dba765'))]
+for y_ in range(3):
+    for c_ in range(4): [pan(hx + .43 + c_ * .185, 1.098 + y_ * .05, hz - .2 + r_ * .115 + .02 * (y_ % 2)) for r_ in range(3 - y_ // 2)]
+# frascos y verdura, al frente
+for x_, c in ((-.14, '#c8281c'), (-.04, '#f0b91a'), (.06, '#f7efdc'), (.16, '#5f7f2c')): torno(hx + x_, 1.05, hz + .34, [(.001, 0), (.034, 0), (.036, .02), (.036, .13), (.02, .155), (.012, .165), (.005, .215), (.001, .215)], 'pintura', c, n=16)
+for k_, c in enumerate(('#f3eee0', '#c4341f', '#5d9238', '#e8b53a')):
+    x_ = hx - .17 + k_ * .125; torno(x_, 1.05, hz + .12, [(.001, 0), (.05, 0), (.056, .07), (.052, .07), (.047, .05), (.001, .05)], 'acero', n=18); [esfera(x_ + rg.uniform(-.03, .03), 1.105, hz + .12 + rg.uniform(-.03, .03), .012, 'pintura', c, n=6) for _ in range(9)]
+# tres dogos servidos
+caja(hx + .42, 1.05, hz + .24, hx + 1.12, 1.062, hz + .44, 'tabla', '#8a5a34')
+for k_ in range(3): x_ = hx + .55 + k_ * .22; pan(x_, 1.09, hz + .34, .15); salchicha(x_, 1.112, hz + .34, L=.18); tubo([(x_ - .07 + q * .01, 1.13, hz + .34 + (.009 if q % 2 else -.009)) for q in range(15)], .0036, 'pintura', '#f2bd1d', n=6)
+# hielera con refrescos genéricos y bote de servilletas
+caja(hx + 1.42, AB, hz - .28, hx + 1.92, AB + .44, hz + .1, 'pintura', '#2f6a86', col=True); caja(hx + 1.40, AB + .44, hz - .30, hx + 1.94, AB + .50, hz + .12, 'pintura', '#f3efe4'); caja(hx + 1.6, AB + .5, hz - .11, hx + 1.74, AB + .53, hz - .07, 'pintura', '#2f6a86')
 # --- vida de la calle
 [pon('covered_car', x, 0, z, PI / 2 + r, 1, True, 6000) for x, z, r in ((-36, 3.7, 0), (37, 3.7, PI))]; [pon('metal_trash_can', x, AB, z, 0, 1, True, 1500) for x, z in ((-22, 7.9), (-14, -8), (5.9, 16.5))]; pon('fire_hydrant', 7.6, AB, 5.5, 0, 1, True, 2500); pon('fire_hydrant', -34, AB, -5.5, 0, 1, True, 2500)
 [pon('painted_wooden_bench', x, AB, z, r, 1, True, 1800) for x, z, r in ((-9.5, -9.6, 0), (9.5, -9.6, 0), (-5.9, 31, PI / 2), (5.9, 43, -PI / 2), (5.9, 34, -PI / 2), (-5.9, 48.5, PI / 2))]; [pon('planter_box_01', x, AB, -13.4, 0, 1.2, True, 1800) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('shrub_02', x, AB + .3, -13.4, x, .8, meta=3500) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('trashbag', x, AB, 8, x, 1, meta=800) for x in (-21.1, 28.9)]

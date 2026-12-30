@@ -1,5 +1,5 @@
 // Sitio Mirador: el taxi se maneja con la misma física de los carros, hay tráfico y cada pasajero pide otra cosa.
-import { T, V, PI, lim, mez, amort, gira } from './mundo.js'; import { PUEBLO, PUERTAS } from './planos.js'; import { Persona } from './gente.js'; import { AUTOS } from './garaje.js'; import { Manejo, Auto } from './manejo.js'; import { R, barra, flecha, marca, quien, ROPA, Turno } from './piezas.js'; import { letreroTaxi } from './trabajos.js';
+import { T, V, PI, lim, mez, amort, gira } from './mundo.js'; import { PUEBLO, PUERTAS } from './planos.js'; import { Persona } from './gente.js'; import { AUTOS } from './garaje.js'; import { Manejo, Auto } from './manejo.js'; import { R, Rumbo, barra, flecha, marca, quien, ROPA, Turno } from './piezas.js'; import { letreroTaxi } from './trabajos.js';
 const LUG = [['Taquería', 9.5, 4.0], ['Autolavado', 25, -4.0], ['Paquetería', -10, 4.0], ['Casino Mirador', -5.5, -4.0]];
 /** La vuelta de los otros carros: calle, avenida y regreso, cada quien por su carril. Un punto cada medio metro: x, z, giro */
 export const VIA = (() => {
@@ -8,6 +8,16 @@ export const VIA = (() => {
   return l.map(([x, z], i) => { const q = l[(i + 1) % l.length]; return [x, z, Math.atan2(q[0] - x, q[1] - z)]; });
 })();
 const NV = VIA.length, via = s => { const q = ((s * 2) % NV + NV) % NV, i = Math.floor(q), f = q - i, a = VIA[i], b = VIA[(i + 1) % NV]; return [mez(a[0], b[0], f), mez(a[1], b[1], f), a[2] + Math.atan2(Math.sin(b[2] - a[2]), Math.cos(b[2] - a[2])) * f]; }, LV = NV / 2;
+/** El camino por la calle, no en línea recta. Entre la calle Mirador y la avenida se pasa por la esquina */
+export function camino(a, b) { const av = p => p.z > 6.5, e = { x: 0, z: 0 }; return av(a) === av(b) || Math.hypot(a.x, a.z) < 5.5 || Math.hypot(b.x, b.z) < 7 ? [a, b] : [a, e, b]; }
+/** Hacia dónde queda un punto para quien mira a gi: 0 adelante, + a la derecha, − a la izquierda */
+export const lado = (a, b, gi) => { const g = Math.atan2(b.x - a.x, b.z - a.z), d = gi - g; return Math.atan2(Math.sin(d), Math.cos(d)); };
+/** La indicación, como la diría un copiloto */
+export function indica(P, gi) {
+  const d = lado(P[0], P[1], gi), a = Math.abs(d), der = d > 0 ? 'derecha' : 'izquierda'; if (a > 2.2) return 'Da la vuelta'; if (a > .7) return `A la ${der}`; if (P.length < 3) return 'Sigue derecho';
+  return `En la esquina, a la ${lado(P[1], P[2], Math.atan2(P[1].x - P[0].x, P[1].z - P[0].z)) > 0 ? 'derecha' : 'izquierda'}`;
+}
+const largoC = P => P.slice(1).reduce((s, p, i) => s + Math.hypot(p.x - P[i].x, p.z - P[i].z), 0), u1 = V(), u2 = V(), u3 = V(), u4 = V(), M4 = new T.Matrix4();
 /** Dónde queda en la vuelta el punto más cercano */
 const enVia = (x, z) => { let m = 1e9, k = 0; VIA.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < m) { m = d; k = i; } }); return k / 2; };
 /** Un carro del tráfico: guarda su distancia, frena, rodea al que está parado y toca el claxon si lo tapan */
@@ -33,7 +43,7 @@ export class Taxi extends Turno {
   constructor(w, i, h, niv = 0) {
     super(); this.turno(h, niv, 150, 90); this.w = w; const [x, z] = PUEBLO.taxi.co; this.tr = []; this.gol = 0; this.n = 0; this.pa = 0; this.bol = []; this.ult = ''; this.rz = new Map();
     const m = this.m = new Manejo(w, 'vocho', 6, [x + i * 5, z, -PI / 2], { de: 'taxi' + i, son: (n, v) => { h.son(n, v); if (n === 'golpe') this.golpe(); }, nivel: h.nivel, aviso: () => { }, vuelta() { }, record: () => 0, gente: () => h.gente?.() || [], carros: () => [...this.tr.map(o => [o.x, o.z, o.g]), ...(h.carros?.() || [])] }); m.A = { ...AUTOS.vocho, vm: 16.5, ac: 7.4, ag: 5.8 }; m.a.g.add(letreroTaxi());
-    this.fl = flecha(); this.fl.scale.setScalar(.8); this.ma = marca(2.3); w.Z.pueblo.g.add(this.fl, this.ma); this.pos = [...LUG.map(([n, a, b]) => ({ n, x: a, z: b })), ...PUERTAS.map(p => { const r = p.calle === 'Calle Mirador'; return { n: `${p.calle} ${p.num}`, x: r ? lim(p.p[0], -53.5, 53.5) : Math.sign(p.p[0]) * 2.4, z: r ? Math.sign(p.p[1]) * 3.9 : p.p[1] }; })].map(p => this.despeja(p)); this.pide();
+    this.fl = flecha(); this.f2 = flecha(); this.f2.scale.setScalar(.95); this.ma = marca(2.3); this.ru = new Rumbo(w.Z.pueblo.g); w.Z.pueblo.g.add(this.fl, this.f2, this.ma); this.pos = [...LUG.map(([n, a, b]) => ({ n, x: a, z: b })), ...PUERTAS.map(p => { const r = p.calle === 'Calle Mirador'; return { n: `${p.calle} ${p.num}`, x: r ? lim(p.p[0], -53.5, 53.5) : Math.sign(p.p[0]) * 2.4, z: r ? Math.sign(p.p[1]) * 3.9 : p.p[1] }; })].map(p => this.despeja(p)); this.pide();
     const s0 = enVia(this.x, this.z); [['sedan', 3], ['pickup', 8], ['familiar', 4], ['vocho', 5]].forEach(([k, n], q) => setTimeout(() => { if (!this.muerto) this.tr.push(new Otro(w, k, n, (s0 + 30 + q * LV / 4.3) % LV)); }, 500 + q * 900));
   }
   get x() { return this.m.x; } get z() { return this.m.z; } get v() { return this.m.v; } get gi() { return this.m.gi; }
@@ -58,16 +68,23 @@ export class Taxi extends Turno {
   get meta() { return !this.con ? this.de : this.va ? this.va : this.par || this.a; }
   tecla(k, on) { this.m.tecla(k, on); } ejes(x, y) { this.m.ejes(x, y); } mueve() { return null; } baja() { } sube() { }
   hud() {
-    const m = this.meta, d = Math.round(Math.hypot(m.x - this.x, m.z - this.z)); return `${this.tira()}<div class="nota chica viaje"><h3>${!this.con ? 'Recoge en' : this.va ? 'No lo pierdas' : this.par ? 'Primero a' : 'Lleva a'}</h3><b>${this.va ? 'El carro de la flecha' : m.n}</b>${this.con ? `<span class="medi"><em>${this.T.m}</em>${barra(this.me)}</span>` : ''}<small>${d} m${this.con ? `<strong>Propina $${this.deja(Math.round(this.prop * (this.me > (this.k === 'emocion' ? .3 : .35) ? this.mult : 1)))}</strong>` : `<strong>${this.T.t}</strong>`}</small></div><div class="vel"><b>${Math.round(Math.abs(this.v) * 4.6)}</b>km/h</div>`;
+    const m = this.meta, P = camino(this, m), d = Math.round(largoC(P)), g = lado(P[0], P[1], this.gi), q = Math.abs(g) < .4 ? 0 : Math.round(g * 12 / PI) * 15; return `${this.tira()}<div class="nota chica viaje"><h3>${!this.con ? 'Recoge en' : this.va ? 'No lo pierdas' : this.par ? 'Primero a' : 'Lleva a'}</h3><b>${this.va ? 'El carro de la flecha' : m.n}</b><span class="rum"><svg viewBox="0 0 24 24" style="transform:rotate(${q}deg)" aria-hidden="true"><path d="M12 2 21 12.5h-5.2V22H8.2v-9.5H3z"/></svg>${d < 8 ? 'Párate aquí' : indica(P, this.gi)}</span>${this.con ? `<span class="medi"><em>${this.T.m}</em>${barra(this.me)}</span>` : ''}<small>${d} m${this.con ? `<strong>Propina $${this.deja(Math.round(this.prop * (this.me > (this.k === 'emocion' ? .3 : .35) ? this.mult : 1)))}</strong>` : `<strong>${this.T.t}</strong>`}</small></div><div class="vel"><b>${Math.round(Math.abs(this.v) * 4.6)}</b>km/h</div>`;
   }
   pr() { return lim(this.t / this.dur); } yo() { return { x: this.x, z: this.z, g: this.gi }; } cam() { return this.m.cam(); }
   tic(dt) {
     const M = this.m; this.corre(dt, this.con && this.t < this.dur + 28); if (this.fin_) { M.suelta(); M.v *= Math.exp(-3 * dt); } M.tic(dt); M.x = Math.min(M.x, 57.5);
     for (const o of this.tr) o.tic(dt, this.w, this.tr, { x: M.x, z: M.z, v: o === this.va ? 99 : M.v }, this.va ? (o === this.va ? 9.6 : 11.5) : 0, c => { if (Math.hypot(c.x - M.x, c.z - M.z) < 14) this.h.son('claxon', .5); }); this.roza(dt); if (this.fin_) return;
-    const m = this.meta, dx = m.x - M.x, dz = m.z - M.z, d = Math.hypot(dx, dz), ab = Math.abs(M.v); this.ma.visible = !this.va; if (!this.va) this.ma.position.set(m.x, 0, m.z); this.ma.children[0].scale.setScalar(1 + Math.sin(this.t * 4) * .04); this.fl.visible = !!this.va || d > 7;
-    if (this.va) { this.fl.position.set(m.x, 2.5 + Math.sin(this.t * 5) * .12, m.z); this.fl.rotation.set(PI / 2, 0, 0); this.fl.rotation.set(-PI / 2, 0, 0); this.fl.rotation.z = 0; } else { this.fl.position.set(M.x, 2.35 + Math.sin(this.t * 4) * .06, M.z); this.fl.rotation.set(0, Math.atan2(dx, dz), 0); }
+    const m = this.meta, dx = m.x - M.x, dz = m.z - M.z, d = Math.hypot(dx, dz), ab = Math.abs(M.v); this.ma.visible = !this.va; if (!this.va) this.ma.position.set(m.x, 0, m.z); this.ma.children[0].scale.setScalar(1 + Math.sin(this.t * 4) * .04);
+    this.apunta(m, d);
     if (this.q) { this.q.tic(dt); if (this.q.acabo) this.q.pon('saluda'); } if (this.con) this.humor(dt, d, ab); if (!this.con && this.t - this.t0 > 75) { this.q?.suelta(); this.q = null; this.pide(); return; } // si alguien se quedó atorado, llega otro pasajero
     if (this.va || d > 2.9 || ab > 1.3) { this.pa = 0; return; } if ((this.pa += dt) < .55) return; this.pa = 0; if (!this.con) this.sube_(); else if (this.par) { this.par = null; this.h.son('puerta'); this.h.aviso('“¡Listo, vámonos! Le traje algo”'); this.gana(4, V(M.x, 2.3, M.z), 'Taco de cortesía'); } else this.llega();
+  }
+  /** La flecha del techo se inclina hacia la cámara: adelante apunta arriba, a los lados apunta a los lados y atrás apunta abajo */
+  apunta(m, d) {
+    const M = this.m, c = this.w.cam.position, P = camino(M, m), al = M.a.c?.C.te || 1.5, f = u1.set(M.x - c.x, 0, M.z - c.z); if (f.lengthSq() < .01) f.set(Math.sin(M.gi), 0, Math.cos(M.gi)); f.normalize(); const r = u2.set(-f.z, 0, f.x), q = P[1], gx = q.x - M.x, gz = q.z - M.z, l = Math.hypot(gx, gz) || 1, ad = (gx * f.x + gz * f.z) / l, de = (gx * r.x + gz * r.z) / l, k = 1.05, o = Math.sin(this.t * 5) * .07;
+    const p = u3.copy(f).multiplyScalar(Math.cos(k) * ad).addScaledVector(r, de); p.y = Math.sin(k) * ad; p.normalize(); const n = u4.copy(f).multiplyScalar(-Math.sin(k)); n.y = Math.cos(k); this.fl.visible = d > 6; this.fl.position.set(M.x, al + 1.28, M.z).addScaledVector(p, o); this.fl.quaternion.setFromRotationMatrix(M4.makeBasis(u2.crossVectors(p, n), p, n)); this.fl.scale.setScalar(1.02);
+    this.f2.visible = !!this.va; if (this.va) { this.f2.position.set(m.x, 3.1 + Math.sin(this.t * 5) * .14, m.z); this.f2.rotation.set(0, Math.atan2(c.x - m.x, c.z - m.z), PI, 'YXZ'); }
+    this.ru.m.visible = !this.va && d > 9; if (this.ru.m.visible) this.ru.pon(P, this.t * 1.6);
   }
   humor(dt, d, ab) {
     const M = this.m; if (this.k === 'prisa' || this.k === 'parada') { const u = this.t - this.t0 - this.ide * 1.05; if (u > 0) this.me = Math.max(0, this.me - dt / (this.ide * .9)); }
@@ -78,5 +95,5 @@ export class Taxi extends Turno {
   llega() { const p = V(this.x, 2.4, this.z), u = this.me; this.h.son('campana'); this.hizo('viaje'); if (u > .7) this.hizo('feliz'); if (this.k === 'emocion' ? u > .3 : u > .35) this.gana(this.prop, p, u > .8 ? this.T.f : 'Gracias'); else { this.combo = 0; this.premia('Bueno, llegamos', this.prop, p, ''); } this.pide(); }
   /** Pasar rozando a otro carro, rápido y sin tocarlo, da propina */
   roza() { const M = this.m; for (const o of this.tr) { const dx = o.x - M.x, dz = o.z - M.z, f = dx * Math.sin(M.gi) + dz * Math.cos(M.gi), l = Math.abs(dx * Math.cos(M.gi) - dz * Math.sin(M.gi)), r = this.rz.get(o); if (Math.abs(f) < 2.2 && l < 2.75 && Math.abs(M.v) > 8.5) { if (!r) this.rz.set(o, { g: this.gol, t: this.t }); } else if (r) { this.rz.delete(o); if (this.gol === r.g && this.t - (this.tz || -9) > 1.4) { this.tz = this.t; if (this.con && this.k === 'emocion') this.me = lim(this.me + .2); if (this.con && this.k === 'suave') continue; this.hizo('roce'); this.gana(3, V(M.x, 2.3, M.z), '¡Rozando!'); } } } }
-  quita() { this.muerto = true; this.m.quita(); for (const o of this.tr) o.a.quita(); this.tr = []; this.q?.suelta(); for (const o of [this.fl, this.ma]) o.removeFromParent(); }
+  quita() { this.muerto = true; this.m.quita(); for (const o of this.tr) o.a.quita(); this.tr = []; this.q?.suelta(); this.ru.quita(); for (const o of [this.fl, this.f2, this.ma]) o.removeFromParent(); }
 }

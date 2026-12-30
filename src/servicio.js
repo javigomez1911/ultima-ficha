@@ -40,14 +40,14 @@ export function llega(j, t) {
 export function muerde(j) { const p = j.pl; if (!p) return; j.ha = Math.min(100, hambre(j) + p.h / 3); const n = p.n - 1; j.pl = n ? { ...p, n } : null; return { e: 'muerde', x: p.x, n }; }
 /** Se para. Lo que quedaba en el plato se lo termina: nadie pierde lo que pagó */
 export function levanta(j) { if (j.pl) { j.ha = Math.min(100, hambre(j) + j.pl.h * j.pl.n / 3); j.pl = null; } const h = !!j.si; j.si = null; return h; }
-/** Da propina al mesero o al músico. Da el evento, o el texto de por qué no se pudo */
+/** Da propina al mesero. Da el evento, o el texto de por qué no se pudo */
 export function propina(j, a, t) {
-  const v = Math.floor(+a.v), mus = a.d === 'musico'; if (!(v >= 1)) return 'Escribe cuánto quieres dar.';
-  if (mus && (j.lugar !== 'pueblo' || j.trab)) return; if (!mus && (!j.pv || t - j.pv.t > VENTANA * 1000)) return 'El mesero ya se fue.';
+  const v = Math.floor(+a.v); if (!(v >= 1)) return 'Escribe cuánto quieres dar.';
+  if (!j.pv || t - j.pv.t > VENTANA * 1000) return 'El mesero ya se fue.';
   if (j.fichas + j.pesos < v) return 'No te alcanza.';
   const p = j.lugar === 'casino' ? 'fichas' : 'pesos', o = p === 'fichas' ? 'pesos' : 'fichas', q = Math.min(j[p], v); j[p] -= q; j[o] -= v - q;
-  const b = v >= (mus ? MINP : buena(j.pv.v)); if (!mus) { j.pv = null; if (b) j.trato = Math.min(3, (j.trato || 0) + 1); }
-  return { e: 'propina', v, b, d: mus ? 'musico' : 'mesero' };
+  const b = v >= buena(j.pv.v); j.pv = null; if (b) j.trato = Math.min(3, (j.trato || 0) + 1);
+  return { e: 'propina', v, b, d: 'mesero' };
 }
 /** Discos de la rocola */
 export const DISCOS = ['Luna en el malecón', 'Bolero del puerto', 'Vals de los faroles', 'Medianoche en la barra'];

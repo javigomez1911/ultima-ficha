@@ -6,7 +6,7 @@ const ZB = V(), LISTA = Object.keys(AUTOS).sort((a, b) => AUTOS[a].v - AUTOS[b].
 export const paga = k => 1 + Math.min(1, LISTA.indexOf(k) / LISTA.length * 1.2);
 const TA = { llanta: 'Llanta', tanque: 'Tanque', motor: 'Motor', salida: 'Salida' };
 /** Humo: unas cuantas nubes que se reusan */
-class Humo {
+export class Humo {
   constructor(g, n = 26) { const m = lienzo(64, 64, c => { const q = c.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,.75)'); q.addColorStop(.5, 'rgba(255,255,255,.3)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 64, 64); }); this.l = Array.from({ length: n }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: m, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; s.t = 0; s.v = V(); g.add(s); return s; }); this.i = 0; this.m = m; }
   echa(p, v, d = .9, e = .3, c = '#b9bcc0', o = .5) { const s = this.l[this.i = (this.i + 1) % this.l.length]; s.position.copy(p); s.v.copy(v); s.t = s.d = d; s.e = e; s.o = o; s.material.color.set(c); s.material.rotation = R() * 6; s.visible = true; }
   tic(dt) { for (const s of this.l) if (s.visible) { s.t -= dt; if (s.t <= 0) { s.visible = false; continue; } const u = 1 - s.t / s.d; s.position.addScaledVector(s.v, dt); s.v.multiplyScalar(1 - 1.6 * dt); s.scale.setScalar(s.e * (.5 + u * 1.9)); s.material.opacity = s.o * Math.min(1, u * 8) * (1 - u); } }

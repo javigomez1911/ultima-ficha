@@ -25,8 +25,8 @@ export const METAS = [
   { t: 'Termina 5 turnos de trabajo', n: 5, v: j => j.turnos, p: 800 }, { t: 'Termina 50 turnos de trabajo', n: 50, v: j => j.turnos, p: 4000 },
   { t: 'Llega a oficio 5 en un trabajo', n: 5, v: j => oficio(mayor(j.exp)), p: 3000 }, { t: 'Llega a oficio 10 en un trabajo', n: 10, v: j => oficio(mayor(j.exp)), p: 12000 },
   { t: 'Trabaja bien en los ocho oficios', n: 8, v: j => cuantos(j.exp, 1), p: 3000 },
-  { t: 'Ten 3 negocios', n: 3, v: j => cuantos(j.neg, 1), p: 1500 }, { t: 'Ten los 10 negocios', n: 10, v: j => cuantos(j.neg, 1), p: 10000 },
-  { t: 'Abre tu segunda sucursal', n: 11, v: j => mayor(j.neg), p: 6000, u: 'nivel' }, { t: 'Ten 5 negocios con 2 sucursales', n: 5, v: j => cuantos(j.neg, 11), p: 10000 }, { t: 'Lleva un negocio al nivel 50', n: NIVEL, v: j => mayor(j.neg), p: 20000, u: 'nivel' }, { t: 'Lleva los 10 negocios al nivel 50', n: 10, v: j => cuantos(j.neg, NIVEL), p: 60000 },
+  { t: 'Ten 3 negocios', n: 3, v: j => cuantos(j.neg, 1), p: 1500 }, { t: 'Ten los 11 negocios', n: 11, v: j => cuantos(j.neg, 1), p: 10000 },
+  { t: 'Abre tu segunda sucursal', n: 11, v: j => mayor(j.neg), p: 6000, u: 'nivel' }, { t: 'Ten 5 negocios con 2 sucursales', n: 5, v: j => cuantos(j.neg, 11), p: 10000 }, { t: 'Lleva un negocio al nivel 50', n: NIVEL, v: j => mayor(j.neg), p: 20000, u: 'nivel' }, { t: 'Lleva los 11 negocios al nivel 50', n: 11, v: j => cuantos(j.neg, NIVEL), p: 60000 },
   { t: 'Junta 50,000 fichas', n: 5e4, v: j => j.max, p: 1500 }, { t: 'Junta 1 millón de fichas', n: 1e6, v: j => j.max, p: 8000 }, { t: 'Junta 1,000 millones de fichas', n: 1e9, v: j => j.max, p: 20000 },
   { t: 'Juega 50 manos en el casino', n: 50, v: j => j.dx?.j, p: 2000 }, { t: 'Juega 500 manos en el casino', n: 500, v: j => j.dx?.j, p: 12000 },
   { t: 'Recoge el regalo 7 días seguidos', n: 7, v: j => j.dx?.s, p: 5000 }, { t: 'Ten acciones de 5 negocios', n: 5, v: j => Object.keys(j.dx?.b || {}).length, p: 2500 } ];
@@ -40,16 +40,16 @@ const azar = (...n) => { let h = 2166136261; for (const x of n) { h = Math.imul(
 const baraja = (l, ...s) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const k = Math.floor(azar(...s, i) * (i + 1)); [l[i], l[k]] = [l[k], l[i]]; } return l; };
 /* ---------- encargos ---------- */
 const CAS = [{ k: 'mano', n: 10, t: 'Juega 10 manos en el casino', p: 500 }, { k: 'mano', q: 'p', n: 5, t: 'Juega 5 manos de póker', p: 500 }, { k: 'mano', q: 't', n: 6, t: 'Juega 6 manos de Dragón Tigre', p: 500 }, { k: 'mano', q: 'd', n: 6, t: 'Apuesta en 6 tiros de Dados', p: 500 }, { k: 'mano', q: 'b', n: 6, t: 'Juega 6 manos de blackjack', p: 500 }, { k: 'mano', q: 'r', n: 6, t: 'Apuesta en 6 giros de ruleta', p: 500 }, { k: 'mano', q: 'c', n: 6, t: 'Juega 6 manos de baccarat', p: 500 }];
-const OTR = [{ k: 'cobra', n: 300, t: 'Cobra $300 de tus negocios', p: 400 }, { k: 'plata', n: 4, t: 'Encuentra 4 monedas de plata', p: 400 }, { k: 'turno', n: 2, t: 'Termina 2 buenos turnos', p: 700 }, { k: 'propina', n: 2, t: 'Da 2 buenas propinas al mesero o al músico', p: 400 }];
+const OTR = [{ k: 'cobra', n: 300, t: 'Cobra $300 de tus negocios', p: 400 }, { k: 'plata', n: 4, t: 'Encuentra 4 monedas de plata', p: 400 }, { k: 'turno', n: 2, t: 'Termina 2 buenos turnos', p: 700 }, { k: 'propina', n: 2, t: 'Da 2 buenas propinas al mesero', p: 400 }];
 /** Los tres encargos del día d: uno de trabajo, uno del casino y uno del pueblo */
 export const encargos = d => { const t = Object.keys(TR)[Math.floor(azar(d, 11) * 8)]; return [{ k: 'turno', q: t, n: 1, t: `Haz un buen turno en ${TR[t]}`, p: 600 }, CAS[Math.floor(azar(d, 12) * CAS.length)], OTR[Math.floor(azar(d, 13) * OTR.length)]]; };
 /** Qué lugares de los n posibles tienen moneda el día d */
 export const lugaresM = (d, n) => baraja(Array.from({ length: n }, (_, i) => i), d, 14).slice(0, MONEDAS);
 /* ---------- bolsa ---------- */
-const ruido = (s, x) => { const i = Math.floor(x), u = x - i, f = u * u * (3 - 2 * u), a = azar(s, i), b = azar(s, i + 1); return (a + (b - a) * f) * 2 - 1; }, LK = Object.keys(NEG);
+const ruido = (s, x) => { const i = Math.floor(x), u = x - i, f = u * u * (3 - 2 * u), a = azar(s, i), b = azar(s, i + 1); return (a + (b - a) * f) * 2 - 1; }, LK = ['elote', 'nieve', 'tacos', 'autos', 'cajas', 'taxi', 'luz', 'pits', 'pesca', 'hotel', 'dogos']; /* el lugar en esta lista fija cómo se mueve cada acción: lo nuevo va al final */
 /** Precio de una acción a la hora t. Cambia cada minuto y es el mismo en todos los pueblos */
 /** Lo que vale en promedio cada acción. Va aparte de lo que cuesta abrir el negocio: si éste sube, la Bolsa no se mueve */
-const ACC = { elote: 12, nieve: 80, tacos: 220, autos: 550, cajas: 1300, taxi: 2800, luz: 6000, pits: 13000, pesca: 27000, hotel: 60000 };
+const ACC = { elote: 12, dogos: 38, nieve: 80, tacos: 220, autos: 550, cajas: 1300, taxi: 2800, luz: 6000, pits: 13000, pesca: 27000, hotel: 60000 };
 export function precio(k, t) { const m = Math.floor(t / MIN), s = 100 + LK.indexOf(k) * 10, b = ACC[k]; return Math.max(1, Math.round(b * Math.exp(.2 * ruido(s, m / 1700) + .17 * ruido(s + 1, m / 310) + .08 * ruido(s + 2, m / 47) + .035 * ruido(s + 3, m / 7) + .012 * (azar(s + 4, m) * 2 - 1)) * 10) / 10); }
 /** Los últimos n precios, uno cada p minutos; el más nuevo al final */
 export const serie = (k, t, n = 48, p = 5) => Array.from({ length: n }, (_, i) => precio(k, t - (n - 1 - i) * p * MIN));

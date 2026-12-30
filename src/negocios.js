@@ -1,7 +1,7 @@
 // Los negocios del pueblo: ganan pesos cada segundo, también con el juego cerrado. No tocan nada del casino.
 /** costo: lo que vale comprarlo. gana: pesos por minuto en el nivel 1 */
 export const NEG = {
-  elote: { nom: 'Carrito de elotes', costo: 1200, gana: 1.5 }, nieve: { nom: 'Nevería Copo', costo: 10000, gana: 4 }, tacos: { nom: 'Taquería El Compadre', costo: 35000, gana: 10 },
+  elote: { nom: 'Carrito de elotes', costo: 1200, gana: 1.5 }, dogos: { nom: 'Dogos del Puerto', costo: 4500, gana: 2.5 }, nieve: { nom: 'Nevería Copo', costo: 10000, gana: 4 }, tacos: { nom: 'Taquería El Compadre', costo: 35000, gana: 10 },
   autos: { nom: 'Autolavado La Espuma', costo: 100000, gana: 22 }, cajas: { nom: 'Paquetería Rápido', costo: 260000, gana: 46 }, taxi: { nom: 'Sitio Mirador', costo: 620000, gana: 90 },
   luz: { nom: 'Eléctrica Don Volta', costo: 1500000, gana: 175 }, pits: { nom: 'Taller Los Pits', costo: 3500000, gana: 340 }, pesca: { nom: 'El Anzuelo', costo: 8000000, gana: 640 }, hotel: { nom: 'Hotel Bahía', costo: 19000000, gana: 1300 } };
 /** Nivel más alto, niveles por sucursal, cuánto multiplica cada sucursal nueva y minutos que dura el lleno después de un buen turno */
@@ -12,7 +12,7 @@ const MIN = 60000;
 /** Clientela: un buen turno del giro la deja por medio día. Sin ella el negocio vende la mitad, nunca cero */
 export const CLIEN = 12 * 60, POCO = .5;
 /** Qué trabajo atiende a cada negocio */
-export const GIRO = { elote: 'tacos', nieve: 'nieve', tacos: 'tacos', autos: 'autos', cajas: 'cajas', taxi: 'taxi', luz: 'luz', pits: 'pits', pesca: 'pesca', hotel: 'taxi' };
+export const GIRO = { elote: 'tacos', dogos: 'tacos', nieve: 'nieve', tacos: 'tacos', autos: 'autos', cajas: 'cajas', taxi: 'taxi', luz: 'luz', pits: 'pits', pesca: 'pesca', hotel: 'taxi' };
 export const conCl = (j, k, t) => (j?.cl?.[k] || 0) > t;
 /** Deja con clientela los negocios de ese oficio */
 export const atiende = (j, tr, t) => { const cl = { ...j.cl }; let n = 0; for (const k in j.neg) if (GIRO[k] === tr) { cl[k] = t + CLIEN * MIN; n++; } j.cl = cl; return n; };
