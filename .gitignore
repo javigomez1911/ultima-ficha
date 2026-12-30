@@ -4,3 +4,4 @@ recursos/
 publico/_visor.*
 publico/_ropero.*
 __pycache__/
+pruebas/_*
