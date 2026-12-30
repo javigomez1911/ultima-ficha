@@ -56,7 +56,7 @@ export class Servicio {
   constructor(w, o) { this.w = w; this.o = o; this.n = 0; this.M = new Map(); this.P = new Map(); this.bt = null; }
   get sillas() { return this.w.Z.pueblo.D.sillas || []; }
   /** Dónde queda un asiento: x, alto, z, giro. mesa: hay una mesa enfrente */
-  lugar(s) { const i = +s.slice(1), q = s[0] === 'b' ? BANCOS[i] : this.sillas[i]; return q && { x: q[0], y: q[1], z: q[2], g: q[3], barra: s[0] === 'b', mesa: s[0] === 'b' || q[1] < .57 }; }
+  lugar(s) { if (!s) return null; const i = +s.slice(1), q = s[0] === 'b' ? BANCOS[i] : this.sillas[i]; return q && { x: q[0], y: q[1], z: q[2], g: q[3], barra: s[0] === 'b', mesa: s[0] === 'b' || q[1] < .57 }; }
   /** El asiento libre más cercano a un punto, o nada */
   cerca(x, z, zona, r = .85) { const J = this.o.J(), oc = new Set(Object.values(J).filter(j => j.aqui && j.si).map(j => j.si)); let m = null; (zona === 'casino' ? BANCOS : this.sillas).forEach((q, i) => { const s = (zona === 'casino' ? 'b' : 's') + i, e = Math.hypot(q[0] - x, q[2] - z); if (e < r && !oc.has(s)) { r = e; m = s; } }); return m; }
   /** Coloca a una persona sentada. La cadera queda sobre el asiento, sea alta o baja */

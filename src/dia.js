@@ -9,8 +9,8 @@ export const SOL = { alto: S(-.35, .94, 46), bajo: S(-.35, .94, 13) };
 const E = {
   dia: { cie: [.55, .6, .7], alto: [1.85, 1.68, 1.4], bajo: [0, 0, 0], ki: .92, ko: .04, ex: 1.14, br: .95, en: .3, ni: [.40, .43, .50], nu: .86, enc: 0, le: [85, 330] },
   tarde: { cie: [.25, .225, .28], alto: [0, 0, 0], bajo: [1.75, .86, .36], ki: .96, ko: .5, ex: 1.26, br: .82, en: .26, ni: [.42, .26, .21], nu: .5, enc: .75, le: [70, 260] },
-  ocaso: { cie: [.105, .115, .2], alto: [0, 0, 0], bajo: [0, 0, 0], ki: 1, ko: 1, ex: 1.44, br: .66, en: .2, ni: [.12, .11, .18], nu: .2, enc: 1, le: [50, 180] },
-  noche: { cie: [.06, .074, .12], alto: [0, 0, 0], bajo: [0, 0, 0], ki: 1, ko: 1, ex: 1.5, br: .62, en: .16, ni: [.07, .075, .115], nu: .075, enc: 1, le: [45, 160] },
+  ocaso: { cie: [.13, .145, .24], alto: [0, 0, 0], bajo: [0, 0, 0], ki: 1, ko: 1, ex: 1.44, br: .66, en: .2, ni: [.12, .11, .18], nu: .2, enc: 1, le: [50, 180] },
+  noche: { cie: [.135, .165, .25], alto: [0, 0, 0], bajo: [0, 0, 0], ki: 1, ko: 1, ex: 1.5, br: .62, en: .16, ni: [.07, .075, .115], nu: .075, enc: 1, le: [45, 160] },
 }, K = [[0, 'noche'], [5, 'noche'], [6, 'ocaso'], [6.8, 'tarde'], [7.7, 'dia'], [17.4, 'dia'], [18.7, 'tarde'], [19.4, 'tarde'], [20.2, 'ocaso'], [20.7, 'ocaso'], [21.8, 'noche'], [24, 'noche']];
 const CIE = `uniform sampler2D uA, uB, uN; uniform vec4 uM; uniform vec3 uNc;
 vec3 cie(vec3 d){ vec2 u = vec2(atan(d.z, d.x)*.15915494+.5, asin(clamp(d.y,-1.,1.))*.31830989+.5); vec3 a = mix(texture2D(uA,u).rgb*uM.y, texture2D(uB,u).rgb*uM.z, uM.x); return mix(a, texture2D(uN,u).rgb*uNc, uM.w); }`;
@@ -72,7 +72,7 @@ vec3 d = normalize(vec3(-.09,-1.,-.05)), v = p - c; float di = length(v); vec3 l
   }
   techado(x, y, z) { return this.punto(x, z, this.pt ||= [0, 0, 0, 0])[3] > y + .4; }
   /** Letreros pintados y focos: de día se ven con la luz del día y de noche como siempre */
-  recoge(g, em = []) { const ya = this.ya ||= new Set(); for (const [m, n] of em) if (!ya.has(m)) { ya.add(m); this.em.push([m, m.color.clone(), n]); } g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.isMeshBasicMaterial && !ya.has(m) && m.blending !== T.AdditiveBlending && !o.isInstancedMesh) { ya.add(m); this.ba.push([m, m.color.clone()]); } }); this.enc_ = -1; }
+  recoge(g, em = []) { const ya = this.ya ||= new Set(); for (const [m, n] of em) if (!ya.has(m)) { ya.add(m); this.em.push([m, m.color.clone(), n]); } g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.isMeshBasicMaterial && o !== this.w.campo && !ya.has(m) && m.blending !== T.AdditiveBlending && !o.isInstancedMesh) { ya.add(m); this.ba.push([m, m.color.clone()]); } }); this.enc_ = -1; }
   calcula() {
     const s = this.fija ? this.fija[0] * 60 : Date.now() / 1000, h = horaDe(s), c = this.fija ? { nu: this.fija[1], ll: this.fija[1], mo: this.fija[1] } : clima(s), e = this.e; let i = 0; while (i < K.length - 2 && h >= K[i + 1][0]) i++; const k = sua((h - K[i][0]) / (K[i + 1][0] - K[i][0])), A = E[K[i][1]], B = E[K[i + 1][1]], f = n => mez(A[n], B[n], k), v = (n, j) => mez(A[n][j], B[n][j], k), n = c.nu;
     e.h = h; e.a = K[i][1]; e.b = K[i + 1][1]; e.k = k; e.nu = n; e.ll = c.ll; e.enc = Math.max(f('enc'), n * .55); e.ex = f('ex') + n * .1; e.en = f('en'); e.sb = f('nu'); const g = (v('cie', 0) + v('cie', 1) + v('cie', 2)) / 3 * .92, sl = 1 - .95 * n;
@@ -84,7 +84,7 @@ vec3 d = normalize(vec3(-.09,-1.,-.05)), v = p - c; float di = length(v); vec3 l
     const e = this.e, w = this.w, c = w.cam.position, ll = e.ll; w.exp = e.ex; w.e.environmentIntensity = e.en; if (w.bl) w.bl.strength = .06 + .22 * e.enc; const si = ll > .01; if (this.go.visible !== si) this.go.visible = this.sa.visible = si; if (si) { this.go.geometry.instanceCount = Math.ceil(this.nl * Math.min(1, ll * 1.1)); this.sa.geometry.instanceCount = Math.ceil(this.ns * ll); this.un.uF.value = Math.min(1, ll * 1.4); this.un.uC.value.setRGB(...[.62, .68, .76].map(q => q * mez(.3, 1.05, lim(U.cie.value.z * 1.9)))); }
     // truenos lejos
     if (ll > .5 && (this.tr -= dt) < 0) { this.tr = 26 + Math.random() * 40; w.son?.toca('trueno', this.techado(c.x, c.y, c.z) ? .07 : .15); } const te = si && this.techado(c.x, c.y, c.z); w.son?.nivel('lluvia', si ? ll * (te ? .05 : .13) : 0, te ? 620 : 2600);
-    this.gente(dt); w.agua.uniforms.uSol.value.set(U.alto.value.x + U.bajo.value.x, U.alto.value.y + U.bajo.value.y, U.alto.value.z + U.bajo.value.z).multiplyScalar(2.4); w.agua.uniforms.uDs.value.copy(U.alto.value.x > U.bajo.value.x ? SOL.alto : SOL.bajo); const d = 1 - e.enc; w.agua.uniforms.uAg.value.set(mez(.008, .02, d), mez(.022, .105, d), mez(.034, .14, d)); w.agua.uniforms.uEn.value = e.enc;
+    this.gente(dt); if (w.campo) w.campo.material.color.setRGB(...[['x', 0.225], ['y', 0.288], ['z', 0.143]].map(([k, v]) => (U.cie.value[k] + U.alto.value[k] + U.bajo.value[k] * .8) * v * (1 - .4 * U.moj.value)), T.LinearSRGBColorSpace); w.agua.uniforms.uSol.value.set(U.alto.value.x + U.bajo.value.x, U.alto.value.y + U.bajo.value.y, U.alto.value.z + U.bajo.value.z).multiplyScalar(2.4); w.agua.uniforms.uDs.value.copy(U.alto.value.x > U.bajo.value.x ? SOL.alto : SOL.bajo); const d = 1 - e.enc; w.agua.uniforms.uAg.value.set(mez(.008, .02, d), mez(.022, .105, d), mez(.034, .14, d)); w.agua.uniforms.uEn.value = e.enc;
   }
   focos() {
     const { enc, ex } = this.e, d = 1 - enc, f = 1.5 / ex; this.enc_ = enc; this.ex_ = ex; const D = { e_ventana: [.4, .43, .47], e_lampara: [.95, .9, .8], e_dorado: [1.1, .72, .38] }; for (const [m, c, n] of this.em) { const q = D[n]; if (q) m.color.setRGB(mez(c.r * f, q[0], d), mez(c.g * f, q[1], d), mez(c.b * f, q[2], d)); else m.color.copy(c).multiplyScalar(f); }

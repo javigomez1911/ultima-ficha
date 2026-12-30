@@ -11,3 +11,9 @@
 - En Ajustes no hace falta nada: funciona igual en celular, sin bajar la calidad.
 
 **Se acepta cuando:** hay fotos a ocho horas distintas y con lluvia que se ven bien en computadora y en celular, dos jugadores ven la misma hora, los letreros se leen siempre y el pueblo no pierde más de 10 % de fluidez.
+
+## Ajustes al revisar en celular
+- El suelo que rodea al pueblo ya no es negro: es el mismo pasto, y toma la luz de la hora y de la lluvia.
+- La noche conserva un poco de luz del cielo para que la calle se lea entre farol y farol.
+- El reflejo del sol en el mar nunca pasa de un destello.
+- Las piezas chicas del músico y del perro van en una sola malla: se ven igual y no traban la plaza.
