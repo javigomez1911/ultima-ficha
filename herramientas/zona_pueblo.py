@@ -35,7 +35,73 @@ def puerta(f, u0, u1, h, tin, h0=0):
     f.c(u1 - .13, h0 + .95, -.2, u1 - .08, h0 + 1.15, -.13, 'laton'); f.c(u0 - .14, h0, 0, u0, h + .14, .04, 'pintura', '#efe6d2'); f.c(u1, h0, 0, u1 + .14, h + .14, .04, 'pintura', '#efe6d2'); f.c(u0, h, 0, u1, h + .14, .04, 'pintura', '#efe6d2')
 TP = ['#7a4a2c', '#2f5d50', '#3a4c6b', '#7d2f2a', '#57402e']; NUMS = []
 def tinaco(x, y, z): torno(x, y, z, [(.55, 0), (.55, .85), (.5, 1), (.2, 1.12), (.18, 1.2), (.001, 1.21)], 'negro', n=20)
+# --- La Percha: la boutique de la avenida
+def camisa(x, y, z, col, eje='z', w=.44, h=.68):
+    """Una playera en su gancho; eje: hacia dónde queda de ancho"""
+    P = [(-.5, .82), (-.17, 1), (-.08, .95), (.08, .95), (.17, 1), (.5, .82), (.42, .62), (.29, .7), (.3, 0), (-.3, 0), (-.29, .7), (-.42, .62)]; V, U, F = [], [], []; e = .028
+    for s in (-1, 1):
+        for a, b in P: d = s * e * (1.5 if b < .1 else 1); V.append((x + (d if eje == 'z' else a * w), y - h + b * h, z + (a * w if eje == 'z' else d))); U.append((a, b))
+    T_ = [(2, 3, 8, 9), (1, 2, 9, 10), (3, 4, 7, 8), (0, 1, 10, 11), (4, 5, 6, 7)]
+    for q in T_: F.append(q); F.append(tuple(12 + i for i in reversed(q)))
+    for i in range(12): j = (i + 1) % 12; F.append((i, i + 12, j + 12, j))
+    malla('ropa', V, [tuple(reversed(q)) for q in F] if eje == 'z' else F, U, 'pintura', col, suave=False); tubo([(x, y + .01, z), (x, y + .07, z)], .006, 'acero', n=5)
+def perchero(x0, z0, x1, z1, cols, y=.06, h=1.42):
+    """Barra con ropa colgada, de un punto a otro"""
+    L = math.hypot(x1 - x0, z1 - z0); ux, uz = (x1 - x0) / L, (z1 - z0) / L; tubo([(x0, y + h, z0), (x1, y + h, z1)], .017, 'laton')
+    for x, z in ((x0, z0), (x1, z1)): tubo([(x, y, z), (x, y + h, z)], .017, 'laton'); caja(x - (.03 if abs(ux) > .5 else .24), y, z - (.24 if abs(ux) > .5 else .03), x + (.03 if abs(ux) > .5 else .24), y + .025, z + (.24 if abs(ux) > .5 else .03), 'laton')
+    n = len(cols)
+    for i, c in enumerate(cols): t = L * (i + .7) / (n + .4); camisa(x0 + ux * t, y + h - .07, z0 + uz * t, c, 'z' if abs(ux) > .5 else 'x', h=.62 + .1 * ((i * 7) % 3))
+def copa(x, y, z, c, c2, e=1, ala=.16):
+    torno(x, y, z, [(.001, .0), (ala * e, .006), (ala * e, .014), (.09 * e, .018), (.088 * e, .05)], 'pintura', c, n=24); torno(x, y + .018, z, [(.092 * e, 0), (.092 * e, .03)], 'pintura', c2, n=24); torno(x, y + .048, z, [(.09 * e, 0), (.082 * e, .07), (.06 * e, .085), (.001, .078)], 'pintura', c, n=24)
+def busto(x, y, z, c, c2):
+    """Maniquí de costura con saco de color"""
+    torno(x, y, z, [(.19, 0), (.19, .02), (.03, .05), (.02, .1), (.02, .74)], 'laton', n=18); V, U, F = [], [], []; R = [(.72, .155, .115), (.8, .17, .125), (.95, .135, .1), (1.08, .15, .115), (1.22, .185, .13), (1.33, .2, .115), (1.4, .15, .085), (1.44, .065, .06), (1.5, .055, .055), (1.52, .001, .001)]; n = 24
+    for h, a, b in R:
+        for k in range(n + 1): g = k / n * 2 * PI; V.append((x + math.sin(g) * b, y + h, z + math.cos(g) * a)); U.append((k / n * 2, h * 2))
+    for j in range(len(R) - 1):
+        for k in range(n): q = j * (n + 1) + k; F.append((q, q + 1, q + n + 2, q + n + 1))
+    m = 6 * n; malla('busto', V, F[:m], U, 'pintura', c); malla('busto', V, F[m:], U, 'pintura', c2)
+def percha():
+    f = Fren(-6.5, 28.5, 'E'); W, H = 8, 6.7; VE, CR, CO = '#1f5f57', '#f1e4c8', '#c9573b'; X0, X1, Z0, Z1 = -12.0, -6.5, 20.5, 28.5
+    al = [(u - .5, 4.45, u + .5, 5.95) for u in (1.5, 4, 6.5)]; f.muro(W, H, [(.5, .12, 2.4, 2.85), (2.95, .6, 7.5, 2.85), *al], 'pared', VE); f.vano(.5, .12, 2.4, 2.85, .25, 'pintura', CR); f.vano(2.95, .6, 7.5, 2.85, .25, 'pintura', CR)
+    for q, a in enumerate(al):
+        ventana(f, *a, q != 1, False, CR); f.c(a[0] - .06, 4.12, .02, a[2] + .06, 4.34, .24, 'tabla', '#8a5a38')
+        for k in range(7): esfera(*f.p(a[0] + .04 + k * .155, 4.4 + .03 * (k % 2), .13), .085, 'pintura', ('#3f7d46', '#c9573b', '#4c8f52', '#e4a93c')[(k + q) % 4], n=8)
+    for a, b in ((0, .36), (2.54, 2.81), (7.64, W)): f.c(a, 0, 0, b, 3.0, .06, 'pintura', CR)
+    f.c(2.81, 0, 0, 7.64, .52, .05, 'pintura', VE); f.c(2.9, .52, -.3, 7.55, .6, .14, 'tabla', '#a5713f')
+    for k in range(5): f.c(3.05 + k * .9, .1, .05, 3.8 + k * .9, .42, .068, 'pintura', tonos(VE, 1.25))
+    f.c(0, 3.0, 0, W, 3.1, .1, 'pintura', CR); f.c(0, 3.95, 0, W, 4.03, .1, 'pintura', CR); f.c(-.03, H - .06, -.02, W + .03, H + .04, .14, 'pintura', CR); f.c(0, H, -.18, W, H + .55, 0, 'pared', VE); f.c(-.03, H + .55, -.22, W + .03, H + .62, .06, 'pintura', CR)
+    for i in range(16):  # toldo a rayas
+        a, b = i * .5, (i + 1) * .5; V = [f.p(a, 3.0, .1), f.p(b, 3.0, .1), f.p(b, 2.62, 1.15), f.p(a, 2.62, 1.15), f.p(b, 2.44, 1.17), f.p(a, 2.44, 1.17)]; c = CO if i % 2 else CR
+        malla('toldo', [tuple(v) for v in V], [(3, 2, 1, 0), (5, 4, 2, 3)], [(0, 1), (1, 1), (1, 0), (0, 0), (1, 0), (0, 0)], 'pintura', c, suave=False); malla('toldo', [(v[0], v[1] - .012, v[2]) for v in V], [(0, 1, 2, 3), (3, 2, 4, 5)], [(0, 1), (1, 1), (1, 0), (0, 0), (1, 0), (0, 0)], 'pintura', tonos(c, .8), suave=False)
+    # adentro
+    caja(X0, 0, Z0, X1, .06, Z1, 'parquet', sin='B'); PISO.append([X0, Z0, X1 + .1, Z1, .06]); f.c(.5, .06, -.3, 2.4, .12, .12, 'granito')
+    b = Fren(X0, Z1, 'E'); b.muro(W, 3.45, [], 'pared', '#ecdcbd'); b.c(0, .06, 0, W, .2, .02, 'pintura', CR); s_ = Fren(X0, Z0, 'S'); s_.muro(5.5, 3.45, [], 'pared', '#2b6b62'); s_.c(0, .06, 0, 5.5, .2, .02, 'pintura', CR); n_ = Fren(X1, Z1, 'N'); n_.muro(5.5, 3.45, [], 'pared', '#ecdcbd'); techo(X0, Z0, X1, Z1, 3.45, 'yeso')
+    # repisas con sombreros en la pared del probador
+    HC = ['#7a4a2c', '#23252b', '#c8a368', '#8e2530', '#3a5a7d', '#e8dcc0', '#4a6b46', '#c9573b']
+    for j, y in enumerate((1.72, 2.2, 2.68)):
+        s_.c(.35, y, .02, 5.1, y + .035, .36, 'tabla', '#a5713f')
+        for k in range(9): c = HC[(k * 3 + j * 5) % 8]; copa(X0 + .65 + k * .53, y + .035, Z0 + .2, c, tonos(c, .45) if c != '#23252b' else '#8e2530', 1, (.16, .19, .13)[(k + j) % 3])
+    RC = ['#8e2530', '#e8dcc0', '#2f5d8a', '#23252b', '#c99a2e', '#4a6b46', '#d98a86', '#5b4a78', '#f1e4c8', '#c9573b', '#3f8f8c']
+    perchero(X0 + .5, Z0 + .42, X0 + 2.35, Z0 + .42, [RC[(i * 4) % 11] for i in range(14)]); perchero(X0 + 3.1, Z0 + .42, X0 + 4.95, Z0 + .42, [RC[(i * 3 + 2) % 11] for i in range(14)])
+    # pared del fondo: dos barras, cajones y espejo
+    for z0, z1, k in ((23.7, 25.2, 5), (25.7, 27.2, 7)): perchero(X0 + .42, z0, X0 + .42, z1, [RC[(i * k + 1) % 11] for i in range(11)])
+    for z in (24.4, 26.4):
+        b_ = Z1 - z; b.c(b_ - .8, 1.9, .02, b_ + .8, 1.935, .34, 'tabla', '#a5713f')
+        for k in range(5): caja(X0 + .06, 1.935, z - .74 + k * .3, X0 + .3, 1.935 + .1, z - .5 + k * .3, 'pintura', RC[(k * 5 + int(z)) % 11]); caja(X0 + .06, 2.04, z - .73 + k * .3, X0 + .29, 2.12, z - .51 + k * .3, 'pintura', RC[(k * 7 + 3) % 11])
+    # tarima, tapete y lámpara del probador
+    px, pz, _ = PL['PUEBLO']['ropa']['pr']; torno(px, .06, pz, [(.85, 0), (.85, .1), (.82, .12), (.001, .12)], 'tabla', '#8a5a38', n=48); torno(px, .18, pz, [(.72, 0), (.72, .008), (.70, .012)], 'laton', '#ffffff', n=48); malla('tapete', [(px + math.sin(k / 48 * 2 * PI) * .705, .192, pz + math.cos(k / 48 * 2 * PI) * .705) for k in range(48)], [tuple(range(48))], [(math.sin(k / 48 * 2 * PI) * .7, math.cos(k / 48 * 2 * PI) * .7) for k in range(48)], 'pintura', '#54171f', suave=False); torno(px, 2.95, pz, [(.3, 0), (.24, .2), (.03, .26), (.02, .5)], 'laton', n=28); torno(px, 2.955, pz, [(.001, 0), (.28, 0)], 'e_calido', n=24)
+    # mostrador
+    caja(-11.4, .06, 27.55, -9.9, 1.02, 28.05, 'nogal'); caja(-11.45, 1.02, 27.5, -9.85, 1.07, 28.1, 'marmol'); pon('CashRegister_01', -10.9, 1.07, 27.8, PI, .8, meta=3000)
+    # vitrina
+    for x, z, a, c in ((-6.95, 24.9, CO, CR), (-6.95, 23.4, '#2f4a6d', '#e8dcc0'), (-6.95, 21.9, '#c99a2e', '#23252b')): caja(x - .3, .06, z - .3, x + .3, .5, z + .3, 'pintura', CR); busto(x, .5, z, a, c)
+    for z in (24.15, 22.65): caja(-7.12, .06, z - .17, -6.78, .82, z + .17, 'tabla', '#a5713f'); copa(-6.95, .82, z, '#7a4a2c' if z > 23 else '#23252b', '#e8dcc0', 1.05, .17)
+    for z in (22, 24.6, 27.2): caja(-9.9, 3.36, z - .12, -8.5, 3.44, z + .12, 'blanco'); techo(-9.85, z - .1, -8.55, z + .1, 3.355, 'e_calido'); luz(-9.2, 3.3, z, 95, (1, .87, .68), tipo='AREA', tam=(1.35, .2), dir=(0, -1, 0))
+    luz(-9.3, 3.0, 24.4, 70, (1, .92, .8), tipo='AREA', tam=(1.6, .6), dir=(0, -.5, -1)); luz(-6.0, 2.55, 24.6, 60, (1, .84, .6), tipo='AREA', tam=(.6, 5), dir=(-.3, -1, 0))
+    caja(-16.5, 0, Z0, X0 - .02, H, Z1, 'pared', tonos(VE, .8), sin='O', peso=.3); suelo(-16.5, Z0, X1, Z1, H, 'concreto'); caja(-16.5, 0, Z1 - .02, X1 - .02, H, Z1, 'pared', tonos(VE, .8), sin='E', peso=.3); caja(-16.5, 0, Z0, X1 - .02, H, Z0 + .02, 'pared', tonos(VE, .8), sin='E', peso=.3); tinaco(-13.5, H, 24)
+    COL.append([-16.5, Z0, X1 + .12, Z1, H]); pon('potted_plant_04', -6.1, AB, 28.0, 1, 2.8, meta=1500)
 for i, (x, z, W, d, pisos, col, num, _) in enumerate(PL['CASAS']):
+    if num == PL['LOCAL']: rg.random(8); percha(); continue
     f = Fren(x, z, d); H = 3.7 + (pisos - 1) * 3.1; PR = 10; du = W * .24; van = [(du - .55, .12, du + .55, 2.45)]; v0 = W * .52; v1 = min(W - .7, v0 + 1.9 if W > 8 else v0 + 1.6); van.append((v0, 1.0, v1, 2.45)); alt = []
     if pisos > 1:
         if i % 2: alt = [(du - .5, 3.95, du + .5, 6.0), (v0, 4.5, v1, 5.9)]
@@ -102,7 +168,7 @@ def arbol(x, z, h=4.6, y=AB):
     malla('h', V, F, U, 'copa')
 for x in (-12, -7, 7, 12): palma(x, -7.2, rg.uniform(5.6, 6.8)); caja(x - .55, AB, -7.75, x + .55, AB + .3, -6.65, 'granito')
 for x, z in ((-49, 6.1), (-29, -6.1), (31.5, 6.1), (52, -6.1), (-42, -6.1), (40, 6.1)): arbol(x, z)
-for z in (23, 35, 47): arbol(-4.7 if z != 35 else 4.7, z)
+for z in (18.7, 35, 47): arbol(-4.7 if z != 35 else 4.7, z)
 for x, z in ((-70, 9), (-68, -10), (-78, -12), (-80, 14), (70, 10), (68, -11), (79, -9), (82, 12), (18.5, -17.5), (-24, 63), (24, 63), (-33, 61), (33, 61)): arbol(x, z, rg.uniform(5, 7.5), 0)
 # --- Taquería El Compadre
 f = Fren(18, 8.5, 'N'); W, H = 10, 4.3; f.muro(W, H, [(1, 1.0, 9, 3.1)], 'pared', '#d8472f'); f.vano(1, 1.0, 9, 3.1, .25, 'pared', '#f0e2c4'); f.c(0, 0, 0, W, .95, .03, 'azulejo'); f.c(.8, .95, -.6, 9.2, 1.02, .25, 'acero'); f.c(0, H, -.2, W, H + .5, 0, 'pared', '#d8472f'); f.c(-.03, H + .5, -.23, W + .03, H + .57, .04, 'pintura', '#efe6d2')

@@ -2,3 +2,5 @@ node_modules/
 recursos/
 *.log
 publico/_visor.*
+publico/_ropero.*
+__pycache__/

@@ -33,6 +33,10 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 27 | [Manos seguidas](27-manos-seguidas.md) | Dos o tres manos de Blackjack sin repetir pasos |
 | 28 | [Canje](28-canje.md) | Cambiar fichas por pesos en la caja |
 | 29 | [La Percha](29-tienda.md) | Tienda de ropa y accesorios para tu personaje |
+| 30 | [Manos como en Evolution](30-manos-como-evolution.md) | Escoger lugares con la mesa completa y apostar después |
+| 31 | [Letreros y letras](31-letreros-y-letras.md) | Logotipos legibles y números claros |
+| 32 | [Autolavado](32-autolavado.md) | Cinco coches, jabón y ninguna mancha olvidada |
+| 33 | [Taquería fácil](33-taqueria-facil.md) | Pedidos claros y más tiempo |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

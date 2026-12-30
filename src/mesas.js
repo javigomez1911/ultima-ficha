@@ -263,8 +263,6 @@ export class Mesa {
     const m = this.m, fw = Math.max(200, innerWidth - H.l - H.r), fh = Math.max(140, innerHeight - H.t - H.b), c = Math.cos(g), s = Math.sin(g), us = P.map(p => p[0] * c - p[1] * s), vs = P.map(p => p[0] * s + p[1] * c), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), tv = Math.tan(f / 2 * PI / 180) * fh / innerHeight, D = v1 - v0, d = Math.max((u1 - u0) / 2 / (tv * fw / fh) + D / 2 * Math.cos(inc), D / 2 * Math.sin(inc) / tv + D / 2 * Math.cos(inc), min), pon = (u, v, y) => V(u * c + v * s + m.x, y, -u * s + v * c + m.z), u = (u0 + u1) / 2, v = (v0 + v1) / 2;
     return { d, p: pon(u, v + Math.cos(inc) * d, Y + Math.sin(inc) * d), o: pon(u, v, Y), f, c: [(H.l - H.r) / 2, (H.t - H.b) / 2] };
   }
-  /** Blackjack: los lugares libres más cercanos a los míos, hasta completar tres manos */
-  cercanos(n = MANOS) { const L = this.mios(), r = []; if (this.k !== 'b' || !L.length) return r; const me = (this.v.as.length - 1) / 2; while (L.length + r.length < n) { const T_ = [...L, ...r], c = this.v.as.map((_, i) => i).filter(i => !T_.includes(i) && this.libre(i)).sort((a, b) => Math.min(...T_.map(x => Math.abs(x - a))) - Math.min(...T_.map(x => Math.abs(x - b))) || Math.abs(a - me) - Math.abs(b - me))[0]; if (c === undefined) break; r.push(c); } return r; }
   /** Lo que ocupan en el paño las casillas de mis lugares */
   misCasillas(L) {
     if (this.cel) { const P = [], l = Object.values(this.cel), d0 = Math.min(...l.map(q => q[0])) - .015, d1 = Math.max(...l.map(q => q[1])) + .02; for (const i of L) for (let n = 0; n <= 6; n++) for (const d of [d0, d1]) P.push(punto(this.m, casTh(this.m, i, n / 6), d)); return P; }
@@ -281,7 +279,7 @@ export class Mesa {
     const me = new T.Mesh(ge, mt); me.position.y = Y + .0004; me.receiveShadow = true; this.g.add(me); me.updateMatrixWorld(true); this.det = { me };
   }
   /** Al levantarse */
-  deja() { this.lejos = false; this.plano = ''; if (this.k !== 'r' && this.k !== 'd' && this.k !== 'p') this.detalle(null); }
+  deja() { this.lejos = false; this.nl = 0; this.plano = ''; if (this.k !== 'r' && this.k !== 'd' && this.k !== 'p') this.detalle(null); }
   vista(i) {
     this.zum = false; const m = this.m, o = (x, y, z) => V(x + m.x, y, z + m.z), H = this.hueco || { l: 0, t: 0, r: 0, b: 0 }, fw = Math.max(200, innerWidth - H.l - H.r), fh = Math.max(140, innerHeight - H.t - H.b), al = fw / fh, s_ = fh / innerHeight, c_ = [(H.l - H.r) / 2, (H.t - H.b) / 2], v = this.v, ab = !v || /espera|apuesta/.test(v.fase), mio = this.apuestan(i, ab); this.plano = mio ? 'ap' + mio.join() : i < 0 ? 'mira' : ab ? 'lejos' : 'juego';
     if (this.k === 'r') {

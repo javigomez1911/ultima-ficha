@@ -37,11 +37,13 @@ export const CALLES = ['Calle Mirador', 'Avenida del Puerto'];
 const D = { S: [1, 0, 0, 1], N: [-1, 0, 0, -1], E: [0, -1, 1, 0], W: [0, 1, -1, 0] }; // a lo largo (x, z), hacia afuera (x, z)
 export const marco = ([x, z, , d]) => { const [ux, uz, nx, nz] = D[d]; return { p: (u, n) => [x + ux * u + nx * n, z + uz * u + nz * n], n: [nx, nz], giro: Math.atan2(nx, nz) }; };
 /** Dónde se deja el paquete de cada casa */
-export const PUERTAS = CASAS.map(c => { const m = marco(c), u = c[2] * .24; return { num: c[6], calle: CALLES[c[7]], p: m.p(u, .9), giro: m.giro }; });
+/** La Percha ocupa la primera casa de la avenida: ahí no se entregan paquetes */
+export const LOCAL = 11;
+export const PUERTAS = CASAS.filter(c => c[6] !== LOCAL).map(c => { const m = marco(c), u = c[2] * .24; return { num: c[6], calle: CALLES[c[7]], p: m.p(u, .9), giro: m.giro }; });
 /** p: dónde se para uno para trabajar. pu: los dos puestos. le: dónde flota su nombre */
 /** Orillas del malecón: nadie sale caminando del pueblo */
 export const BORDE = [[-18.5, 52, -17, 67, 2], [17, 52, 18.5, 67, 2]];
-export const PUEBLO = { casino: [0, -13], tacos: { p: [13, 7.2], pu: [[11, 10.35], [15, 10.35]] }, autos: { p: [32, -7.2], pu: [[28, -13.5], [36, -13.5]] }, cajas: { p: [-13, 7.2], co: [-12, 2.4] }, taxi: { p: [17.2, -7], co: [18.6, -3.5] }, luz: { p: [-20.6, -7.4], pu: [[-23.2, -12.2], [-18.6, -12.2]] }, nieve: { p: [24, 7.2], pu: [[22.4, 10.2], [25.6, 10.2]] }, pesca: { p: [11, 63.4], pu: [[-1.0, 85.6], [1.0, 85.6]] }, elote: { p: [5.2, -7.0] }, hotel: { p: [5.2, 50] }, malecon: { x: 17, z0: 57, z1: 66, mu: 2.2, z2: 88 }, inicio: [0, 2] };
-if (typeof process !== 'undefined' && process.argv?.[2] === 'json') console.log(JSON.stringify({ MESA, SALON, FORO, CASINO, CASAS, PUERTAS, PUEBLO, ALTOM }));
+export const PUEBLO = { casino: [0, -13], tacos: { p: [13, 7.2], pu: [[11, 10.35], [15, 10.35]] }, autos: { p: [32, -7.2], pu: [[28, -13.5], [36, -13.5]] }, cajas: { p: [-13, 7.2], co: [-12, 2.4] }, taxi: { p: [17.2, -7], co: [18.6, -3.5] }, luz: { p: [-20.6, -7.4], pu: [[-23.2, -12.2], [-18.6, -12.2]] }, nieve: { p: [24, 7.2], pu: [[22.4, 10.2], [25.6, 10.2]] }, pesca: { p: [11, 63.4], pu: [[-1.0, 85.6], [1.0, 85.6]] }, ropa: { p: [-5.6, 27.1], pr: [-9.3, 22.6, 0] }, elote: { p: [5.2, -7.0] }, hotel: { p: [5.2, 50] }, malecon: { x: 17, z0: 57, z1: 66, mu: 2.2, z2: 88 }, inicio: [0, 2] };
+if (typeof process !== 'undefined' && process.argv?.[2] === 'json') console.log(JSON.stringify({ MESA, SALON, FORO, CASINO, CASAS, PUERTAS, PUEBLO, ALTOM, LOCAL }));
 /** Donde puede salir una moneda de plata. Se calcula con herramientas/monedas.mjs */
 export const MONEDA = [[0.5,-8],[-1.5,87],[-58.5,7.5],[58.5,7.5],[6,39.5],[32.5,-10.5],[-27,8],[-16,60.5],[16,65],[-3.5,16.5],[18.5,8],[-42.5,-8],[39,8],[-18,-8],[50,-8],[-1,69.5],[-43,8],[-58,-8],[-6,49],[16,-7],[-5,30.5],[6,55.5],[-13.5,7],[6,24.5],[-30,-5.5],[6,9],[28.5,4.5],[58.5,-2.5],[49,8],[-3,58.5],[-8.5,-10.5],[-35.5,2],[-4,40],[1.5,78.5],[6.5,64.5],[41.5,-10.5],[24,-10],[-8.5,65],[8.5,-10.5],[5.5,47.5],[-6,9],[4.5,16.5],[14.5,57.5],[-12,54]];

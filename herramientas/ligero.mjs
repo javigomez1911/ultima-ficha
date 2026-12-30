@@ -2,8 +2,8 @@
 import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { textureCompress, compactPrimitive } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'; import sharp from 'sharp'; import fs from 'fs'; import path from 'path';
 const P = 'publico/', L = P + 'lig/', pon = async (u, lado, q = 80) => { fs.mkdirSync(path.dirname(L + u), { recursive: true }); const m = await sharp(P + u).metadata(), s = Math.min(1, lado / Math.max(m.width, m.height)); await sharp(P + u).resize(Math.round(m.width * s), Math.round(m.height * s), { kernel: 'lanczos3' }).webp({ quality: q, alphaQuality: 90 }).toFile(L + u); };
 if (process.argv[2] !== 'zonas') { // 'zonas': sólo las zonas
-for (const f of fs.readdirSync(P + 'mat')) if (/\.webp$/.test(f)) await pon('mat/' + f, f === 'cartas.webp' ? 2496 : /_n\./.test(f) ? 256 : 512, f === 'cartas.webp' ? 90 : 80);
-const G = { b: 384, h: 384, o: 256, bn: 256, hn: 256, m: 128 }; for (const f of fs.readdirSync(P + 'gente')) if (/\.webp$/.test(f)) await pon('gente/' + f, G[f.match(/_(\w+)\./)[1]] || 256, 82);
+for (const f of fs.readdirSync(P + 'mat')) if (/\.webp$/.test(f) && f !== 'ropa.webp') await pon('mat/' + f, f === 'cartas.webp' ? 2496 : /_n\./.test(f) ? 256 : 512, f === 'cartas.webp' ? 90 : 80);
+const G = { b: 384, h: 384, o: 256, bn: 256, hn: 256, m: 256 }; for (const f of fs.readdirSync(P + 'gente')) if (/\.webp$/.test(f)) await pon('gente/' + f, G[f.match(/_(\w+)\./)[1]] || 256, 82);
 for (const f of fs.readdirSync(P + 'cielo')) if (/\.webp$/.test(f)) await pon('cielo/' + f, 1024);
 await pon('zonas/casino_luz.webp', 2048, 88); await pon('zonas/pueblo_luz.webp', 1536, 88);
 // publico/min/: la mitad de eso, para el teléfono que ya cerró la página una vez. Las cartas y las zonas salen de lig/
