@@ -1,4 +1,5 @@
 // Motores del Puerto: el carro que miras gira en la tornamesa. Escoges modelo, pintura y rines; lo que compras se queda en tu cuenta.
+import { dinero, cuenta } from './pago.js';
 import { rango, pideAuto, RANGOS } from './fama.js'; import { AUTOS, ORDEN, TINTAS, RINES, CLASES, tinta, rin, pintar } from './garaje.js'; import { RIN } from './coches.js'; import { V, PI, lim, mez, amort } from './mundo.js'; import { COSTA } from './planos.js'; import { media } from './numeros.js'; import { carro } from './costa.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; }, pesos = n => '$' + Math.ceil(n).toLocaleString('es-MX'), corta = n => n >= 1e6 ? '$' + media(n) : pesos(n);
 const MX = q => Math.max(...ORDEN.map(k => AUTOS[k][q]));
@@ -27,9 +28,9 @@ export class Agencia {
     if (this.s === 'c') TINTAS.forEach(([n, c], i) => { const b = el('button', 'agt'), q = el('i'); q.style.background = c; b.append(q, el('b', '', n)); b.onclick = () => this.pon(i, rin(this.n)); this.re.append(b); this.ct.push([b, () => tinta(this.n) === i]); });
     if (this.s === 'r') RINES.forEach((n, i) => { const b = el('button', 'agt'); b.innerHTML = dibRin(i); b.append(el('b', '', n)); b.onclick = () => this.pon(tinta(this.n), i); this.re.append(b); this.ct.push([b, () => rin(this.n) === i]); });
   }
-  hay() { const j = this.j(); return j.fichas + j.pesos; }
+  hay() { return dinero(this.j()); }
   pinta() {
-    const j = this.j(); if (!j) return; const hay = this.hay(), A = AUTOS[this.k]; this.di.replaceChildren(el('b', '', pesos(Math.floor(hay)).length > 11 ? '$' + media(hay) : pesos(Math.floor(hay))), el('span', '', 'pesos y fichas')); for (const [b, s, f] of this.ct) { b.setAttribute('aria-pressed', s()); f?.(); }
+    const j = this.j(); if (!j) return; const hay = this.hay(), A = AUTOS[this.k]; this.di.replaceChildren(el('b', '', pesos(Math.floor(hay)).length > 11 ? '$' + media(hay) : pesos(Math.floor(hay))), el('span', '', cuenta(j))); for (const [b, s, f] of this.ct) { b.setAttribute('aria-pressed', s()); f?.(); }
     this.fi.innerHTML = `<b>${A.n}</b><span>${A.d}</span><dl>${[['Velocidad', A.vm / MX('vm')], ['Arranque', A.ac / MX('ac')], ['Agarre', A.ag / MX('ag')]].map(([n, v]) => `<dt>${n}</dt><dd><u style="width:${Math.round(v * 100)}%"></u></dd>`).join('')}</dl>`;
     const p = this.pi, t = el('div', 'tno'), a = el('div', 'tbo'), m = this.mio(), ig = m && j.au.c[this.k] === this.n, v = m ? pintar(this.k) : A.v; p.replaceChildren(); t.append(el('b', '', A.n), el('span', '', `${TINTAS[tinta(this.n)][0]}, ${RINES[rin(this.n)].toLowerCase()}`));
     const bo = (x, f, c = '') => { const b = el('button', c, x); b.onclick = f; a.append(b); return b; }; if (ig) { if (j.au.e === this.k) a.append(el('span', 'tmi', 'Es el que traes')); else bo('Traer éste', () => this.ac({ a: 'auto', o: 'elige', x: this.k })); bo('Salir manejando', () => { if (this.j().au.e !== this.k) this.ac({ a: 'auto', o: 'elige', x: this.k }); this.cierra(); this.traer(this.k, this.n); }, 'oro'); } else { const pi = m ? 1 : pideAuto(AUTOS[this.k].v), cer = rango(this.j().fa) < pi, b = bo(cer ? `Rango ${pi}: ${RANGOS[pi - 1].t}` : hay < v ? `Te faltan ${corta(v - hay)}` : m ? `Cambiarlo por ${pesos(v)}` : `Comprar por ${pesos(v)}`, () => { b.disabled = true; this.ac({ a: 'auto', o: m ? 'pinta' : 'compra', x: this.k, n: this.n }); setTimeout(() => this.pinta(), 1500); }, 'oro'); b.disabled = cer || hay < v; } p.append(t, a);

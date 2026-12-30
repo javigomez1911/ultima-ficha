@@ -1,5 +1,6 @@
 // Las casas: qué se vende, cuánto cuesta mejorarla, mascotas y descanso. Lo lleva quien reparte. Nada de esto toca una mesa.
 // ho = { c: { casa: { n: { espacio: nivel }, mu, te, cu } }, e: dónde vives, ll: con llave, pm: { mascota: pelaje }, px: la que anda contigo }
+import { paga } from './pago.js';
 /** v: precio. r: rango que pide. d: descanso, de lo sencillo a lo completo. p: su puerta en el pueblo [x, z] */
 export const HOGAR = {
   depto: { n: 'Departamento', v: 35000, r: 1, d: [4, 8], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas'], x: 'Estancia con cocina, recámara y baño. Tu primer techo.' },
@@ -12,7 +13,7 @@ export const CLAVES = Object.keys(HOGAR), NIV = 3;
 export const ESPACIO = {
   cama: ['Recámara', 'Cama sencilla', 'Cama matrimonial con cabecera', 'Cama king con dosel y burós'],
   cocina: ['Cocina', 'Parrilla y fregadero', 'Cocina de madera con horno', 'Cocina de mármol con campana'],
-  bano: ['Baño', 'Regadera y lavabo', 'Cancel de vidrio y mueble', 'Tina de mármol y grifos dorados'],
+  bano: ['Baño', 'Azulejo blanco, regadera con cortina y lavabo', 'Azulejo verde, cancel de vidrio y mueble de nogal', 'Mármol, tina y grifos dorados'],
   sala: ['Sala', 'Sillón y mesita', 'Sofá, tapete y tele', 'Sala de piel con tele gigante'],
   comedor: ['Comedor', 'Mesa para dos', 'Mesa de madera para cuatro', 'Mesa larga con candelabro'],
   cuadros: ['Cuadros', 'Un cuadro', 'Tres cuadros enmarcados', 'Galería con marcos dorados'],
@@ -46,7 +47,7 @@ export function limpiaK(c) {
   o.e = typeof q?.e === 'string' && Object.hasOwn(o.c, q.e) ? q.e : Object.keys(o.c).pop() || null; o.ll = q?.ll ? 1 : 0; for (const m in MASCOTAS) if (q?.pm && Object.hasOwn(q.pm, m)) o.pm[m] = ent(q.pm[m], MASCOTAS[m].c.length - 1); o.px = typeof q?.px === 'string' && Object.hasOwn(o.pm, q.px) ? q.px : null;
   const de = Math.floor(+c?.de); return { ho: o, de: de > 0 ? Math.min(20, de) : 0 };
 }
-const paga = (j, v) => { const hay = j.fichas + j.pesos; if (hay < v) return `Te faltan $${Math.ceil(v - hay).toLocaleString('es-MX')}.`; const p = Math.min(j.pesos, v); j.pesos -= p; j.fichas -= v - p; };
+
 const pon = (j, k, x) => { j.ho = { ...j.ho, c: { ...j.ho.c, [k]: { ...j.ho.c[k], ...x } } }; };
 /** Comprar y arreglar. Cambia la cuenta y da el evento, o el texto de por qué no se pudo. `rg`: rango de la persona */
 export function obra(j, a, rg) {

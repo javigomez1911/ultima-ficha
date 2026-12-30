@@ -70,6 +70,12 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 64 | [Amigos](64-amigos.md) | Invitar, ver dónde está cada quien, ir con él y darle dinero |
 | 65 | [Un día con calma](65-un-dia-con-calma.md) | El día dura 72 minutos |
 | 66 | [Mi dinero](66-mi-dinero.md) | Capital, negocios con foto, inversiones con gráfica y metas por tema |
+| 67 | [Siempre la versión nueva](67-siempre-la-version-nueva.md) | Cada archivo con su marca: nunca se mezclan versiones |
+| 68 | [El dinero compra, las fichas apuestan](68-dinero-y-fichas.md) | Todo se paga con dinero; la caja es el único puente |
+| 69 | [Los botones de arriba](69-botones-de-arriba.md) | Tres iconos, Dormir con lugar propio y nada encimado |
+| 70 | [Reputación que se entiende](70-reputacion-clara.md) | Qué es, cómo sube y qué abre; y quien atiende los elotes |
+| 71 | [Dormir con la cara al aire](71-dormir-bien.md) | Almohada baja y cojines contra la cabecera |
+| 72 | [Baños de verdad](72-banos-de-verdad.md) | Muro a muro, tres niveles, cuatro casas |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

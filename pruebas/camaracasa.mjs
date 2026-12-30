@@ -1,6 +1,6 @@
 // La cámara dentro de las casas: nunca pasa el techo, el piso ni los muros, en ningún cuarto ni dirección. node pruebas/camaracasa.mjs 844x390 depto
 import { abre, pagina, foto } from './nav.mjs'; const [W, H] = (process.argv[2] || '844x390').split('x').map(Number), casas = (process.argv[3] || 'depto,casa').split(','), b = await abre(), p = await pagina(b, 'Cam', { vp: { width: W, height: H }, toque: W < 1000 }), es = t => p.waitForTimeout(t); let mal = 0; const di = (ok, t) => { ok || mal++; console.log(ok ? 'BIEN' : 'MAL ', t); };
-await es(1200); await p.click('#solo'); await p.waitForFunction(() => UF.modo === 'juego'); await es(1500); await p.evaluate(() => { const j = UF.sala.P.J[UF.yo]; j.fichas = 1e9; j.fa = 9e6; });
+await es(1200); await p.click('#solo'); await p.waitForFunction(() => UF.modo === 'juego'); await es(1500); await p.evaluate(() => { const j = UF.sala.P.J[UF.yo]; j.fichas = 1e9; j.pesos = 1e9; j.fa = 9e6; });
 for (const k of casas) {
   await p.evaluate(k => { UF.sala.accion({ a: 'casa', o: 'compra', k }); UF.sala.accion({ a: 'casa', o: 'entra', k }); }, k); await p.waitForFunction(() => UF.w.casa && UF.Y.ck, null, { timeout: 40000 }); await es(1500); await p.evaluate(() => document.querySelectorAll('.cob').forEach(q => q.remove()));
   const r = await p.evaluate(async () => {

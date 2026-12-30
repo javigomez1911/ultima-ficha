@@ -1,5 +1,6 @@
 // Los carros que se compran: precios, colores, rines y cómo se maneja cada uno. Diseños propios, sin marcas.
 // au = { c: { modelo: color + 16 * rin }, e: el que traes }. Lo comprado se queda en la cuenta para siempre.
+import { paga } from './pago.js';
 import { NUEVOS, CLASES } from './autos.js';
 export const TINTAS = [['Rojo', '#b3121c'], ['Blanco perla', '#eceae4'], ['Negro', '#121316'], ['Plata', '#a9aeb4'], ['Azul marino', '#173a86'], ['Azul cielo', '#4f9fce'], ['Verde botella', '#12482f'], ['Amarillo', '#f0b400'], ['Naranja', '#e2560f'], ['Vino', '#5a0f22'], ['Arena', '#c9b489'], ['Menta', '#7fc4a6'], ['Morado', '#4b2272'], ['Grafito', '#4a4e54'], ['Bronce', '#8a5a33'], ['Turquesa', '#0e8f98']];
 export const RINES = ['Cinco brazos', 'Diez rayos', 'Seis gruesos', 'Estrella dorada', 'Dieciséis finos', 'Cinco negros', 'Doce de cobre', 'Siete blancos'];
@@ -28,7 +29,7 @@ const vale = n => Number.isInteger(n) && n >= 0 && tinta(n) < TINTAS.length && r
 /** Cambiar pintura o rines cuesta 3 % del carro */
 export const pintar = k => Math.max(300, Math.round(AUTOS[k].v * .03));
 export const limpiaA = c => { const o = {}, q = c?.au?.c; for (const k of ORDEN) if (q && Object.hasOwn(q, k) && vale(q[k])) o[k] = q[k]; const e = c?.au?.e, vu = Math.round(+c?.vu); return { au: { c: o, e: typeof e === 'string' && Object.hasOwn(o, e) ? e : Object.keys(o)[0] || null }, vu: vu >= 9000 && vu < 6e5 ? vu : 0 }; };
-const paga = (j, v) => { const hay = j.fichas + j.pesos; if (hay < v) return `Te faltan $${Math.ceil(v - hay).toLocaleString('es-MX')}.`; const p = Math.min(j.pesos, v); j.pesos -= p; j.fichas -= v - p; };
+
 export function compraA(j, k, n) { if (!Object.hasOwn(AUTOS, k) || !vale(n)) return; const a = j.au || limpiaA(null).au; if (Object.hasOwn(a.c, k)) return 'Ese carro ya es tuyo.'; const x = paga(j, AUTOS[k].v); if (x) return x; j.au = { c: { ...a.c, [k]: n }, e: k }; return { e: 'auto', x: k }; }
 export function pintaA(j, k, n) { const a = j.au; if (!a || !Object.hasOwn(a.c, k) || !vale(n) || a.c[k] === n) return; const x = paga(j, pintar(k)); if (x) return x; j.au = { c: { ...a.c, [k]: n }, e: k }; return { e: 'auto', x: k, pi: 1 }; }
 /** 83456 → 1:23.45 */

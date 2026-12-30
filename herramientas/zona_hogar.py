@@ -87,8 +87,8 @@ def entrada(x, z, g, a=.95, h=2.15, mat='puerta', tin='#8a5a38'):
 def riel(x0, x1, z, y, g=0, x=0, cz=0):
     """Cortinas recogidas a los lados de una ventana"""
     tb([(x0 - .25 + (x1 - x0 + .5) * i / 8, y + .02, z) for i in range(9)], .013, 'laton'); [esfera(*P_(q, y + .02, z), .026, 'laton', n=10) for q in (x0 - .26, x1 + .26)]; w = min(.42, (x1 - x0) * .2 + .1); cortina_(x0 - .2, x0 - .2 + w, .03, y, z); cortina_(x1 + .2 - w, x1 + .2, .03, y, z)
-def plafon(x, z, r=.19, w=95, y=None):
-    y = y or H; torno(x, y - .09, z, [(.001, 0), (r * .8, .005), (r, .03), (r, .06)], 'e_lampara', n=24); torno(x, y - .03, z, [(r * 1.08, 0), (r * 1.08, .028)], 'laton', n=24); luz(x, y - .24, z, w, (1, .84, .62), .16)
+def plafon(x, z, r=.19, w=95, y=None, col=(1, .84, .62)):
+    y = y or H; torno(x, y - .09, z, [(.001, 0), (r * .8, .005), (r, .03), (r, .06)], 'e_lampara', n=24); torno(x, y - .03, z, [(r * 1.08, 0), (r * 1.08, .028)], 'laton', n=24); luz(x, y - .24, z, w, col, .16)
 def dicro(x, z, w=34): torno(x, H - .012, z, [(.001, 0), (.05, .001), (.05, .012)], 'e_lampara', n=12); luz(x, H - .1, z, w, (1, .86, .66), .05, 'SPOT', 1.9, (0, -1, 0))
 # ---------- muebles ----------
 def cama(n):
@@ -110,8 +110,8 @@ def cama(n):
     rb(-w + .01, al, .1, w - .01, al + .24, L, 'tela', '#f4f0e8', .07, 3); y = al + .24; manta(W - .02, .78, L, y, [0, .2, .26, .3][n], 'tela', TELA if n != 2 else '#ece5d8'); rb(-w + .015, y - .02, .6, w - .015, y + .055, .84, 'tela', '#f7f4ee', .025, 2)
     if n == 2: manta(W - .02, 1.42, 1.9, y + .025, .25, 'tela', TELA, pie=False, sep=.075)
     k = 1 if n == 1 else 2
-    for i in range(k): c = (i - (k - 1) / 2) * W * .47; a = W * (.4 if k == 1 else .215); cojin(c - a, y - .01, .16, c + a, y + .17, .6, 'tela', '#faf8f3', .5); n > 1 and cojin(c - a * .72, y + .1, .34, c + a * .72, y + .4, .52, 'tela', TELA, .5)
-    if n == 3: cojin(-.24, y + .06, .5, .24, y + .32, .66, 'terciopelo', '#cfae6a', .5)
+    for i in range(k): c = (i - (k - 1) / 2) * W * .47; a = W * (.4 if k == 1 else .215); cojin(c - a, y - .01, .21, c + a, y + .1, .6, 'tela', '#faf8f3', .42); n > 1 and cojin(c - a * .8, y + .01, .135, c + a * .8, y + .38, .225, 'tela', TELA, .42)
+    if n == 3: cojin(-.15, y + .01, .235, .15, y + .27, .32, 'terciopelo', '#cfae6a', .42)
     cs(-w - .05, 0, w + .05, L + .05, y + .1)
     if n > 1:
         for s in (-1, 1):
@@ -167,27 +167,104 @@ def cocina(n, L, isla=False):
     if n == 3 and isla:
         z = 1.75; k = min(l - .25, 1.25)
         with En(*P_(0, 0, z)[::2], FX[3]): rb(-k, .1, 0, k, .86, .62, 'pintura', '#efe9dc', .006); rb(-k + .02, 0, .04, k - .02, .11, .58, 'negro', '#ffffff', .002); [rb(-k + .06 + i * (2 * k - .12) / 4 + .02, .18, .612, -k + .06 + (i + 1) * (2 * k - .12) / 4 - .02, .78, .63, 'pintura', '#efe9dc', .008) for i in range(4)]; rb(-k - .05, .86, -.04, k + .05, .91, .92, 'marmol', '#ffffff', .012, 2); cs(-k - .05, -.04, k + .05, .92, .91); pz('anthurium_botany_01', k - .3, .91, .35, esc=.55); [pz('bar_chair_round_01', a, 0, 1.12, PI, .84, 1800) for a in (-k * .6, 0, k * .6)]; [cs(a - .17, .95, a + .17, 1.3, .7) for a in (-k * .6, 0, k * .6)]; [(tb([(a, H, .4), (a, 1.95, .4)], .005, 'negro'), loft([(1.72, a, .4, .13, .13), (1.78, a, .4, .12, .12), (1.95, a, .4, .03, .03)], 'laton', '#ffffff', 22), esfera(*P_(a, 1.73, .4), .05, 'e_lampara', n=10)) for a in (-k * .55, k * .55)]
-def bano(n, W):
-    """De izquierda a derecha: regadera, taza y lavabo. En el nivel 3 la tina va al frente"""
-    w = W / 2; r = [0, .9, 1.0, 1.15][n]; c = -w + r / 2 + .02
+def lado(q, x0, x1, D, c, sep=.018):
+    """Marco de un muro del baño: A el del fondo, B el de la derecha, C el de la puerta y E el de la izquierda. c: su centro"""
+    x, z, g = {'A': (c, sep, 0), 'B': (x1 - sep, c, -PI / 2), 'C': (c, D - sep, PI), 'E': (x0 + sep, c, PI / 2)}[q]; return En(*P_(x, 0, z)[::2], FX[3] + g)
+def zocalo(L, h, mat, tin, cap, hu=(), y0=.002):
+    """Muro forrado de azulejo hasta la altura h, con su remate; deja libres las puertas"""
+    a = -L / 2
+    for p, q in [*sorted(hu), (L / 2, L / 2)]:
+        if p - a > .03: rb(a, y0, 0, p, h, .018, mat, tin, .002, corta=.15); cap and rb(a, h, 0, p, h + .035, .03, *cap, .006, corta=.2)
+        a = q
+def toalla(x, y, z, a, h, tin, g=.032): rb(x - a / 2, y - h, z - g / 2, x + a / 2, y + .012, z + g / 2, 'tela', tin, .013, 2)
+def dobladas(x, y, z, a, tins, p=.26):
+    for i, t in enumerate(tins): rb(x - a / 2 + i * .004, y + i * .062, z - p / 2 + i * .003, x + a / 2 - i * .004, y + i * .062 + .06, z + p / 2 - i * .003, 'tela', t, .022, 2)
+def frasco(x, y, z, r, h, tin, m='laton'): loft([(y, x, z, r, r), (y + h * .72, x, z, r, r), (y + h * .8, x, z, r * .45, r * .45)], 'pintura', tin, 14); cil(x, y + h * .8, y + h, z, r * .4, r * .36, m, n=10)
+def cesto(x, z, r=.19, h=.5):
+    P = lambda t: r * (.84 + .16 * sin(min(t * 1.5, 1) * PI / 2) - .03 * max(0, t - .7) / .3); loft([(.004, x, z, r * .8, r * .8)] + [(.012 + (h - .012) * k / 22, x, z, P(k / 22) + .0045 * (k % 2), P(k / 22) + .0045 * (k % 2)) for k in range(23)], 'tela', '#dcb98a', 26)
+    loft([(h, x, z, r * 1.02, r * 1.02), (h + .03, x, z, r * 1.02, r * 1.02), (h + .04, x, z, r * .9, r * .9)], 'tela', '#d8b486', 26); esfera(*P_(x, h + .055, z), .018, 'pintura', '#a8784e', n=8); cs(x - r, z - r, x + r, z + r, .55)
+def escalera(x, tins):
+    """Toallero de escalera, recargado en el muro"""
+    [tb([(x + a, .0, .3), (x + a, 1.75, .03)], .019, 'pintura', '#d6b58b') for a in (-.24, .24)]; R = [(y, .3 - .27 * y / 1.75) for y in (.38, .74, 1.1, 1.46)]; [tb([(x - .24, y, z), (x + .24, y, z)], .013, 'pintura', '#d6b58b') for y, z in R]
+    for (y, z), t in zip((R[3], R[1]), tins): toalla(x, y + .018, z + .004, .38, .42, t, .044)
+    cs(x - .27, .0, x + .27, .33, 1.7)
+def riel_t(x, m, tins, a=.5):
+    """Toallero tibio de barras"""
+    [tb([(x + q, .55, .07), (x + q, 1.62, .07)], .014, m) for q in (-a / 2, a / 2)]; [tb([(x - a / 2, y, .07), (x + a / 2, y, .07)], .009, m) for y in (.62, .72, .82, 1.0, 1.1, 1.2, 1.38, 1.48, 1.58)]; [tb([(x + q, y, .0), (x + q, y, .07)], .009, m) for q in (-a / 2, a / 2) for y in (.7, 1.5)]
+    toalla(x, 1.49, .07, a * .8, .34, tins[0], .046); toalla(x, 1.01, .07, a * .8, .34, tins[1], .046); cs(x - a / 2, 0, x + a / 2, .12, 1.6)
+def torre(x, mad, tins, w=.72, h=1.95):
+    """Mueble alto para toallas: cajón y puertas abajo, repisas a la vista arriba"""
+    a, b, p = x - w / 2, x + w / 2, .4; rb(a, .06, .0, b, .86, p, *mad, .006, giro=True); rb(a + .03, 0, .03, b - .03, .06, p - .03, 'negro', '#ffffff', .002)
+    [rb(a + q * w / 2 + .012, .1, p, a + (q + 1) * w / 2 - .012, .82, p + .018, *mad, .006, giro=True) for q in (0, 1)]; [cil(x + q, .5, .62, p + .03, .006, .006, 'laton', n=8) for q in (-.04, .04)]
+    rb(a, .86, 0, a + .025, h, p - .04, *mad, .004, giro=True); rb(b - .025, .86, 0, b, h, p - .04, *mad, .004, giro=True); rb(a + .025, .86, 0, b - .025, h - .025, .016, *mad, .002, giro=True); rb(a, h, 0, b, h + .025, p - .03, *mad, .004)
+    for y in (1.24, 1.6): rb(a + .025, y, .016, b - .025, y + .02, p - .05, *mad, .003)
+    dobladas(x - .13, .862, .19, .3, tins); [frasco(x + .1 + i * .085, .862, .18, .028, .17 - i * .02, t) for i, t in enumerate(('#efe9dc', '#b98d6a', '#7d9a90'))]; dobladas(x + .12, 1.262, .19, .3, tins[::-1]); pz('ceramic_vase_01', x - .17, 1.262, .18, 0, .5, 900); dobladas(x - .1, 1.622, .19, .3, tins[:2]); cs(a, 0, b, p + .02, h)
+def tina(x, L=1.75, m='laton', z=.5):
+    """Tina ovalada junto al muro, con su llave de piso. Vacía y limpia: nadie la está usando"""
+    a = L / 2; b = .39; loft([(.002, x, z, a * .74, b * .74), (.05, x, z, a * .78, b * .78), (.3, x, z, a * .9, b * .9), (.52, x, z, a * .985, b * .99), (.575, x, z, a, b), (.59, x, z, a * .985, b * .97)], 'pintura', '#fdfcf8', 48, .82, tapa=False); loft([(.59, x, z, a * .985, b * .97), (.56, x, z, a * .945, b * .88), (.3, x, z, a * .82, b * .74), (.17, x, z, a * .68, b * .58), (.14, x, z, a * .5, b * .4), (.139, x, z, .01, .01)], 'pintura', '#fbfaf6', 48, .82, dentro=True); cil(x, .14, .146, z, .028, .028, m, n=12)
+    q = x - a - .06; [tb([(q, y, z + d) for y in (0, .04, .3, .56, .79, .84)], .012, m) for d in (-.07, .07)]; tb([(q, .84, z - .1), (q, .84, z + .1)], .02, m); tb([(q, .84, z), (q, .95, z), (q + .03, .985, z), (q + .19, .985, z), (q + .215, .95, z), (q + .215, .9, z)], .014, m); [esfera(*P_(q, .84, z + d), .026, m, n=8) for d in (-.115, .115)]
+    rb(x + a * .28, .3, z + b * .9, x + a * .62, .612, z + b + .03, 'tela', TELA, .012, 2); rb(x + a * .28, .592, z + b * .55, x + a * .62, .622, z + b + .02, 'tela', TELA, .012, 2); cs(x - a - .1, .08, x + a, z + b + .03, .62)
+def velas(x, z, y): [(cil(x + a, y, y + h, z + b, .026, .026, 'pintura', '#f6ecd8', n=12), esfera(*P_(x + a, y + h + .012, z + b), .009, 'e_lampara', n=6)) for a, b, h in ((-.05, .02, .09), (.03, -.03, .14), (.05, .05, .06))]
+def banquito(x, z, mad):
+    loft([(.44, x, z, .18, .18), (.47, x, z, .19, .19), (.485, x, z, .18, .18)], *mad, 24); [tb([(x + .15 * cos(a), .0, z + .15 * sin(a)), (x + .1 * cos(a), .45, z + .1 * sin(a))], .014, *mad) for a in (.6, 2.7, 4.8)]; cs(x - .17, z - .17, x + .17, z + .17, .5)
+def mata(x, z, esc=1.15): pz('potted_plant_02', x, 0, z, x * 1.7, esc, 3200); cs(x - .2, z - .2, x + .2, z + .2, 1)
+def bano(n, W, D, hu, lat, k3=0):
+    """Baño completo, muro por muro. Al fondo: regadera en la esquina, taza y mueble de lavabo hasta la otra esquina. hu: puertas {muro: [(a, b)]} medidas en su muro; lat: [(muro, centro, largo)] donde van tina o muebles"""
+    x0, x1 = -W / 2, W / 2; rw = [0, .95, 1.05, 1.2][n] + max(0., W - 3.4) * .16; rd = min(D * .42, [0, .95, 1.02, 1.12][n]); m = 'acero' if n < 3 else 'laton'; tz = ('pintura', '#fbfaf6'); bla = '#f6f3ec'
+    az, h, cap, ac = [0, (('azulejoB', '#ffffff'), 1.2, ('pintura', '#f1ede3'), ('azulejoB', '#ffffff')), (('azulejoB', '#9dc2b6'), 1.2, ('pintura', '#f6f3ec'), ('azulejoB', '#9dc2b6')), (('marmolB', '#ffffff'), 1.35, ('laton', '#ffffff'), ('azulejoB', '#3f7462'))][n]
+    # muros forrados; la regadera, hasta arriba
+    with lado('A', x0, x1, D, (x0 + rw + x1) / 2, 0): zocalo(x1 - x0 - rw, h, *az, cap)
+    with lado('A', x0, x1, D, x0 + rw / 2, 0): zocalo(rw, 2.2, *ac, cap)
+    with lado('E', x0, x1, D, (.018 + rd) / 2, 0): zocalo(rd - .018, 2.2, *ac, cap)
+    with lado('E', x0, x1, D, (rd + D) / 2, 0): zocalo(D - rd - .001, h, *az, cap, [((rd + D) / 2 - b, (rd + D) / 2 - a) for a, b in hu.get('E', [])])
+    with lado('B', x0, x1, D, (D + .018) / 2, 0): zocalo(D - .019, h, *az, cap, [(a - (D + .018) / 2, b - (D + .018) / 2) for a, b in hu.get('B', [])])
+    with lado('C', x0, x1, D, 0, 0): zocalo(W - .038, h, *az, cap, [(-b, -a) for a, b in hu.get('C', [])])
+    x0 += .019; x1 -= .019; Z = .019
     # regadera
-    rb(c - r / 2, .01, .01, c + r / 2, .07, r, 'pintura' if n < 3 else 'marmol', '#f4f2ec', .012, 2); m = 'acero' if n < 3 else 'laton'; rb(c - r / 2, .07, 0, c + r / 2, 2.15, .014, *(('azulejo', '#ffffff') if n == 1 else ('azulejo', '#7fb0a8') if n == 2 else ('marmol', '#ffffff')), .002); tb([(c, 1.0, .015), (c, 1.0, .05), (c, 2.05, .05), (c, 2.08, .1), (c, 2.08, .3 if n > 1 else .2)], .011, m)
-    loft([(2.02, c, .3 if n > 1 else .22, [0, .05, .11, .15][n], [0, .05, .11, .15][n]), (2.04, c, .3 if n > 1 else .22, [0, .05, .11, .15][n], [0, .05, .11, .15][n]), (2.08, c, .3 if n > 1 else .22, .015, .015)], m, '#ffffff', 22); [esfera(*P_(c + q, 1.02, .05), .024, m, n=10) for q in (-.09, .09)]
-    if n == 1: tb([(c - r / 2, 2.0, r), (c + r / 2, 2.0, r)], .012, 'acero'); cortina_(c - r / 2 + .02, c + .05, .1, 1.98, r, 'tela', '#f3f1ea', .11, .03)
-    else: x = c + r / 2; [m_([(x + q, .07, .02), (x + q, .07, r), (x + q, 2.05, r), (x + q, 2.05, .02)], [(0, 1, 2, 3) if q < 0 else (3, 2, 1, 0)], [(0, 0), (1, 0), (1, 1), (0, 1)], 'cristal') for q in (-.004, .004)]; tb([(x, 2.05, .01), (x, 2.05, r)], .01, m); tb([(x, .07, r), (x, 2.05, r)], .009, m)
-    cs(c - r / 2, 0, c + r / 2, .12, 2); CSL[ET].append([*CSL[ET][-1][:4], 2.1, 0]); CSL[ET].pop(-2); q = [c + r / 2 - .02, .02, c + r / 2 + .02, r]; n > 1 and cs(q[0], q[1], q[2], q[3], 2, 0)
-    # taza
-    t = c + r / 2 + .48; tz = ('pintura', '#fbfaf6'); rb(t - .19, .38, .02, t + .19, .76, .2, *tz, .03, 3); rb(t - .2, .75, .01, t + .2, .79, .215, *tz, .015, 2); loft([(0, t, .36, .12, .2), (.12, t, .36, .11, .19), (.28, t, .42, .16, .22), (.38, t, .44, .19, .255), (.4, t, .44, .185, .25)], *tz, 28, .85); loft([(.4, t, .44, .195, .26), (.425, t, .44, .195, .26), (.435, t, .44, .17, .235)], *tz, 28, .85); esfera(*P_(t, .8, .11), .018, m, n=8); cs(t - .2, 0, t + .2, .7, .8); cil(t + .36, .62, .74, .1, .055, .055, 'tela', '#fbfaf6'); tb([(t + .36, .68, .01), (t + .36, .68, .16)], .008, m)
-    # lavabo
-    l0, l1 = t + .62, w - .03; k = [0, .5, .9, 1.35][n]; l0 = max(l0, l1 - k); x = (l0 + l1) / 2
-    if n == 1: loft([(0, x, .24, .12, .11), (.06, x, .24, .09, .08), (.7, x, .24, .075, .07), (.76, x, .25, .16, .14), (.84, x, .26, .25, .21), (.87, x, .26, .255, .215)], *tz, 30, .8, tapa=False); loft([(.87, x, .26, .255, .215), (.868, x, .26, .22, .18), (.76, x, .26, .12, .1), (.75, x, .26, .02, .02)], *tz, 30, .8, dentro=True); L_ = [x]
+    X = x0 + rw - .019; c = (x0 + X) / 2; rb(x0, .002, Z, X, .07, rd, *(('pintura', '#f4f2ec') if n < 3 else ('marmolB', '#ffffff')), .012, 2); cil(c, .07, .074, rd * .5, .045, .045, m, n=16)
+    y = 2.06; zz = .34 if n > 1 else .24; r = [0, .06, .11, .15][n]; tb([(c, .98, Z), (c, .98, .055), (c, y, .055), (c, y + .035, .09), (c, y + .035, zz)], .011, m); loft([(y - .03, c, zz, r, r), (y - .015, c, zz, r, r), (y + .02, c, zz, .02, .02)], m, '#ffffff', 24); [esfera(*P_(c + q, .98, .06), .024, m, n=10) for q in (-.09, .09)]
+    with lado('E', x0, x1, D, rd * .55, 0): rb(-.2, 1.12, 0, .2, 1.14, .1, *(('pintura', '#f4f2ec') if n < 3 else ('laton', '#ffffff')), .004); [frasco(-.13 + i * .09, 1.14, .05, .028, .19 - i * .025, t, 'negro') for i, t in enumerate(('#d9b27a', '#8fb0a6', '#efe9dc'))]
+    if n == 1:
+        tb([(X, 2.0, Z), (X, 2.0, rd - .06), (X - .06, 2.0, rd), (x0, 2.0, rd)], .012, 'acero'); cortina_(X - .42, X - .05, .1, 1.985, rd, 'tela', bla, .1, .03)
+        with En(*P_(X, 0, (Z + rd - .08) / 2)[::2], FX[3] + PI / 2): u = (rd - .12 - Z) / 2; cortina_(-u, u, .1, 1.985, 0, 'tela', bla, .12, .028)
     else:
-        tn = ('nogal', '#a8784e') if n == 2 else ('pintura', '#24473c'); rb(l0, .28 if n == 2 else .1, .01, l1, .78, .48, *tn, .008, giro=True); d = 2; [rb(l0 + i * (l1 - l0) / d + .008, (.3 if n == 2 else .13), .475, l0 + (i + 1) * (l1 - l0) / d - .008, .76, .495, *tn, .006, giro=True) for i in range(d)]; [esfera(*P_((l0 + l1) / 2 + q, .55, .505), .014, m, n=8) for q in (-.05, .05)]; rb(l0 - .01, .78, 0, l1 + .01, .82, .51, 'marmol' if n == 3 else 'granito', '#ffffff', .008, 2); L_ = [x] if l1 - l0 < 1.2 else [l0 + (l1 - l0) * .27, l0 + (l1 - l0) * .73]
-        for a in L_: loft([(.82, a, .27, .15, .12), (.87, a, .27, .2, .155), (.93, a, .27, .215, .17), (.935, a, .27, .205, .16)], *tz, 30, .8, tapa=False); loft([(.935, a, .27, .205, .16), (.86, a, .27, .17, .13), (.84, a, .27, .02, .02)], *tz, 30, .8, dentro=True)
-    for a in L_: y = .87 if n == 1 else .82; tb([(a, y, .07), (a, y + .2, .07), (a, y + .23, .1), (a, y + .22, .17)], .011, m)
-    cs(l0 if n > 1 else x - .25, 0, l1 if n > 1 else x + .25, .5, .9); a = [0, .36, .62, .95][n] / 2; rb(x - a - .025, 1.12, .004, x + a + .025, 1.95, .03, *(('pintura', '#e9e4d8') if n == 1 else ('nogal', '#a8784e') if n == 2 else ('laton', '#ffffff')), .01, 2); m_([(x - a, 1.145, .032), (x + a, 1.145, .032), (x + a, 1.925, .032), (x - a, 1.925, .032)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], 'espejo'); rb(x - a * .8, 1.99, .01, x + a * .8, 2.05, .09, 'e_lampara', '#ffffff', .02, 2)
-    rb(t - .35, .002, .85, t + .55, .018, 1.35, 'tela', '#dfe6e0' if n < 3 else '#c9b27c', .006); tb([(t + .75 if n == 1 else l1 - .1, 1.0, 0) if 0 else (t - .16, 1.25, .01), (t - .16, 1.25, .06), (t + .3, 1.25, .06), (t + .3, 1.25, .01)], .009, m); rb(t - .1, .88, .045, t + .24, 1.262, .078, 'tela', TELA, .014, 2)
-    if n == 3: z = 2.1; loft([(.0, .35, z, .55, .27), (.05, .35, z, .6, .3), (.3, .35, z, .74, .37), (.55, .35, z, .82, .41), (.6, .35, z, .84, .425), (.62, .35, z, .82, .41)], 'marmol', '#ffffff', 44, .8, tapa=False); loft([(.62, .35, z, .82, .41), (.55, .35, z, .76, .36), (.2, .35, z, .62, .27), (.16, .35, z, .5, .2)], 'pintura', '#fbfaf6', 44, .8, dentro=True); loft([(.5, .35, z, .01, .01), (.5, .35, z, .74, .34)], 'agua', '#ffffff', 40, .8, tapa=False, dentro=True); tb([(-.62, 0, z), (-.62, .92, z), (-.58, .98, z), (-.42, .98, z), (-.38, .92, z)], .016, 'laton'); cs(-.5, z - .42, 1.2, z + .42, .62); pz('rubber_duck_toy', .7, .47, z + .05, .8, .5, 900)
+        v = x0 + (X - x0) * .46; pl = [[(X, Z), (X, rd)], [(v, rd), (X, rd)]]
+        for (a, e), (b_, g) in pl:
+            for o in (0, 1): m_([(a, .072, e), (b_, .072, g), (b_, 2.05, g), (a, 2.05, e)], [(0, 1, 2, 3) if o else (3, 2, 1, 0)], [(0, 0), (1, 0), (1, 1), (0, 1)], 'cristal')
+            tb([(a, 2.05, e), (b_, 2.05, g)], .011, m)
+        tb([(v, .07, rd), (v, 2.05, rd)], .009, m); tb([(X, .07, rd), (X, 2.05, rd)], .011, m); tb([(v + .06, .95, rd), (v + .06, .95, rd + .05), (v + .06, 1.3, rd + .05), (v + .06, 1.3, rd)], .009, m)
+    cs(x0, 0, X, rd, 2.1, 0); rb(c - .36, .002, rd + .1, c + .36, .02, rd + .58, 'tela', [0, '#f1ede3', '#e8efe9', '#efe6d2'][n], .008)
+    # taza
+    t = X + .46 + max(0., W - 4) * .1; rb(t - .19, .38, Z, t + .19, .76, .2, *tz, .03, 3); rb(t - .2, .75, Z, t + .2, .79, .215, *tz, .015, 2); loft([(.002, t, .36, .12, .2), (.12, t, .36, .11, .19), (.28, t, .42, .16, .22), (.38, t, .44, .19, .255), (.4, t, .44, .185, .25)], *tz, 28, .85); loft([(.4, t, .44, .195, .26), (.425, t, .44, .195, .26), (.435, t, .44, .17, .235)], *tz, 28, .85); esfera(*P_(t, .8, .11), .018, m, n=8); cs(t - .2, 0, t + .2, .7, .8)
+    cil(t - .32, .62, .74, .1, .052, .052, 'tela', '#fbfaf6'); tb([(t - .32, .68, Z), (t - .32, .68, .16)], .008, m); q = h + .16; rb(t - .3, q, .0 if h < q else Z, t + .3, q + .025, .17, *(('pintura', '#d6b58b') if n < 3 else ('marmolB', '#ffffff')), .004); dobladas(t - .12, q + .026, .09, .24, (bla, TELA), .15); pz('potted_plant_04', t + .17, q + .026, .09, 1, .34, 1400)
+    # mueble de lavabo: llega hasta la esquina
+    l1 = x1 - .004; l0 = max(t + .42, l1 - [0, 1.0, 2.3, 3.0][n]); w = l1 - l0; tn = [0, ('pintura', '#f3efe6'), ('nogal', '#c9966a'), ('pintura', '#24473c')][n]; y0 = [0, .08, .26, .08][n]; d = max(2, round(w / .48)); rb(l0, y0, Z, l1, .78, .48, *tn, .008, giro=True); y0 < .2 and rb(l0 + .03, 0, .04, l1 - .03, y0, .43, 'negro', '#ffffff', .002)
+    for i in range(d): a, b_ = l0 + i * w / d + .008, l0 + (i + 1) * w / d - .008; rb(a, y0 + .03, .478, b_, .755, .497, *tn, .006, giro=True); e = b_ - .05 if i % 2 == 0 else a + .05; cil(e, .5, .62, .51, .006, .006, 'laton' if n > 1 else 'acero', n=8)
+    rb(l0 - .012, .78, Z, l1, .82, .51, *(('pintura', '#d6b58b') if n == 1 else ('marmolB', '#ffffff')), .008, 2); cs(l0, 0, l1, .51, .9); L_ = [(l0 + l1) / 2] if w < 1.75 else [l0 + w * .25, l0 + w * .75]
+    for a in L_:
+        loft([(.82, a, .28, .15, .12), (.87, a, .28, .2, .155), (.93, a, .28, .215, .17), (.935, a, .28, .205, .16)], *tz, 30, .8, tapa=False); loft([(.935, a, .28, .205, .16), (.86, a, .28, .17, .13), (.84, a, .28, .02, .02)], *tz, 30, .8, dentro=True); tb([(a, .82, .075), (a, 1.05, .075), (a, 1.08, .1), (a, 1.075, .19)], .011, m); esfera(*P_(a + .09, .85, .08), .02, m, n=8)
+        e = min(.62 if n == 1 else .8, w / len(L_) * .74) / 2; y, Y_ = h + .1, h + .1 + [0, .72, .78, .9][n]; zz = .0
+        if n < 3: rb(a - e - .025, y - .025, zz, a + e + .025, Y_ + .025, .028, *(('pintura', '#d6b58b') if n == 1 else ('negro', '#ffffff')), .008, 2); m_([(a - e, y, .036), (a + e, y, .036), (a + e, Y_, .036), (a - e, Y_, .036)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], 'espejo'); rb(a - e * .8, Y_ + .06, .0, a + e * .8, Y_ + .115, .08, 'e_lampara', '#ffffff', .02, 2)
+        else:
+            e = min(e, .36); cy = Y_ - e; A = [(a - e, y), (a + e, y)] + [(a + e * cos(PI * i / 20), cy + e * sin(PI * i / 20)) for i in range(21)]; m_([(a, (y + cy) / 2, .03)] + [(u, v_, .03) for u, v_ in A], [(0, 1 + i, 1 + (i + 1) % len(A)) for i in range(len(A))], [(.5, .5)] + [((u - a + e) / (2 * e), (v_ - y) / (Y_ - y)) for u, v_ in A], 'espejo'); tb([(u, v_, .024) for u, v_ in A + A[:1]], .016, 'laton')
+            for u in ([a - e - .13] if a == L_[0] else []) + ([a + e + .13] if a == L_[-1] else [sum(L_) / 2]): tb([(u, y + .32, .0), (u, y + .32, .08), (u, y + .37, .08)], .009, 'laton'); loft([(y + .37, u, .08, .055, .055), (y + .52, u, .08, .036, .036)], 'e_lampara', '#ffffff', 18)
+    a = l0 + .13; frasco(a, .82, .16, .03, .16, '#efe9dc', m); frasco(a + .08, .82, .13, .026, .13, '#8fb0a6', m); n > 1 and dobladas(l1 - .16, .82, .25, .2, (bla, TELA), .24)
+    a = (l0 + l1) / 2; k_ = min(w * .78, 1.7) / 2; tapete(a - k_, .62, a + k_, 1.12, [0, '#d8d2c4', '#8fb0a6', '#e3d3ae'][n], [0, '#8d9c95', '#f1ede3', '#24473c'][n], 5, .02)
+    if l0 - t > 1.0: mata((t + .22 + l0) / 2, .34)
+    # los otros muros
+    tins = [0, (bla, '#9fb7ae', bla), (bla, TELA, '#8fb0a6'), (bla, TELA, bla)][n]; mad = [0, ('pintura', '#d6b58b'), ('nogal', '#c9966a'), ('pintura', '#24473c')][n]
+    for i, (q, ce, L) in enumerate(lat):
+        with lado(q, x0, x1, D, ce, 0):
+            u = L / 2
+            if i: rb(-.8, .4, .02, .8, .5, .46, 'terciopelo' if n > 1 else 'tela', TELA, .03, 3); [rb(a, 0, b, a + .05, .4, b + .05, *mad, .006) for a in (-.76, .71) for b in (.05, .38)]; rb(-.76, .32, .07, .76, .4, .41, *mad, .006); cs(-.8, .02, .8, .46, .5); rb(-.7, h + .2, 0, .7, h + .3, .025, *mad, .006); [(tb([(a, h + .24, .02), (a, h + .23, .08), (a, h + .27, .09)], .008, m), a in (-.45, .15) and rb(a - .15, h - .55, .03, a + .15, h + .25, .1, 'tela', bla, .03, 3)) for a in (-.45, -.15, .15, .45)]; [mata(a, .3) for a in (-1.35, 1.35)]
+            elif n == 1: escalera(-u + .4, tins); cesto(-u + 1.02, .24); macetero(u - .3, .28, 'potted_plant_04', .85, .16, .3, 'pintura', '#efe9dc', 2600); a = (u - .3 - u + 1.02) / 2 + .1; rb(a - .36, h + .15, 0, a + .36, h + .175, .2, *mad, .004); dobladas(a - .15, h + .176, .1, .28, (bla, '#9fb7ae'), .17); [frasco(a + .12 + k * .09, h + .176, .1, .03, .17 - k * .02, t_) for k, t_ in enumerate(('#d9b27a', '#efe9dc'))]
+            elif n == 2: torre(-u + .42, mad, tins); cesto(-u + 1.06, .24); riel_t(u - .75, m, (bla, TELA)); macetero(u - .24, .26, 'potted_plant_04', .9, .16, .3, 'pintura', '#efe9dc', 2600); L > 2.9 and banquito(.1, .36, mad)
+            else:
+                T = min(1.95, L - .75) if L < 2.9 else 1.8; a = -u + .2 + T / 2 if L < 5 else 0; L > 5 and rb(a - T / 2 - .5, .002, .0, a + T / 2 + .5, .012, 1.3, 'marmolN', '#ffffff', .004); tina(a, T); b_ = a + T / 2 + .24; loft([(.002, b_, .4, .13, .13), (.02, b_, .4, .13, .13), (.03, b_, .4, .025, .025), (.46, b_, .4, .025, .025), (.47, b_, .4, .16, .16), (.49, b_, .4, .16, .16)], 'laton', '#ffffff', 22); velas(b_, .4, .49); cs(b_ - .14, .26, b_ + .14, .54, .5)
+                if L > 2.9: torre(u - .42, mad, tins) if L > 5 else riel_t(u - .38, m, (bla, TELA), .46)
+                if L > 5: riel_t(-u + .5, m, (bla, TELA), .6); [mata(a_, .32) for a_ in (a - T / 2 - .75, a + T / 2 + .75)]
+    if k3:  # al centro de un baño grande: tapete y taburete tapizado
+        z = k3; loft([(.002, 0, z, 1.05, 1.05), (.016, 0, z, 1.05, 1.05), (.02, 0, z, 1.03, 1.03)], 'tela', [0, '#d8d2c4', '#cfe0da', '#e3d3ae'][n], 48); loft([(.02, 0, z, .4, .4), (.1, 0, z, .42, .42), (.36, 0, z, .43, .43), (.43, 0, z, .4, .4), (.45, 0, z, .3, .3)], 'terciopelo' if n > 1 else 'tela', TELA, 36); loft([(.021, 0, z, .425, .425), (.05, 0, z, .425, .425)], 'laton' if n > 1 else 'nogal', '#ffffff', 36, tapa=False); cs(-.42, z - .42, .42, z + .42, .46)
 def silla(x, z, g, mat='terciopelo', tin=TELA):
     c = P_(x, 0, z)
     with En(c[0], c[2], FX[3] + g): [tb([(a, .44, b), (a * 1.08, 0, b + (.03 if b > 0 else -.05))], .014, 'laton') for a in (-.18, .18) for b in (-.17, .18)]; rb(-.23, .42, -.22, .23, .52, .24, mat, tin, .045, 3); rb(-.22, .5, -.26, .22, .95, -.17, mat, tin, .042, 3); cs(-.22, -.22, .22, .22, .9)

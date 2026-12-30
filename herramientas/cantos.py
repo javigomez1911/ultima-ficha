@@ -29,11 +29,20 @@ def rb(x0, y0, z0, x1, y1, z1, mat, tin='#ffffff', r=.012, seg=1, giro=False, co
 def cojin(x0, y0, z0, x1, y1, z1, mat='tela', tin=TELA, e=.42, n=18, m=10):
     """Cojín: caja muy redonda, sin costuras"""
     c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]; R = [abs(x1 - x0) / 2, abs(y1 - y0) / 2, abs(z1 - z0) / 2]; k = lambda v, q: math.copysign(abs(v) ** q, v); V, F, U = [], [], []; t = MAT.get(mat, {}).get('m', 1)
-    for j in range(m + 1):
+    for j in range(1, m): # los dos polos llevan un solo vértice: repetido dejaba una estrella negra al centro
         f = -PI / 2 + PI * j / m
         for i in range(n): a = 2 * PI * i / n; p = (c[0] + R[0] * k(cos(f), e) * k(cos(a), e), c[1] + R[1] * k(sin(f), .8), c[2] + R[2] * k(cos(f), e) * k(sin(a), e)); V.append(p); U.append((p[0] / t, (p[2] + p[1]) / t))
-    for j in range(m):
-        for i in range(n): a = j * n + i; b = j * n + (i + 1) % n; F.append((a, a + n, b + n, b))
+    for q in (.62, .3): # y dos aros más en cada cara, para que quede lisa
+        for s_ in (1, -1):
+            f = PI / 2 * (1 - 1 / (m / 2)); r = k(cos(f), e) * q; y = k(sin(f), .8); y += (1 - y) * (1 - q * q)
+            for i in range(n): a = 2 * PI * i / n; p = (c[0] + R[0] * r * k(cos(a), e + (1 - e) * (1 - q) * .8), c[1] + s_ * R[1] * y, c[2] + R[2] * r * k(sin(a), e + (1 - e) * (1 - q) * .8)); V.append(p); U.append((p[0] / t, (p[2] + p[1]) / t))
+    for s_ in (1, -1): V.append((c[0], c[1] + s_ * R[1], c[2])); U.append((c[0] / t, (c[2] + s_ * R[1] + c[1]) / t))
+    g = m - 1; anillo = lambda q, i: q * n + i % n
+    for j in range(g - 1):
+        for i in range(n): F.append((anillo(j, i), anillo(j + 1, i), anillo(j + 1, i + 1), anillo(j, i + 1)))
+    for a, b_, sg in ((g - 1, g, 1), (g, g + 2, 1), (0, g + 1, 0), (g + 1, g + 3, 0)):
+        for i in range(n): q = (anillo(a, i), anillo(b_, i), anillo(b_, i + 1), anillo(a, i + 1)); F.append(q if sg else q[::-1])
+    for i in range(n): P1, P2 = (g + 4) * n, (g + 4) * n + 1; F.append((anillo(g + 2, i), P1, anillo(g + 2, i + 1))); F.append((anillo(g + 3, i + 1), P2, anillo(g + 3, i)))
     return m_(V, F, U, mat, tin)
 def loft(A, mat, tin='#ffffff', n=28, e=1., tapa=True, dentro=False):
     """Anillos [alto, cx, cz, rx, rz]: tinas, lavabos, tazas. e < 1: más cuadrado"""

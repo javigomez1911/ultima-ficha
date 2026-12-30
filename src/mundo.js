@@ -1,12 +1,12 @@
 // Escena: las dos zonas con luz horneada, cielo, letreros, luces vivas de las mesas y acabado de imagen.
-import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { con } from './marca.js'; import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cuelga, corporea, placa, pon } from './letreros.js'; import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'; import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'; import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'; import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'; import { N8AOPass } from 'n8ao';
 import { Dia, SOL, U as UD, GLSL, pide, cielos, CIE } from './dia.js'; import MAT from '../herramientas/materiales.json'; import { MESA, PUEBLO, PUERTAS, CASAS, BORDE, marco } from './planos.js'; export { T };
 export const PI = Math.PI, lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mez = (a, b, k) => a + (b - a) * k, sua = x => { x = lim(x); return x * x * (3 - 2 * x); }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), amort = (v, dt) => 1 - Math.exp(-v * dt), gira = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 /** Con señal mala un archivo suelto puede fallar: se vuelve a pedir antes de darse por vencido */
 export const terco = async (f, n = 4) => { for (let i = 1; ; i++) try { return await f(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 500 * 2 ** (i - 1))); } };
-export const trae = (u, como = 'json') => terco(async () => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`); return r[como](); });
-let RR = null; const tl = new T.TextureLoader(), gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), txs = new Map(); let ANI = 8; export const LIG = { si: false, poco: false, cel: false }; /** En celular se piden las copias chicas de publico/lig (herramientas/ligero.mjs). poco: además, menos gente y sin sombras */
+export const trae = (u, como = 'json') => terco(async () => { const r = await fetch(con(u)); if (!r.ok) throw new Error(`${r.status} ${u}`); return r[como](); });
+T.DefaultLoadingManager.setURLModifier(con); let RR = null; const tl = new T.TextureLoader(), gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), txs = new Map(); let ANI = 8; export const LIG = { si: false, poco: false, cel: false }; /** En celular se piden las copias chicas de publico/lig (herramientas/ligero.mjs). poco: además, menos gente y sin sombras */
 export const lig = u => !LIG.si ? u : (LIG.poco && u.endsWith('.webp') && !u.includes('cartas') && !/_(n|bn|hn)\./.test(u) ? 'min/' : 'lig/') + u;
 /** Sube la textura a la tarjeta y suelta la imagen: el teléfono cierra la página si se juntan muchas */
 const UNO = document.createElement('canvas'); UNO.width = UNO.height = 1;

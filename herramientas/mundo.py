@@ -204,13 +204,24 @@ def a_vert(n):
     for o in cosas: c = o.data.color_attributes['Luz']; q = np.empty(len(c.data) * 4, np.float32); c.data.foreach_get('color', q); r.append(np.nan_to_num(q.reshape(-1, 4)[:, :3]).copy())
     return r
 def guarda(a, n): Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8)).save(f'{SAL}/{ZONA}_{n}.webp', quality=92, method=6)
+def rellena(o, v):
+    """Un vértice que quedó dentro de otro mueble sale negro y mancha todo lo que lo rodea: toma parte de la luz de sus vecinos"""
+    e = np.empty(len(o.data.edges) * 2, np.int32); o.data.edges.foreach_get('vertices', e); e = e.reshape(-1, 2); a, b = np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]]; v = v.copy()
+    for f in (.6, .5):
+        l = v.sum(1) > .02; s = np.zeros_like(v); c = np.zeros(len(v)); np.add.at(s, a[l[b]], v[b[l[b]]]); np.add.at(c, a[l[b]], 1); k = c > 0; s[k] *= f / c[k, None]; v = np.maximum(v, s)
+    if re.match(r'c_(azulejoB|marmolB|yeso|muro)', o.name): # paños grandes: se empareja el grano del horneado
+        c = np.zeros(len(v)); np.add.at(c, a, 1); c = np.maximum(c, 1)[:, None]
+        for _ in range(3): s = np.zeros_like(v); np.add.at(s, a, v[b]); v = .4 * v + .6 * s / c
+    return v
 import time; t0 = time.time()
 if HOG:
     ver(0)
     for o in cosas:
         if re.match(r'c_(cristal|agua|cascada|espejo)', o.name): o.visible_shadow = o.visible_diffuse = False
 if FUERA: fase('lamp')
-q = a_mapa(160); VL = [] if os.environ.get('SOLOLUZ') else a_vert(128); print('luz media', q[q.sum(2) > 0].mean(0).round(3), 'alta', np.percentile(q, [50, 90, 99, 99.9]).round(2), round(time.time() - t0)); guarda(np.sqrt(np.clip(q / 6, 0, 1)), 'luz')
+q = a_mapa(160); VL = [] if os.environ.get('SOLOLUZ') else a_vert(128)
+if HOG: VL = [rellena(o, v) for o, v in zip(cosas, VL)]
+print('luz media', q[q.sum(2) > 0].mean(0).round(3), 'alta', np.percentile(q, [50, 90, 99, 99.9]).round(2), round(time.time() - t0)); guarda(np.sqrt(np.clip(q / 6, 0, 1)), 'luz')
 if os.environ.get('SOLOLUZ'): sys.exit()
 if FUERA:
     M, VD = [], []

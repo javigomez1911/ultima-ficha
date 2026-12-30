@@ -1,4 +1,5 @@
 // La Percha: el probador. Todo se prueba gratis sobre tu propio personaje; al salir sólo te quedas con lo tuyo.
+import { dinero, cuenta } from './pago.js';
 import { MODA, SECC, LISTA, tiene, compradas, huella } from './moda.js'; import { T, V, PI, lim, mez, amort } from './mundo.js'; import { PUEBLO } from './planos.js'; import { media } from './numeros.js'; import { rango, pideRopa, RANGOS } from './fama.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
 export const ICO = 12; // iconos por renglón en mat/ropa.webp
@@ -36,7 +37,7 @@ export class Tienda {
   prueba() { const r = this.j().rp; return Object.values(this.pu).filter(q => !tiene(r, q[0])); }
   compra(l) { for (const [x, c] of l) this.ac({ a: 'ropa', o: 'compra', x, c }); }
   pinta() {
-    const j = this.j(), r = j.rp, hay = j.fichas + j.pesos; this.di.replaceChildren(el('b', '', pesos(Math.floor(hay)).length > (innerHeight < 521 ? 10 : 13) ? '$' + media(hay) : pesos(Math.floor(hay))), el('span', '', 'pesos y fichas')); if (this.s === 't' && this.ct.size !== compradas(r).length) this.lista();
+    const j = this.j(), r = j.rp, hay = dinero(j); this.di.replaceChildren(el('b', '', pesos(Math.floor(hay)).length > (innerHeight < 521 ? 10 : 13) ? '$' + media(hay) : pesos(Math.floor(hay))), el('span', '', cuenta(j))); if (this.s === 't' && this.ct.size !== compradas(r).length) this.lista();
     for (const [id, [b, p]] of this.ct) { const x = MODA[id], mio = tiene(r, id), pu = this.puesto(id); b.classList.toggle('mio', mio); b.setAttribute('aria-pressed', pu); p.textContent = mio ? pu ? 'Puesto' : 'Tuyo' : x.v >= 1e6 ? '$' + media(x.v) : pesos(x.v); p.classList.toggle('caro', !mio && x.v > hay); }
     const f = this.pi, x = this.sel && MODA[this.sel]; f.replaceChildren(); const l = this.prueba(), to = l.reduce((s, q) => s + MODA[q[0]].v, 0);
     if (!x) { f.append(el('p', '', this.s === 't' ? compradas(r).length ? `Tienes ${compradas(r).length} de ${LISTA.length} productos.` : '' : 'Toca un producto para probártelo.')); if (Object.keys(this.pu).length) { const b = el('button', '', 'Quitarme todo'); b.onclick = () => { this.pu = {}; this.ac({ a: 'ropa', o: 'nada' }); this.viste(); this.pinta(); }; f.append(b); } return; }

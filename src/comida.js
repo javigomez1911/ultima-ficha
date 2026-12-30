@@ -1,4 +1,5 @@
 // Hambre y comida. La lleva quien reparte, igual que las fichas. Nada de esto toca las cartas, la ruleta ni los dados.
+import { paga } from './pago.js';
 /** Puntos que baja por minuto conectado: de lleno a vacío en 25 minutos */
 export const BAJA = 4, BIEN = 80, POCO = 25, MUY = 10;
 /** Desfallecido: a los tantos milisegundos en cero se desmaya. Despierta comido hasta aquí, y ésta es la cuenta */
@@ -27,7 +28,7 @@ export function pasa(j, ms) { const a = hambre(j), b = j.ha = Math.max(0, a - BA
 export const fian = j => j.fichas + j.pesos < BARATO && hambre(j) < POCO + 5;
 /** Comer. Cambia la cuenta y regresa lo que pasó, o el texto de por qué no se pudo */
 export function come(j, x, coc) {
-  const p = Object.hasOwn(PLATOS, x) ? PLATOS[x] : null, h = hambre(j), hay = j.fichas + j.pesos; if (!p) return; { const x = lejos(j, p); if (x) return x; } const dentro = j.lugar === 'casino'; if (p.l === 'casa' && MENU.casa.l.findIndex(q => q[0] === x) >= (coc || 0)) return 'Para eso necesitas una cocina mejor.';
+  const p = Object.hasOwn(PLATOS, x) ? PLATOS[x] : null, h = hambre(j); if (!p) return; { const x = lejos(j, p); if (x) return x; } if (p.l === 'casa' && MENU.casa.l.findIndex(q => q[0] === x) >= (coc || 0)) return 'Para eso necesitas una cocina mejor.';
   if (j.trab) return 'Termina tu turno para comer.'; if (h > 97) return 'Ya estás lleno.'; if (fian(j)) { j.ha = Math.min(100, h + FIADO); return { e: 'come', x: p.l === 'casa' ? x : 'taco', v: 0, fia: 1 }; }
-  if (hay < p.v) return `Te faltan $${Math.ceil(p.v - hay).toLocaleString('es-MX')}.`; const a = dentro ? 'fichas' : 'pesos', b = dentro ? 'pesos' : 'fichas', q = Math.min(j[a], p.v); j[a] -= q; j[b] -= p.v - q; j.ha = Math.min(100, h + p.h); return { e: 'come', x, v: p.v };
+  const no = paga(j, p.v); if (no) return no; j.ha = Math.min(100, h + p.h); return { e: 'come', x, v: p.v };
 }

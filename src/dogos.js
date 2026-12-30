@@ -1,12 +1,12 @@
 // Dogos del Puerto: lo que se mueve del puesto. El carro, el toldo y lo que hay encima vienen horneados con el pueblo.
-import { T, V, PI, lienzo, LIG } from './mundo.js'; import { MENU } from './comida.js'; import { Humo } from './pits.js';
+import { con } from './marca.js'; import { T, V, PI, lienzo, LIG } from './mundo.js'; import { MENU } from './comida.js'; import { Humo } from './pits.js';
 const X = -9.5, Z = -7.55, R = Math.random;
 export class Dogos {
   constructor(w) {
     this.w = w; const G = w.Z.pueblo.g, L = MENU.dogos.l.slice(0, 3); this.t = 0;
     // al frente del carro, tres platillos con foto y precio
     const te = lienzo(1536, 352, (g, A, B) => this.pinta(g, A, B, [])), m = this.m = new T.Mesh(new T.PlaneGeometry(2.18, .5), new T.MeshBasicMaterial({ map: te, color: new T.Color(.86, .84, .8) })); m.position.set(X, .735, Z + .409); G.add(m);
-    Promise.all(L.map(([id]) => new Promise(s => { const i = new Image(); i.onload = () => s(i); i.onerror = () => s(null); i.src = `menu/${id}.webp`; }))).then(F => te.pinta((g, A, B) => this.pinta(g, A, B, F)));
+    Promise.all(L.map(([id]) => new Promise(s => { const i = new Image(); i.onload = () => s(i); i.onerror = () => s(null); i.src = con(`menu/${id}.webp`); }))).then(F => te.pinta((g, A, B) => this.pinta(g, A, B, F)));
     this.hu = new Humo(G, LIG.si ? 8 : 16);
   }
   pinta(g, A, B, F) {

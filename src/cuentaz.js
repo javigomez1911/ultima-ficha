@@ -2,10 +2,10 @@
 import { nube } from './nube.js';
 const US = '<label>Usuario<input name="u" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>', CO = (a, t = 'Contraseña') => `<label>${t}<input name="p" type="password" maxlength="72" autocomplete="${a}" required></label>`;
 const VISTAS = {
-  crear: ['Crear cuenta', 'Tus fichas, tus pesos y tu experiencia te siguen a cualquier aparato.', US + CO('new-password', 'Contraseña, de 8 letras o más'), 'Crear cuenta'],
+  crear: ['Crear cuenta', 'Tus fichas, tu dinero y tu experiencia te siguen a cualquier aparato.', US + CO('new-password', 'Contraseña, de 8 letras o más'), 'Crear cuenta'],
   entrar: ['Entrar a mi cuenta', 'Sigue con las fichas de tu cuenta.', US + CO('current-password'), 'Entrar'],
   recuperar: ['Recuperar mi cuenta', 'Usa el código que te dimos al crearla y elige otra contraseña.', US + '<label>Código de recuperación<input name="k" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>' + CO('new-password', 'Contraseña nueva, de 8 letras o más'), 'Cambiar contraseña'],
-  borrar: ['Borrar mi cuenta', 'Se borran para siempre tus fichas, tus pesos y tu experiencia. No se puede deshacer.', CO('current-password'), 'Borrar para siempre'],
+  borrar: ['Borrar mi cuenta', 'Se borran para siempre tus fichas, tu dinero y tu experiencia. No se puede deshacer.', CO('current-password'), 'Borrar para siempre'],
 };
 /** caja: el <dialog>. traes(): lo guardado sin cuenta. listo(): refresca el menú. mudada(): lo que había sin cuenta ya es de la cuenta */
 export function ventana(caja, { traes, listo, mudada }) {
