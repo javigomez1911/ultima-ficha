@@ -29,6 +29,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 23 | [Fichas seguras](23-fichas-seguras.md) | Fichas que cuadran siempre y cantidades enormes |
 | 24 | [Pueblo vivo](24-pueblo-vivo.md) | Gente que se detiene y platica, placas de tus negocios y letreros sin encimar |
 | 25 | [Fichas y paño](25-fichas-y-pano.md) | Fichas de 1 y 10 billones, y el paño más grande en celular |
+| 26 | [Caja](26-caja.md) | Elegir cuántos pesos se cambian por fichas |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

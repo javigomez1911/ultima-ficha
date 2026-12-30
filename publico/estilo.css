@@ -114,9 +114,10 @@ dialog[open]{display:flex;flex-direction:column;overflow:hidden}dialog>div{overf
 #letras .mon2.ap{color:#dfe9e3}
 .mto{display:grid;gap:8px;text-align:center}
 .mto>b{font-size:30px;line-height:1;color:#ffdf9a;font-variant-numeric:tabular-nums}
+.mto>input{font-size:30px;font-weight:750;text-align:center;color:#ffdf9a;font-variant-numeric:tabular-nums}.caj .bot button:nth-child(3){flex-basis:100%}
 .mto .mf_{display:grid;grid-template-columns:48px 1fr 48px;gap:10px;align-items:center}
 .mto .mf_ button{padding:0;min-height:46px;font-size:24px}
-.mto input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;touch-action:none}
+.mto input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;border:0;padding:0;margin:0;touch-action:none}
 .mto input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--laton) var(--p,0%),#24473a var(--p,0%))}
 .mto input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--laton) var(--p,0%),#24473a var(--p,0%))}
 .mto input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fdf3d8;border:3px solid var(--laton)}
@@ -126,7 +127,7 @@ dialog[open]{display:flex;flex-direction:column;overflow:hidden}dialog>div{overf
 #sub[hidden]{display:none}
 #sub>small{text-align:center;color:#b9cfc2}
 #sub .bs{display:flex;gap:10px}#sub .bs button{flex:1}
-@media(max-height:520px){#letras .pj{font-size:11px;padding:2px 6px}#letras .mon2{font-size:10.5px;padding:1px 5px}#sub{bottom:calc(62px + var(--ib));padding:8px 14px;gap:6px;width:min(400px,56vw)}#sub>small{display:none}.mto{gap:4px}.mto>b{font-size:22px}.mto .at button,#sub .bs button,.mto .mf_ button{min-height:40px;padding:4px 8px}}
+@media(max-height:520px){#letras .pj{font-size:11px;padding:2px 6px}#letras .mon2{font-size:10.5px;padding:1px 5px}#sub{bottom:calc(62px + var(--ib));padding:8px 14px;gap:6px;width:min(400px,56vw)}#sub>small{display:none}.mto{gap:4px}.mto>b{font-size:22px}.mto>input{font-size:22px;min-height:42px;padding:4px 10px}.caj>div{padding:14px 24px;gap:8px;width:min(520px,80vw)}.caj>div>div{gap:6px}.caj h2{font-size:24px}.mto .at button,#sub .bs button,.mto .mf_ button{min-height:40px;padding:4px 8px}}
 .enmesa:is([data-m^=h],[data-m^=t],[data-m^=c],[data-m^=b]) #res{bottom:calc(14px + var(--ib))}/* pegado abajo: nunca tapa las cartas que se están viendo de cerca */.enmesa.cerca #bolsa{background:#0b1f18;box-shadow:0 0 0 7px #0b1f18;border-radius:2px}.enmesa[data-m^=p] #res{bottom:auto;top:calc(74px + var(--it));transform:translate(-50%,0)}
 @media(max-height:520px){.enmesa[data-m^=p] #res{top:calc(44px + var(--it))}}
 /* mi dinero */
