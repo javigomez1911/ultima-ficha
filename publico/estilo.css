@@ -127,7 +127,7 @@ dialog[open]{display:flex;flex-direction:column;overflow:hidden}dialog>div{overf
 #sub[hidden]{display:none}
 #sub>small{text-align:center;color:#b9cfc2}
 #sub .bs{display:flex;gap:10px}#sub .bs button{flex:1}
-@media(max-height:520px){#letras .pj{font-size:11px;padding:2px 6px}#letras .mon2{font-size:10.5px;padding:1px 5px}#sub{bottom:calc(62px + var(--ib));padding:8px 14px;gap:6px;width:min(400px,56vw)}#sub>small{display:none}.mto{gap:4px}.mto>b{font-size:22px}.mto>input{font-size:22px;min-height:42px;padding:4px 10px}.caj>div{padding:14px 24px;gap:8px;width:min(520px,80vw)}.caj>div>div{gap:6px}.caj h2{font-size:24px}.mto .at button,#sub .bs button,.mto .mf_ button{min-height:40px;padding:4px 8px}}
+@media(max-height:520px){#letras .pj{font-size:11px;padding:2px 6px}#letras .mon2{font-size:10.5px;padding:1px 5px}#sub{bottom:calc(62px + var(--ib));padding:8px 14px;gap:6px;width:min(400px,56vw)}#sub>small{display:none}.mto{gap:4px}.mto>b{font-size:22px}.mto>input{font-size:22px;min-height:42px;padding:4px 10px}.caj>div{padding:12px 24px;gap:6px;width:min(520px,80vw)}.caj>div>div{gap:6px}.caj h2{font-size:24px;line-height:38px}.caj .seg{position:absolute;right:24px;top:14px}.caj .seg button{min-height:38px;padding:4px 14px}.caj>div{position:relative}.mto .at button,#sub .bs button,.mto .mf_ button{min-height:40px;padding:4px 8px}}
 .enmesa:is([data-m^=h],[data-m^=t],[data-m^=c],[data-m^=b]) #res{bottom:calc(14px + var(--ib))}/* pegado abajo: nunca tapa las cartas que se están viendo de cerca */.enmesa.cerca #bolsa{background:#0b1f18;box-shadow:0 0 0 7px #0b1f18;border-radius:2px}.enmesa[data-m^=p] #res{bottom:auto;top:calc(74px + var(--it));transform:translate(-50%,0)}
 @media(max-height:520px){.enmesa[data-m^=p] #res{top:calc(44px + var(--it))}}
 /* mi dinero */
@@ -163,3 +163,6 @@ dialog:has(.pest) h2{display:none}.pest{padding-right:104px}dialog:has(.pest)>bu
 #letras .hab{white-space:normal;max-width:250px;width:max-content;text-align:center;line-height:1.25}
 /* el saldo se lee aunque haya un letrero detrás */
 #bolsa{background:#0b1f18c4;box-shadow:0 0 0 6px #0b1f18c4;border-radius:2px}
+#man{display:flex;align-items:center;gap:4px;background:#0b1f18d9;border:1px solid #2c5f4c;border-radius:6px;padding:0 5px 0 12px;font-weight:650}#man[hidden]{display:none}#man span{margin-right:5px}#izq #man button{min-width:38px;min-height:36px;padding:0;background:none;border-color:transparent}#izq #man .si{background:var(--laton);color:#241405}#man button:disabled{opacity:.35}
+#sitios .otra{background:#0b1f18e6;border:2.5px dashed #ffdf9a}#sitios .otra:hover{background:#1c4a3a}#sitios .otra svg{fill:none;stroke:#ffdf9a;stroke-width:3.2;stroke-linecap:round}
+@media(max-height:520px){#man{padding:0 3px 0 8px;font-size:14px}#izq #man button{min-width:34px;min-height:38px}#sitios .otra{width:46px;height:46px}}

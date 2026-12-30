@@ -30,6 +30,9 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 24 | [Pueblo vivo](24-pueblo-vivo.md) | Gente que se detiene y platica, placas de tus negocios y letreros sin encimar |
 | 25 | [Fichas y paño](25-fichas-y-pano.md) | Fichas de 1 y 10 billones, y el paño más grande en celular |
 | 26 | [Caja](26-caja.md) | Elegir cuántos pesos se cambian por fichas |
+| 27 | [Manos seguidas](27-manos-seguidas.md) | Dos o tres manos de Blackjack sin repetir pasos |
+| 28 | [Canje](28-canje.md) | Cambiar fichas por pesos en la caja |
+| 29 | [La Percha](29-tienda.md) | Tienda de ropa y accesorios para tu personaje |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.
