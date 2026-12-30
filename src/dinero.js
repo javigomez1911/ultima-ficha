@@ -48,7 +48,9 @@ export const lugaresM = (d, n) => baraja(Array.from({ length: n }, (_, i) => i),
 /* ---------- bolsa ---------- */
 const ruido = (s, x) => { const i = Math.floor(x), u = x - i, f = u * u * (3 - 2 * u), a = azar(s, i), b = azar(s, i + 1); return (a + (b - a) * f) * 2 - 1; }, LK = Object.keys(NEG);
 /** Precio de una acción a la hora t. Cambia cada minuto y es el mismo en todos los pueblos */
-export function precio(k, t) { const m = Math.floor(t / MIN), s = 100 + LK.indexOf(k) * 10, b = NEG[k].costo / 100; return Math.max(1, Math.round(b * Math.exp(.2 * ruido(s, m / 1700) + .17 * ruido(s + 1, m / 310) + .08 * ruido(s + 2, m / 47) + .035 * ruido(s + 3, m / 7) + .012 * (azar(s + 4, m) * 2 - 1)) * 10) / 10); }
+/** Lo que vale en promedio cada acción. Va aparte de lo que cuesta abrir el negocio: si éste sube, la Bolsa no se mueve */
+const ACC = { elote: 12, nieve: 80, tacos: 220, autos: 550, cajas: 1300, taxi: 2800, luz: 6000, pits: 13000, pesca: 27000, hotel: 60000 };
+export function precio(k, t) { const m = Math.floor(t / MIN), s = 100 + LK.indexOf(k) * 10, b = ACC[k]; return Math.max(1, Math.round(b * Math.exp(.2 * ruido(s, m / 1700) + .17 * ruido(s + 1, m / 310) + .08 * ruido(s + 2, m / 47) + .035 * ruido(s + 3, m / 7) + .012 * (azar(s + 4, m) * 2 - 1)) * 10) / 10); }
 /** Los últimos n precios, uno cada p minutos; el más nuevo al final */
 export const serie = (k, t, n = 48, p = 5) => Array.from({ length: n }, (_, i) => precio(k, t - (n - 1 - i) * p * MIN));
 export const cuesta = (k, n, t) => Math.ceil(precio(k, t) * n * (1 + COMI)), rinde = (k, n, t) => Math.floor(precio(k, t) * n * (1 - COMI));

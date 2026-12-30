@@ -2,10 +2,10 @@
 // ho = { c: { casa: { n: { espacio: nivel }, mu, te, cu } }, e: dónde vives, ll: con llave, pm: { mascota: pelaje }, px: la que anda contigo }
 /** v: precio. r: rango que pide. d: descanso, de lo sencillo a lo completo. p: su puerta en el pueblo [x, z] */
 export const HOGAR = {
-  depto: { n: 'Departamento', v: 12000, r: 1, d: [4, 8], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas'], x: 'Estancia con cocina, recámara y baño. Tu primer techo.' },
-  casa: { n: 'Casa con patio', v: 180000, r: 3, d: [7, 12], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Sala, comedor, recámara y un patio con alberca.' },
-  suite: { n: 'Suite del Hotel Bahía', v: 1800000, r: 6, d: [11, 16], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'El último piso, frente al mar, con terraza y jacuzzi.' },
-  mansion: { n: 'Mansión Mirador', v: 15000000, r: 8, d: [15, 20], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Doble sala, mármol, jardín y una alberca larga.' },
+  depto: { n: 'Departamento', v: 35000, r: 1, d: [4, 8], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas'], x: 'Estancia con cocina, recámara y baño. Tu primer techo.' },
+  casa: { n: 'Casa con patio', v: 450000, r: 3, d: [7, 12], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Sala, comedor, recámara y un patio con alberca.' },
+  suite: { n: 'Suite del Hotel Bahía', v: 5000000, r: 6, d: [11, 16], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'El último piso, frente al mar, con terraza y jacuzzi.' },
+  mansion: { n: 'Mansión Mirador', v: 45000000, r: 8, d: [15, 20], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Doble sala, mármol, jardín y una alberca larga.' },
 };
 export const CLAVES = Object.keys(HOGAR), NIV = 3;
 /** Cada espacio: nombre y lo que trae en cada nivel */
@@ -30,9 +30,9 @@ export const MUROS = [['Hueso', '#efe8da'], ['Blanco', '#f6f5f2'], ['Arena', '#d
 export const TELAS = [['Lino', '#cdbfa6'], ['Azul marino', '#2b456b'], ['Verde bosque', '#35563f'], ['Vino', '#7a2a38'], ['Mostaza', '#c4902f'], ['Gris', '#84878a'], ['Terracota', '#b45f3e'], ['Negro', '#2b2b2e']];
 export const OBRAS = ['Marinas', 'Paisajes', 'Abstractos', 'Naturaleza'];
 export const pintarC = k => bonito(HOGAR[k].v * .01);
-export const MASCOTAS = { perro: { n: 'Perro', v: 3000, c: ['Miel', 'Chocolate', 'Negro', 'Crema'] }, gato: { n: 'Gato', v: 2500, c: ['Naranja', 'Gris', 'Negro', 'Blanco'] } }, PELAJE = 300;
+export const MASCOTAS = { perro: { n: 'Perro', v: 6000, c: ['Miel', 'Chocolate', 'Negro', 'Crema'] }, gato: { n: 'Gato', v: 5000, c: ['Naranja', 'Gris', 'Negro', 'Blanco'] } }, PELAJE = 600;
 /** Lo que cuesta una noche de hotel, y lo que descansa */
-export const NOCHE = 90, DESC_HOTEL = 3;
+export const NOCHE = 140, DESC_HOTEL = 3;
 export const nivel = (h, k, s) => h?.c?.[k]?.n?.[s] || 0;
 /** De 0 a 1: qué tan completa está */
 export const completa = (h, k) => { const l = HOGAR[k].l; let a = 0, b = 0; for (const s of l) { b += NIV - (TRAE[s] || 0); a += nivel(h, k, s) - (TRAE[s] || 0); } return Math.max(0, Math.min(1, a / b)); };

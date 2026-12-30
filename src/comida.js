@@ -5,16 +5,16 @@ export const BAJA = 4, BIEN = 80, POCO = 25, MUY = 10;
 export const AGUANTA = 90000, REPONE = 60, CUENTA = 150;
 /** Qué se vende en cada lugar: seña, nombre, precio, cuánto llena y de qué forma se dibuja */
 export const MENU = {
-  tacos: { nom: 'Taquería El Compadre', l: [['taco', 'Taco al pastor', 18, 12, 'taco'], ['orden', 'Orden de cinco', 75, 45, 'taco'], ['torta', 'Torta ahogada', 90, 55, 'torta'], ['jamaica', 'Agua de jamaica', 25, 8, 'vaso']] },
-  nieve: { nom: 'Nevería', l: [['nieve', 'Nieve de limón', 30, 14, 'cono'], ['malteada', 'Malteada', 55, 28, 'vaso']] },
-  elote: { nom: 'Elotes y esquites', l: [['elote', 'Elote con todo', 30, 20, 'elote'], ['esquite', 'Esquite grande', 40, 27, 'vaso']] },
-  curva: { nom: 'La Curva', l: [['burger', 'Hamburguesa doble', 110, 60, 'torta'], ['papas', 'Papas con queso', 50, 25, 'vaso'], ['refresco', 'Refresco', 25, 8, 'vaso']] },
-  casa: { nom: 'Tu cocina', l: [['chilaquiles', 'Chilaquiles', 20, 45, 'plato'], ['pasta', 'Pasta con albóndigas', 35, 70, 'plato'], ['salmon', 'Salmón al horno', 70, 100, 'plato']] },
-  barra: { nom: 'Barra del casino', l: [['cafe', 'Café', 45, 10, 'taza'], ['limon', 'Limonada mineral', 60, 14, 'copa'], ['alitas', 'Alitas al chipotle', 140, 38, 'alitas'], ['club', 'Club sándwich', 180, 50, 'torta'], ['corte', 'Corte a la parrilla', 900, 85, 'plato'], ['langosta', 'Langosta del puerto', 5000, 100, 'plato']] },
+  tacos: { nom: 'Taquería El Compadre', l: [['taco', 'Taco al pastor', 25, 12, 'taco'], ['orden', 'Orden de cinco', 100, 45, 'taco'], ['torta', 'Torta ahogada', 120, 55, 'torta'], ['jamaica', 'Agua de jamaica', 30, 8, 'vaso']] },
+  nieve: { nom: 'Nevería', l: [['nieve', 'Nieve de limón', 40, 14, 'cono'], ['malteada', 'Malteada', 75, 28, 'vaso']] },
+  elote: { nom: 'Elotes y esquites', l: [['elote', 'Elote con todo', 40, 20, 'elote'], ['esquite', 'Esquite grande', 55, 27, 'vaso']] },
+  curva: { nom: 'La Curva', l: [['burger', 'Hamburguesa doble', 150, 60, 'torta'], ['papas', 'Papas con queso', 70, 25, 'vaso'], ['refresco', 'Refresco', 30, 8, 'vaso']] },
+  casa: { nom: 'Tu cocina', l: [['chilaquiles', 'Chilaquiles', 28, 45, 'plato'], ['pasta', 'Pasta con albóndigas', 50, 70, 'plato'], ['salmon', 'Salmón al horno', 95, 100, 'plato']] },
+  barra: { nom: 'Barra del casino', l: [['cafe', 'Café', 60, 10, 'taza'], ['limon', 'Limonada mineral', 80, 14, 'copa'], ['alitas', 'Alitas al chipotle', 190, 38, 'alitas'], ['club', 'Club sándwich', 240, 50, 'torta'], ['corte', 'Corte a la parrilla', 1200, 85, 'plato'], ['langosta', 'Langosta del puerto', 7500, 100, 'plato']] },
 };
 export const PLATOS = Object.fromEntries(Object.entries(MENU).flatMap(([l, m]) => m.l.map(([id, n, v, h, f]) => [id, { id, l, n, v, h, f }])));
 /** Lo más barato de la calle: a quien trae menos que esto y tiene hambre, le fían */
-export const BARATO = 18, FIADO = 30;
+export const BARATO = 25, FIADO = 30;
 export const hambre = j => Number.isFinite(j?.ha) ? j.ha : 100;
 export const limpiaH = c => ({ ha: typeof c?.ha === 'number' && Number.isFinite(c.ha) ? Math.min(100, Math.max(0, Math.round(c.ha * 10) / 10)) : 100 });
 /** Dónde se come cada cosa, y si se puede desde donde está la persona. En casa, cada platillo pide un nivel de cocina */

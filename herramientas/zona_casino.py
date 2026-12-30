@@ -1,10 +1,12 @@
 # Interior del Casino Mirador: pasillo al centro, mesas en pares, barra y sala a los lados, Crazy Time al fondo
 X0, X1, Z0, Z1, H = -18, 18, -27, 10, 6.2; SA = PL['SALON']; VA, VB = SA['van']; AR = SA['arco']; FO = PL['FORO']; ZP = -10.2
 suelo(X0, ZP, -3, Z1, 0, 'alfombra', '#7a2230'); suelo(3, ZP, X1, Z1, 0, 'alfombra', '#7a2230')
-suelo(-3, ZP, 3, Z1, 0, 'marmol'); suelo(X0, Z0, X1, ZP, 0, 'parquet')
-for x in (-3, 3): caja(x - .03, 0, ZP, x + .03, .006, Z1, 'laton', peso=.5)
-caja(X0, 0, ZP - .03, X1, .006, ZP + .03, 'laton', peso=.5)
-for i in range(8): z = 7.8 - i * 2.2; caja(-3, 0, z - .014, 3, .004, z + .014, 'laton', peso=.4)
+PA = -13.4 # hasta aquí llega el pasillo de mármol, frente a las butacas
+suelo(-3, PA, 3, Z1, 0, 'marmol'); suelo(X0, PA, -3, ZP, 0, 'alfombraZ'); suelo(3, PA, X1, ZP, 0, 'alfombraZ'); suelo(X0, Z0, X1, PA, 0, 'alfombraZ')
+for x in (-3, 3): caja(x - .03, 0, PA, x + .03, .006, Z1, 'laton', peso=.5)
+for a, b in ((X0, -3.03), (3.03, X1)): caja(a, 0, ZP - .03, b, .006, ZP + .03, 'laton', peso=.5)
+caja(-3.03, 0, PA - .06, 3.03, .006, PA, 'laton', peso=.5)
+for i in range(10): z = 7.8 - i * 2.2; caja(-3, 0, z - .014, 3, .004, z + .014, 'laton', peso=.4)
 # muros: zoclo, lambrín de nogal con tableros, tapiz, cornisa y pilastras con luz
 for d, (x, z, W) in {'S': (X0, Z0, 36), 'N': (X1, Z1, 36), 'E': (X0, Z1, 37), 'W': (X1, Z0, 37)}.items():
     f = Fren(x, z, d); pu = {'N': [(16.6, 19.4)], 'E': [(Z1 - VB, Z1 - VA)], 'W': [(VA - Z0, VB - Z0)]}.get(d, []); hv = 2.9 if d == 'N' else AR
@@ -25,14 +27,14 @@ for d, x, z, us in (('E', X0, Z1, [5]), ('W', X1, Z0, [15.4, 19.9]), ('N', X1, Z
 nx, nz = 8, 8; sx, sz = 36 / nx, 37 / nz; alto_ = H + .38
 for i in range(nx):
     for k in range(nz):
-        a, b = X0 + i * sx + .3, Z0 + k * sz + .3; c, d = a + sx - .6, b + sz - .6; techo(a - .2, b - .2, c + .2, d + .2, alto_, 'yeso', '#e8d4b4')
-        for (p, q, r, s) in ((a, b, c, b), (c, b, c, d), (c, d, a, d), (a, d, a, b)): L = math.hypot(r - p, s - q); cuad((p, H, q), ((r - p) / L, 0, (s - q) / L), (0, 1, 0), L, .2, 'yeso')
+        a, b = X0 + i * sx + .3, Z0 + k * sz + .3; c, d = a + sx - .6, b + sz - .6; techo(a - .2, b - .2, c + .2, d + .2, alto_, 'blanco', '#f3e4c6')
+        for (p, q, r, s) in ((a, b, c, b), (c, b, c, d), (c, d, a, d), (a, d, a, b)): L = math.hypot(r - p, s - q); cuad((p, H, q), ((r - p) / L, 0, (s - q) / L), (0, 1, 0), L, .2, 'blanco', '#f3e4c6')
         for q, dz in ((b + .02, .25), (d - .02, -.25)):
             if k > 0: luz((a + c) / 2, H + .24, q, 34, (1, .83, .64), tipo='AREA', tam=(c - a - .6, .05), dir=(0, 1, dz), viva=0)
         for (p, q, r, s) in ((a, b, c, b + .05), (a, d - .05, c, d)): caja(p, H + .17, q, r, H + .2, s, 'laton', peso=.4)
-for i in range(nx + 1): x = X0 + i * sx; techo(max(X0, x - .3), Z0, min(X1, x + .3), Z1, H, 'yeso')
+for i in range(nx + 1): x = X0 + i * sx; techo(max(X0, x - .3), Z0, min(X1, x + .3), Z1, H, 'nogal', '#c79a76')
 for i in range(nx):
-    for k in range(nz + 1): z = Z0 + k * sz; techo(X0 + i * sx + .3, max(Z0, z - .3), X0 + (i + 1) * sx - .3, min(Z1, z + .3), H, 'yeso')
+    for k in range(nz + 1): z = Z0 + k * sz; techo(X0 + i * sx + .3, max(Z0, z - .3), X0 + (i + 1) * sx - .3, min(Z1, z + .3), H, 'nogal', '#c79a76')
 # columnas de mármol
 for x in (-3.6, 3.6):
     for z in (6.9, -1.2, -9.6):
@@ -45,7 +47,7 @@ mesas()
 f = Fren(X0, -10.6, 'E'); U = 8.6; f.c(0, 0, 2.1, U, 1.06, 2.7, 'nogal'); f.c(-.12, 1.06, 1.98, U + .12, 1.12, 2.88, 'marmolN'); COL.append([X0, -10.6 - U, X0 + 2.78, -10.6, 1.1])
 for i in range(7): u = i * U / 7; f.c(u + .1, .2, 2.7, u + U / 7 - .1, .95, 2.72, 'nogal', '#efe0d4'); f.c(u + .19, .29, 2.72, u + U / 7 - .19, .86, 2.735, 'tapiz')
 tubo([f.p(0, .2, 2.88), f.p(U, .2, 2.88)], .022, 'laton')
-for i in range(6): u = .7 + i * 1.44; tubo([f.p(u - .5, .2, 2.7), f.p(u - .5, .2, 2.88)], .012, 'laton', n=6); a = f.p(u, 0, 3.3); pon('bar_chair_round_01', a[0], 0, a[2], -PI / 2, .95, meta=2600)
+for i in range(6): u = .7 + i * 1.44; tubo([f.p(u - .5, .2, 2.7), f.p(u - .5, .2, 2.88)], .012, 'laton', n=6); a = f.p(u, 0, 3.3); silla_j(a[0], a[2], -PI / 2, VINO)
 f.c(0, 0, 0, U, .95, .5, 'nogal'); f.c(-.05, .95, 0, U + .05, 1, .55, 'marmolN')
 for y in (1.42, 1.94, 2.46): f.c(.2, y, 0, U - .2, y + .035, .32, 'nogal'); f.c(.2, y + .035, .01, U - .2, y + .06, .04, 'e_dorado'); a = f.p(U / 2, y + .1, .1); luz(a[0], a[1], a[2], 34, (1, .66, .32), tipo='AREA', tam=(.04, U - .6), dir=(1, .6, 0), viva=0)
 VS = [.2, U / 3, 2 * U / 3, U - .2]
@@ -82,13 +84,12 @@ for i in range(11): x = CX + .1 + i * .215; tubo([(x, 1.05, CZ + .08), (x, 2.5, 
 caja(CX - .02, 2.5, CZ - .04, CX + .22, 3.05, Z1, 'nogal'); caja(CX - .02, 2.5, CZ - .04, X1, 3.05, CZ + .2, 'nogal'); caja(CX - .05, 2.46, CZ - .07, CX + .25, 2.5, Z1, 'laton'); caja(CX - .05, 3.05, CZ - .07, CX + .25, 3.1, Z1, 'laton')
 tubo([(CX + .1, 1.85, CZ + 1.55), (CX + .1, 1.85, CZ + 2.5)], .012, 'laton'); luz(17, 2.9, 8, 60, (1, .82, .6), .15); caja(17.6, 0, CZ + .5, X1, 2.1, 9.6, 'nogal')
 # salas: a la entrada y frente a la barra
-pon('sofa_02', -16.9, 0, 7.6, PI / 2, 1, True); pon('modern_arm_chair_01', -14.6, 0, 9, PI, 1, True); pon('modern_arm_chair_01', -14.6, 0, 6.7, 0, 1, True); pon('coffee_table_round_01', -15.2, 0, 7.9, 0, .9, True); pon('brass_vase_01', -15.2, .45, 7.9, 0, .8)
-for z in (-12.4, -16.6): pon('sofa_02', 17, 0, z, -PI / 2, 1, True); pon('coffee_table_round_01', 15.2, 0, z, 0, .9, True); pon('modern_arm_chair_01', 13.6, 0, z + .75, PI / 2 + .3, 1, True); pon('modern_arm_chair_01', 13.6, 0, z - .75, PI / 2 - .3, 1, True)
-pon('side_table_01', 17.3, 0, -14.5, 0, 1, True); pon('brass_vase_01', 15.2, .45, -12.4, 0, .8); pon('horse_statue_01', -17.3, .9, 4.4, 1.2, 1.6); caja(-17.75, 0, 4.0, -16.95, .9, 4.8, 'marmolN', col=True)
-for m_, x, z, e in (('potted_plant_01', -17.3, 9.3, 1.2), ('potted_plant_01', 17.3, 5, 1.1), ('potted_plant_02', -17.2, -9.9, 1.4), ('potted_plant_02', 17.2, -9.9, 1.4), ('potted_plant_01', -3.6, 9.4, 1.2), ('potted_plant_01', 3.6, 9.4, 1.2), ('potted_plant_01', -11, -9.6, 1.1), ('potted_plant_01', 11, -9.6, 1.1), ('potted_plant_02', 17.2, -18.9, 1.4)): pon(m_, x, 0, z, x, e, True, 7000)
-# mesas altas con veladora en la pista, para ver el show de pie
-for x, z in ((-6.2, -12.7), (6.2, -12.7), (-9.4, -14.6), (9.4, -14.6), (-3.2, -14.2), (3.2, -14.2)):
-    torno(x, 0, z, [(1e-3, 0), (.25, 0), (.25, .025), (.05, .05), (.028, .1), (.028, .98), (.09, 1.03), (.09, 1.04)], 'laton', n=20); torno(x, 1.04, z, [(1e-3, 0), (.33, 0), (.345, .015), (.33, .03), (1e-3, .03)], 'marmolN', n=36); torno(x, 1.07, z, [(1e-3, 0), (.045, 0), (.052, .04), (.045, .1), (.03, .11)], 'e_lampara', n=14); luz(x, 1.35, z, 12, (1, .62, .3), .05); COL.append([x - .28, z - .28, x + .28, z + .28, 1.1])
+sofa_c(-17.05, 7.6, PI / 2); butaca(-14.6, 9, PI, VERDE, True); butaca(-14.6, 6.4, 0, VERDE, True); mesita(-15.2, 7.7, .46, .42); pon('brass_vase_01', -15.2, .42, 7.7, 0, .62)
+for z in (-12.6, -16.8): sofa_c(17.05, z, -PI / 2, 2.3, VINO); mesita(15.3, z, .46, .42); butaca(13.7, z + .8, PI / 2 + .3, VINO, True); butaca(13.7, z - .8, PI / 2 - .3, VINO, True)
+mesita(17.3, -14.7, .26, .55); lamparita(17.3, -14.7, .55); pon('brass_vase_01', 15.3, .42, -12.6, 0, .62); pon('horse_statue_01', -17.3, .9, 4.4, 1.2, 1.6); caja(-17.75, 0, 4.0, -16.95, .9, 4.8, 'marmolN', col=True)
+for mk_, x, z, e in (('potted_plant_01', -17.3, 9.3, 1.2), ('potted_plant_01', 17.3, 5, 1.1), ('potted_plant_02', -17.2, -9.9, 1.4), ('potted_plant_02', 17.2, -9.9, 1.4), ('potted_plant_01', -3.6, 9.4, 1.2), ('potted_plant_01', 3.6, 9.4, 1.2), ('potted_plant_01', -11, -9.6, 1.1), ('potted_plant_01', 11, -9.6, 1.1), ('potted_plant_02', 17.2, -18.9, 1.4)): pon(mk_, x, 0, z, x, e, True, 7000)
+# reservados: medias lunas que ven al escenario, fuera del paso
+for x, z in ((-6.3, -13.1), (6.3, -13.1), (-10.7, -16.4), (10.7, -16.4)): reservado(x, z, math.atan2(-x, -25 - z))
 # postes con cordón: entrada y fila del foro
 def fila(P):
     for x, z in P: torno(x, 0, z, [(.15, 0), (.15, .02), (.03, .05), (.024, .1), (.024, .9), (.04, .93), (.045, .97), (.001, 1.01)], 'laton', n=16); COL.append([x - .08, z - .08, x + .08, z + .08, 1])
@@ -114,7 +115,9 @@ for R0, dz in ((2.62, .9), (3.05, .55)):
 for s in (-1, 1): pon('potted_plant_02', s * 6.7, .34, -25.4, s, 1.5, False, 7000)
 for x in (-5.5, -2, 2, 5.5): luz(x, H - .5, -20.6, 230, (1, .9, .78), .12, 'SPOT', 1.0, (-x * .09, -.58, -.76), viva=.4)
 for x, c in ((-6.5, (.4, 1, .75)), (6.5, (1, .35, .65)), (-13, (.4, 1, .75)), (13, (1, .35, .65))): luz(x, H - .4, -20.4 if abs(x) > 10 else -22.6, 150, c, .2, 'SPOT', 1.3, (0, -.6, -.7), viva=.12)
-for (sx_, sz_, g) in FO['as']: pon('bar_chair_round_01', sx_, 0, sz_, g, .92, meta=2600)
+for (sx_, sz_, g) in FO['as']: butaca(sx_, sz_, g); COL.append([sx_ - .3, sz_ - .3, sx_ + .3, sz_ + .3, .75])
+for q0, q1 in ((0, 1), (3, 4), (5, 6), (7, 8), (9, 10), (10, 11)): a, b = FO['as'][q0], FO['as'][q1]; mesita((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .17, .5, False)
+for x in (-7.5, 0, 7.5): luz(x, 5.6, -16.6, 330, (1, .84, .66), .5)
 COL += [[X0 - .3, Z0 - 1, X0 + .12, VA, 6], [X0 - .3, VB, X0 + .12, Z1 + 1, 6], [X1 - .12, Z0 - 1, X1 + .3, VA, 6], [X1 - .12, VB, X1 + .3, Z1 + 1, 6], [X0, Z0 - 1, X1, Z0 + .3, 6], [X0, Z1 - .12, X1, Z1 + 1, 6]]
 # salones a los lados: póker al poniente, Dragón Tigre y Dados al oriente
 def salon(s):
@@ -140,19 +143,19 @@ def salon(s):
     nx, nz = 3, 3; sx, sz = W / nx, L / nz
     for i in range(nx):
         for k in range(nz):
-            a, b = A + i * sx + .28, c0 + k * sz + .28; c, e = a + sx - .56, b + sz - .56; techo(a - .2, b - .2, c + .2, e + .2, h + .34, 'yeso', '#e8d4b4')
-            for (p, q, r, t) in ((a, b, c, b), (c, b, c, e), (c, e, a, e), (a, e, a, b)): l_ = math.hypot(r - p, t - q); cuad((p, h, q), ((r - p) / l_, 0, (t - q) / l_), (0, 1, 0), l_, .2, 'yeso')
+            a, b = A + i * sx + .28, c0 + k * sz + .28; c, e = a + sx - .56, b + sz - .56; techo(a - .2, b - .2, c + .2, e + .2, h + .34, 'blanco', '#f3e4c6')
+            for (p, q, r, t) in ((a, b, c, b), (c, b, c, e), (c, e, a, e), (a, e, a, b)): l_ = math.hypot(r - p, t - q); cuad((p, h, q), ((r - p) / l_, 0, (t - q) / l_), (0, 1, 0), l_, .2, 'blanco', '#f3e4c6')
             for q, dz in ((b + .02, .25), (e - .02, -.25)): luz((a + c) / 2, h + .22, q, 40, (1, .83, .64), tipo='AREA', tam=(c - a - .6, .05), dir=(0, 1, dz), viva=0)
             for (p, q, r, t) in ((a, b, c, b + .05), (a, e - .05, c, e)): caja(p, h + .15, q, r, h + .18, t, 'laton', peso=.4)
-    for i in range(nx + 1): x = A + i * sx; techo(max(A, x - .28), c0, min(B, x + .28), c1, h, 'yeso')
+    for i in range(nx + 1): x = A + i * sx; techo(max(A, x - .28), c0, min(B, x + .28), c1, h, 'nogal', '#c79a76')
     for i in range(nx):
-        for k in range(nz + 1): z = c0 + k * sz; techo(A + i * sx + .28, max(c0, z - .28), A + (i + 1) * sx - .28, min(c1, z + .28), h, 'yeso')
+        for k in range(nz + 1): z = c0 + k * sz; techo(A + i * sx + .28, max(c0, z - .28), A + (i + 1) * sx - .28, min(c1, z + .28), h, 'nogal', '#c79a76')
     for z in (-6.6, -.9, 4.9): luz((A + B) / 2, 4.5, z, 210, (1, .83, .64), .4)
     o = s * 30.2
     for z in (-6.9, 5.2): pon('potted_plant_02', o, 0, z, 1, 1.35, True, 7000)
     pon('sofa_02', s * 30, 0, -.9, -s * PI / 2, 1, True); pon('coffee_table_round_01', s * 28.5, 0, -.9, 0, .8, True); pon('brass_vase_01', s * 28.5, .4, -.9, 0, .75)
     if s < 0:
-        for z in (-6.2, 4.4): pon('modern_arm_chair_01', -19.5, 0, z, PI / 2, 1, True)
+        for z in (-6.2, 4.4): butaca(-19.5, z, PI / 2, VINO, True)
     COL.extend([[A - .5, c0 - 1, B + .3, c0 + .12, 6], [A - .5, c1 - .12, B + .3, c1 + 1, 6], [min(s * (a1 + 1), s * (a1 - .12)), c0 - 1, max(s * (a1 + 1), s * (a1 - .12)), c1 + 1, 6]])
 salon(-1); salon(1)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[1].default_value = 0

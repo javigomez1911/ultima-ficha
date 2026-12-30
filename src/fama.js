@@ -9,7 +9,7 @@ export const rango = f => { let r = 1; while (r < RANGOS.length && (f || 0) >= R
 /** Rango que pide cada negocio, en el orden en que valen */
 export const PIDE = Object.fromEntries(Object.keys(NEG).map((k, i) => [k, i + 1]));
 const grada = (v, l) => { let r = 1; for (const [p, q] of l) if (v >= p) r = q; return r; };
-export const pideAuto = v => grada(v, [[1e5, 3], [6e5, 5], [3e6, 7], [2e7, 9]]), pideRopa = v => grada(v, [[1e4, 2], [5e4, 4], [2e5, 6], [1e6, 8]]);
+export const pideAuto = v => grada(v, [[1.5e5, 3], [9e5, 5], [5e6, 7], [3.5e7, 9]]), pideRopa = v => grada(v, [[1e4, 2], [5e4, 4], [2e5, 6], [1e6, 8]]);
 /** Quien ya tenía avance antes de que existiera la reputación empieza donde le toca: nadie pierde lo que abrió */
 export const deAntes = j => { let r = 1; for (const k in j?.neg || {}) if (PIDE[k]) r = Math.max(r, PIDE[k]); let s = 0; for (const k in j?.exp || {}) s += +j.exp[k] || 0; return Math.min(MAXF, Math.max(RANGOS[r - 1].n, Math.round(s * PUNTOS.turno))); };
 export const limpiaF = c => { const n = +c?.fa; return { fa: c?.fa !== undefined && Number.isFinite(n) ? Math.floor(Math.min(MAXF, Math.max(0, n))) : deAntes(c) }; };

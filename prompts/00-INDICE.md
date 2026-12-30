@@ -59,6 +59,11 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 53 | [La comanda de la taquería](53-comanda-de-la-taqueria.md) | El pedido del cliente sin rayas ni fondo oscuro |
 | 54 | [Tu casa: del departamento a la mansión](54-casas.md) | Cuatro propiedades, diez mejoras de tres niveles, mascotas y visitas |
 | 55 | [De noche, todos a dormir](55-dormir-juntos.md) | Todos se acuestan y sólo entonces amanece |
+| 56 | [La cámara nunca sale del cuarto](56-camara-en-casa.md) | En las casas la cámara se acerca antes de tocar techo o muros |
+| 57 | [Economía más dura](57-economia-mas-dura.md) | Negocios, casas, carros, ropa y comida más caros; meses para tenerlo todo |
+| 58 | [Un foro y unas salas que se vean de casino](58-foro-y-salones-de-casino.md) | Butacas y reservados frente a Crazy Time, sillas tapizadas, alfombra y tapiz nuevos |
+| 59 | [El marcador](59-marcador.md) | Fichas, dinero, hora y comida en un cuadro claro que dice lo que entra y sale |
+| 60 | [El menú: primero tu personaje](60-menu-y-personaje.md) | Personaje de cuerpo entero que se gira con el dedo, y nada encima |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

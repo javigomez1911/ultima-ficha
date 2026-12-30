@@ -20,7 +20,7 @@ const BASE = {
 const MO = { cl: [56, 1.02], mu: [42, .96], de: [66, 1.06], gt: [52, 1], su: [78, 1.1], hi: [86, 1.12], lu: [40, .94], ca: [46, .92], to: [44, .93], tr: [44, .88], el: [150, 1] };
 export { CLASES };
 /** Precio de venta. Entre más lujo, más se aleja: el primero sale de unos días de trabajo y el último, de meses de negocios */
-export const bonito = v => { const p = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; }, lujo = v => bonito(v * 2.8 * (v / 8000) ** .3);
+export const bonito = v => { const p = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; }, lujo = v => bonito(v * 3.6 * (v / 8000) ** .34);
 /** Los ochenta y dos, del más barato al más caro */
 export const AUTOS = Object.fromEntries([...Object.entries(BASE), ...NUEVOS.map(q => [q.id, { n: q.n, t: CLASES[q.cl], cl: q.cl, v: q.v, vm: q.vm, ac: q.ac, ag: q.ag, gi: MO[q.cl][1], mo: MO[q.cl][0], ...(q.pa && { pa: 1 }), ...(q.cl === 'el' && { el: 1 }), d: q.d }])].map(([k, a]) => [k, { ...a, v: lujo(a.v) }]).sort((a, b) => a[1].v - b[1].v));
 export const ORDEN = Object.keys(AUTOS), tinta = n => n % 16, rin = n => Math.floor(n / 16);

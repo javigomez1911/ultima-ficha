@@ -1,9 +1,9 @@
 // Los negocios del pueblo: ganan pesos cada segundo, también con el juego cerrado. No tocan nada del casino.
 /** costo: lo que vale comprarlo. gana: pesos por minuto en el nivel 1 */
 export const NEG = {
-  elote: { nom: 'Carrito de elotes', costo: 1200, gana: 1.5 }, nieve: { nom: 'Nevería Copo', costo: 8000, gana: 4 }, tacos: { nom: 'Taquería El Compadre', costo: 22000, gana: 10 },
-  autos: { nom: 'Autolavado La Espuma', costo: 55000, gana: 22 }, cajas: { nom: 'Paquetería Rápido', costo: 130000, gana: 46 }, taxi: { nom: 'Sitio Mirador', costo: 280000, gana: 90 },
-  luz: { nom: 'Eléctrica Don Volta', costo: 600000, gana: 175 }, pits: { nom: 'Taller Los Pits', costo: 1300000, gana: 340 }, pesca: { nom: 'El Anzuelo', costo: 2700000, gana: 640 }, hotel: { nom: 'Hotel Bahía', costo: 6000000, gana: 1300 } };
+  elote: { nom: 'Carrito de elotes', costo: 1200, gana: 1.5 }, nieve: { nom: 'Nevería Copo', costo: 10000, gana: 4 }, tacos: { nom: 'Taquería El Compadre', costo: 35000, gana: 10 },
+  autos: { nom: 'Autolavado La Espuma', costo: 100000, gana: 22 }, cajas: { nom: 'Paquetería Rápido', costo: 260000, gana: 46 }, taxi: { nom: 'Sitio Mirador', costo: 620000, gana: 90 },
+  luz: { nom: 'Eléctrica Don Volta', costo: 1500000, gana: 175 }, pits: { nom: 'Taller Los Pits', costo: 3500000, gana: 340 }, pesca: { nom: 'El Anzuelo', costo: 8000000, gana: 640 }, hotel: { nom: 'Hotel Bahía', costo: 19000000, gana: 1300 } };
 /** Nivel más alto, niveles por sucursal, cuánto multiplica cada sucursal nueva y minutos que dura el lleno después de un buen turno */
 export const NIVEL = 50, SUC = 10, POR = 2, LLENO = 30;
 /** Lo más que guarda la caja. Igual que en base/v6-imperio.sql */
