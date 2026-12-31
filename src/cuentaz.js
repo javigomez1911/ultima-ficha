@@ -9,7 +9,7 @@ const VISTAS = {
 };
 /** caja: el <dialog>. traes(): lo guardado sin cuenta. listo(): refresca el menú. mudada(): lo que había sin cuenta ya es de la cuenta */
 export function ventana(caja, { traes, listo, mudada }) {
-  const d = caja.firstElementChild, pie = caja.lastElementChild, $ = s => d.querySelector(s); pie.textContent = 'Cerrar'; pie.className = ''; caja.addEventListener('close', () => { pie.textContent = 'Entendido'; pie.className = 'oro'; d.replaceChildren(); listo(); }, { once: true });
+  const d = caja.firstElementChild, $ = s => d.querySelector(s); caja.addEventListener('close', () => { d.replaceChildren(); listo(); }, { once: true });
   const abre = v => (v === 'mia' ? mia() : forma(v));
   const boton = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; return b; };
   function forma(v) {
@@ -22,8 +22,8 @@ export function ventana(caja, { traes, listo, mudada }) {
     };
   }
   function codigo(k) {
-    d.innerHTML = '<h2>Guarda este código</h2><p>Es la única forma de recuperar tu cuenta si olvidas la contraseña. No se vuelve a mostrar.</p><p class="cod"></p><p class="fila"></p>'; $('.cod').textContent = k; pie.textContent = 'Ya lo guardé'; pie.className = 'oro'; if (!caja.open) caja.showModal();
-    const b = boton('Copiar código', async () => { try { await navigator.clipboard.writeText(k); b.textContent = 'Copiado'; } catch { getSelection().selectAllChildren($('.cod')); b.textContent = 'Selecciónalo y cópialo'; } }); $('.fila').append(b); nube.abre().then(listo);
+    d.innerHTML = '<h2>Guarda este código</h2><p>Es la única forma de recuperar tu cuenta si olvidas la contraseña. No se vuelve a mostrar.</p><p class="cod"></p><p class="fila"></p>'; $('.cod').textContent = k; if (!caja.open) caja.showModal();
+    const b = boton('Copiar código', async () => { try { await navigator.clipboard.writeText(k); b.textContent = 'Copiado'; } catch { getSelection().selectAllChildren($('.cod')); b.textContent = 'Selecciónalo y cópialo'; } }); const ya = boton('Ya lo guardé', () => caja.close()); ya.className = 'oro'; $('.fila').append(b, ya); nube.abre().then(listo);
   }
   function mia() {
     d.innerHTML = '<h2></h2><p>Tus fichas se guardan en tu cuenta. Entra con el mismo usuario en otro aparato para seguir ahí.</p><p class="mal" role="alert"></p><p class="fila"></p>'; $('h2').textContent = nube.usuario;

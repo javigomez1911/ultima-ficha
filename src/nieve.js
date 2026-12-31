@@ -49,6 +49,6 @@ export class Nieve extends Turno {
     { const p = this.p, dx = .34 - p.position.x, zz = Math.abs(dx) > .4 ? 6.9 : 7.55, dz = zz - p.position.z, d = Math.hypot(dx, dz); if (d > .03) { const v = Math.min(d, dt * 2.3); p.position.x += dx / d * v; p.position.z += dz / d * v; p.rotation.y = gira(p.rotation.y, Math.atan2(dx, dz), amort(10, dt)); } else { p.rotation.y = gira(p.rotation.y, 0, amort(8, dt)); if (p.a.n === 'camina' || p.acabo) p.pon(p.quieto_); } p.tic(dt); }
     this.van = this.van.filter(p => { p.position.x += dt * 2.2; p.position.z = mez(p.position.z, 6.7, amort(3, dt)); p.rotation.y = gira(p.rotation.y, PI / 2, amort(8, dt)); p.tic(dt); if (p.position.x > 3) { p.suelta(); return false; } return true; });
   }
-  quita() { this.ch?.dispose(); this.p.suelta(); for (const p of this.van) p.suelta(); this.w.LT.intensity = 0; this.g.removeFromParent(); }
+  quita() { this.ch?.dispose(); this.p.suelta(); for (const p of this.van) p.suelta(); this.w.LT.intensity = 0; this.gc.map.dispose(); this.gc.dispose(); tira3(this.g); }
 }
 const P = V(), OB = new T.Object3D(), EY = V(0, 1, 0), CO = new T.Color();

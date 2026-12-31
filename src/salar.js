@@ -2,7 +2,7 @@
 import { LISTA, PAREJO, abierta, tiempoDe, minimo, rival, limpiaRec } from './arrancon.js'; import { AUTOS } from './garaje.js'; import { paga, dinero } from './pago.js'; import { azar } from './reglas.js'; import { hambre } from './comida.js'; import { levanta } from './servicio.js';
 /** Milisegundos: para contestar un reto, para llegar a la línea, entre que están listos y el primer foco, entre focos, para terminar y para ver el resultado */
 export const TA = { reto: 25000, llega: 26000, junta: 2600, foco: 500, corre: 26000, fin: 9000 };
-const num = v => Math.floor(v).toLocaleString('es-MX'), CERRADO = 'La Recta abre de 7 de la noche a 2:24. De día puedes practicar.';
+const num = v => Math.floor(v).toLocaleString('es-MX'), CERRADO = 'La Recta abre de 7 de la noche a 2:30. De día puedes practicar.';
 export const SalaR = {
   /** ¿Está corriendo o a punto? Un reto sin contestar no amarra a nadie */
   correA(id) { const r = this.ar; return !!r && r.es !== 'reto' && r.es !== 'fin' && r.q.includes(id); },

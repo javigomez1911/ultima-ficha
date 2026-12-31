@@ -1,0 +1,6 @@
+// Fotos fijas de los mismos rincones para comparar antes y después de un cambio de dibujo. node pruebas/igual.mjs <nombre>; con dos nombres, compara
+import { abre, pagina, foto } from './nav.mjs'; const n = process.argv[2], b = await abre(), p = await pagina(b, 'Igu', { vp: { width: 1000, height: 562 }, toque: true });
+await p.evaluate(() => document.querySelector('#solo').click()); await p.waitForFunction(() => UF.modo === 'juego'); await p.waitForTimeout(1500); await p.evaluate(() => { UF.w.fija = true; document.head.insertAdjacentHTML('beforeend', '<style>body>*:not(canvas):not(#c){opacity:0!important}</style>'); });
+const L = [[0, 30, 0, 'p'], [0, 0, 1.57, 'p'], [0, 0, -1.57, 'p'], [0, 0, 3.1, 'p'], [-30, 3, .8, 'p'], [30, -3, 2.4, 'p'], [0, 0, 0, 'c'], [0, 4, 3.1, 'c']]; let z = 'p';
+for (const [i, [x, zz, y, k]] of L.entries()) { if (k !== z) { z = k; await p.evaluate(() => UF.sala.accion({ a: 'lugar', l: 'casino' })); await p.waitForTimeout(2800); } await p.evaluate(([x, z, y]) => { const P = UF.sala.P; P.s0 += ((12 - P.hora() + 24) % 24) * 180; P.marca('J'); Object.assign(UF.Y, { x, z, yaw: y }); }, [x, zz, y]); await p.waitForTimeout(1500); await foto(p, `ig-${n}-${i}`); }
+await b.close();

@@ -32,7 +32,7 @@ class Otro {
 }
 /** Los pasajeros. d: lo que dicen al subir; m: el medidor */
 export const TIPOS = {
-  prisa: { t: 'Va tarde', d: ['¡Písele, que ya empezó el torneo!', '¡Voy tardísimo, no me falle!', '¡Mi cita es en un minuto!'], m: 'Tiempo', f: '¡Llegamos a tiempo!' },
+  prisa: { t: 'Tiene prisa', d: ['¡Písele, que ya empezó el torneo!', '¡Voy tardísimo, no me falle!', '¡Mi cita es en un minuto!'], m: 'Tiempo', f: '¡Llegamos a tiempo!' },
   suave: { t: 'Va mareado', d: ['Despacito, que acabo de comer', 'Suavecito en las curvas, por favor', 'Traigo un pastel en las piernas'], m: 'Calma', f: 'Ni lo sentí' },
   emocion: { t: 'Quiere emoción', d: ['¡Derrape tantito, ande!', '¡A ver qué trae este vocho!', '¡Como en las películas!'], m: 'Emoción', f: '¡Otra vuelta!' },
   parada: { t: 'Con parada', d: ['Primero paso por unos tacos', 'Recogemos algo y seguimos', 'Una paradita rápida y ya'], m: 'Tiempo', f: 'Qué paciencia, gracias' },
@@ -42,7 +42,7 @@ export class Taxi extends Turno {
   mando = 'auto';
   constructor(w, i, h, niv = 0) {
     super(); this.turno(h, niv, 150, 90); this.w = w; const [x, z] = PUEBLO.taxi.co; this.tr = []; this.gol = 0; this.n = 0; this.pa = 0; this.bol = []; this.ult = ''; this.rz = new Map();
-    const m = this.m = new Manejo(w, 'vocho', 6, [x + i * 5, z, -PI / 2], { de: 'taxi' + i, son: (n, v) => { h.son(n, v); if (n === 'golpe') this.golpe(); }, nivel: h.nivel, aviso: () => { }, vuelta() { }, record: () => 0, gente: () => h.gente?.() || [], carros: () => [...this.tr.map(o => [o.x, o.z, o.g]), ...(h.carros?.() || [])] }); m.A = { ...AUTOS.vocho, vm: 16.5, ac: 7.4, ag: 5.8 }; m.a.g.add(letreroTaxi());
+    const m = this.m = new Manejo(w, 'vocho', 6, [x + i * 5, z, -PI / 2], { de: 'taxi' + i, son: (n, v) => { h.son(n, v); if (n === 'golpe') this.golpe(); }, nivel: h.nivel, aviso: () => { }, vuelta() { }, record: () => 0, gente: () => h.gente?.() || [], carros: () => [...this.tr.map(o => [o.x, o.z, o.g]), ...(h.carros?.() || [])] }); m.A = { ...AUTOS.vocho, vm: 16.5, ac: 7.4, ag: 5.8 }; m.a.g.add(this.let_ = letreroTaxi());
     this.fl = flecha(); this.f2 = flecha(); this.f2.scale.setScalar(.95); this.ma = marca(2.3); this.ru = new Rumbo(w.Z.pueblo.g); w.Z.pueblo.g.add(this.fl, this.f2, this.ma); this.pos = [...LUG.map(([n, a, b]) => ({ n, x: a, z: b })), ...PUERTAS.map(p => { const r = p.calle === 'Calle Mirador'; return { n: `${p.calle} ${p.num}`, x: r ? lim(p.p[0], -53.5, 53.5) : Math.sign(p.p[0]) * 2.4, z: r ? Math.sign(p.p[1]) * 3.9 : p.p[1] }; })].map(p => this.despeja(p)); this.pide();
     const s0 = enVia(this.x, this.z); [['sedan', 3], ['pickup', 8], ['familiar', 4], ['vocho', 5]].forEach(([k, n], q) => setTimeout(() => { if (!this.muerto) this.tr.push(new Otro(w, k, n, (s0 + 30 + q * LV / 4.3) % LV)); }, 500 + q * 900));
   }
@@ -95,5 +95,5 @@ export class Taxi extends Turno {
   llega() { const p = V(this.x, 2.4, this.z), u = this.me; this.h.son('campana'); this.hizo('viaje'); if (u > .7) this.hizo('feliz'); if (this.k === 'emocion' ? u > .3 : u > .35) this.gana(this.prop, p, u > .8 ? this.T.f : 'Gracias'); else { this.combo = 0; this.premia('Bueno, llegamos', this.prop, p, ''); } this.pide(); }
   /** Pasar rozando a otro carro, rápido y sin tocarlo, da propina */
   roza() { const M = this.m; for (const o of this.tr) { const dx = o.x - M.x, dz = o.z - M.z, f = dx * Math.sin(M.gi) + dz * Math.cos(M.gi), l = Math.abs(dx * Math.cos(M.gi) - dz * Math.sin(M.gi)), r = this.rz.get(o); if (Math.abs(f) < 2.2 && l < 2.75 && Math.abs(M.v) > 8.5) { if (!r) this.rz.set(o, { g: this.gol, t: this.t }); } else if (r) { this.rz.delete(o); if (this.gol === r.g && this.t - (this.tz || -9) > 1.4) { this.tz = this.t; if (this.con && this.k === 'emocion') this.me = lim(this.me + .2); if (this.con && this.k === 'suave') continue; this.hizo('roce'); this.gana(3, V(M.x, 2.3, M.z), '¡Rozando!'); } } } }
-  quita() { this.muerto = true; this.m.quita(); for (const o of this.tr) o.a.quita(); this.tr = []; this.q?.suelta(); this.ru.quita(); for (const o of [this.fl, this.f2, this.ma]) o.removeFromParent(); }
+  quita() { this.muerto = true; this.m.quita(); for (const o of this.tr) o.a.quita(); this.tr = []; this.q?.suelta(); this.ru.quita(); for (const o of [this.let_, this.fl, this.f2, this.ma]) { o.removeFromParent(); o.traverse(m => { m.geometry?.dispose(); for (const q of [m.material].flat()) { q?.map?.dispose(); q?.dispose(); } }); } }
 }

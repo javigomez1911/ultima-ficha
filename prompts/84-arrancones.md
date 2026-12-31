@@ -12,7 +12,7 @@ Una pista de arrancones de verdad junto al circuito de La Costera: dos carriles,
 - Cada acierto se ve y se oye: «¡Perfecto!», «Temprano», «Tarde», «Patinaste».
 
 ## Reglas
-1. Abre de 7 de la noche a 2:24. Practicar se puede siempre.
+1. Abre de 7 de la noche a 2:30. Practicar se puede siempre.
 2. Reto entre amigos desde La Recta o desde Amigos, estén donde estén en el pueblo: apuesta de $0 a lo que traiga quien trae menos. Los dos ponen lo mismo y el que gana se lleva todo. Es dinero, nunca fichas.
 3. Dos formas: **Con sus carros** (cada quien con el suyo, el mejor carro corre más) y **Parejos** (los dos carros corren igual, gana el chofer). Quien no tiene carro corre con uno prestado, siempre parejo.
 4. Salir antes del verde es salida en falso: pierde quien se adelantó. Si los dos se adelantan, se regresa la apuesta. Empate exacto, también.

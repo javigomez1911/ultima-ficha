@@ -16,17 +16,20 @@ const CIE = `uniform sampler2D uA, uB, uN; uniform vec4 uM; uniform vec3 uNc;
 vec3 cie(vec3 d){ vec2 u = vec2(atan(d.z, d.x)*.15915494+.5, asin(clamp(d.y,-1.,1.))*.31830989+.5); vec3 a = mix(texture2D(uA,u).rgb*uM.y, texture2D(uB,u).rgb*uM.z, uM.x); return mix(a, texture2D(uN,u).rgb*uNc, uM.w); }`;
 const v3 = () => ({ value: new T.Vector3() }), rampa = (x, a, b) => sua((x - a) / (b - a)), num = x => ({ value: x });
 /** Números que comparten todos los materiales del pueblo */
-export const U = { cie: v3(), alto: v3(), bajo: v3(), lam: { value: new T.Vector2(1, 1) }, moj: num(0), t: num(0) };
+export const U = { cie: v3(), alto: v3(), bajo: v3(), lam: { value: new T.Vector2(1, 1) }, moj: num(0), t: num(0), faro: { value: new T.Vector4(0, 0, 0, 0) }, fdir: { value: new T.Vector3(0, 0, 1) } };
+/** Los faros de tu carro alumbran de verdad la calle y las fachadas. k: 0 apagados, 1 encendidos; de día no se notan */
+export function alumbra(x, y, z, g, k = 1) { U.faro.value.set(x + Math.sin(g) * .4, y, z + Math.cos(g) * .4, k); U.fdir.value.set(Math.sin(g) * .997, -.075, Math.cos(g) * .997); }
 export const cielos = { uA: num(null), uB: num(null), uN: num(null), uM: { value: new T.Vector4(0, .62, .62, 0) }, uNc: v3() };
 export { CIE };
 /** Lo que se agrega al sombreado de lo horneado: lámparas, cielo y sol, y el piso mojado */
 export const GLSL = {
-  cab: 'uniform vec3 uCie, uAlto, uBajo; uniform vec2 uLam; uniform float uMoj, uT_;',
+  cab: 'uniform vec3 uCie, uAlto, uBajo; uniform vec2 uLam; uniform float uMoj, uT_; uniform vec4 uFaro; uniform vec3 uFdir;',
   luz: d => `vec3 di_ = ${d}; di_ *= di_*${TOPE.toFixed(2)}; float ab_ = smoothstep(.04, .3, di_.r); hl_ = hl_*mix(uLam.x, uLam.y, ab_) + di_.r*uCie + di_.g*uAlto + di_.b*uBajo;
+if (uFaro.w > .02) { vec3 fw_ = (vec4(-vViewPosition, 0.)*viewMatrix).xyz + cameraPosition - uFaro.xyz; float fd_ = length(fw_); if (fd_ < 46.) { fw_ /= fd_; vec3 fn_ = inverseTransformDirection(normal, viewMatrix); float fc_ = smoothstep(.80, .985, dot(fw_, uFdir))*smoothstep(.6, 3.2, fd_)*(1. - smoothstep(26., 46., fd_)); hl_ += vec3(1., .88, .68)*uFaro.w*fc_*mix(.7 + 1.7*max(0., -dot(fn_, fw_)), 11., smoothstep(.7, .95, fn_.y))/(1. + fd_*fd_*.012); } }
 if (uMoj > .002) { vec3 wn_ = inverseTransformDirection(nonPerturbedNormal, viewMatrix); float su_ = uMoj*smoothstep(.75, .97, wn_.y)*smoothstep(.12, .45, di_.r); if (su_ > .002) { vec2 wp_ = ((vec4(-vViewPosition, 0.)*viewMatrix).xyz + cameraPosition).xz;
 float ch_ = sin(wp_.x*.83+sin(wp_.y*.61)*1.3)*sin(wp_.y*.74+sin(wp_.x*.47)*1.7)*.5+.5; ch_ = smoothstep(.5, .82, ch_ + .12*sin(wp_.x*2.9)*sin(wp_.y*3.3))*su_; { float os_ = 1. - .5*su_ - .12*ch_; material.diffuseColor *= os_; material.diffuseContribution *= os_; } material.roughness = mix(material.roughness, mix(.34, .05, ch_), su_); geometryNormal = normalize(mix(normal, nonPerturbedNormal, max(ch_, su_*.45))); rl_ = mix(rl_, 1., ch_); mo_ = su_*(.45 + .75*ch_); } }`,
 };
-export const pide = s => Object.assign(s.uniforms, { uCie: U.cie, uAlto: U.alto, uBajo: U.bajo, uLam: U.lam, uMoj: U.moj, uT_: U.t });
+export const pide = s => Object.assign(s.uniforms, { uCie: U.cie, uAlto: U.alto, uBajo: U.bajo, uLam: U.lam, uMoj: U.moj, uT_: U.t, uFaro: U.faro, uFdir: U.fdir });
 /** ¿Llueve en esta franja? Siempre igual para todos */
 const dado = n => { let h = (n ^ 0x9e3779b9) >>> 0; h = Math.imul(h ^ h >>> 16, 0x45d9f3b); h = Math.imul(h ^ h >>> 16, 0x45d9f3b); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 /** Qué tan fuerte se oye la lluvia: en la calle y bajo un techo. Dentro del casino y de una casa no se oye */
