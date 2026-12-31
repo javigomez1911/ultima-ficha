@@ -97,6 +97,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 91 | [Las cartas siempre a la vista](91-cartas-siempre-a-la-vista.md) | Reparto con la hora real, mesa al día al volver al teléfono y Baccarat más de cerca |
 | 92 | [Objetivos del pueblo](92-objetivos-del-pueblo.md) | Nueve objetivos por día del pueblo, tres cofres, más metas y arrancones todo el día |
 | 93 | [Puente para datos celulares](93-puente-datos-celulares.md) | Entrar cuando la compañía celular bloquea la conexión directa |
+| 94 | [La Recta, una milla completa](94-recta-larga.md) | Pista de 720 metros, siete velocidades, botellas de nitro, arcos por cuarto de milla y tiempos nuevos |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

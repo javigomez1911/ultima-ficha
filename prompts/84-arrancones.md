@@ -1,13 +1,13 @@
 # 84. Arrancones de noche en La Recta
 
 ## Qué es
-Una pista de arrancones de verdad junto al circuito de La Costera: dos carriles, 180 metros que valen por un cuarto de milla, semáforo, caseta, gradas, arco de meta con tableros. A cualquier hora se corre con apuesta contra amigos o contra los ocho de La Lista. De día se puede practicar.
+Una pista de arrancones de verdad junto al circuito de La Costera: dos carriles, 720 metros que valen por una milla (ver 94), semáforo, caseta, gradas, arco de meta con tableros. A cualquier hora se corre con apuesta contra amigos o contra los ocho de La Lista. Practicar es gratis.
 
 ## Cómo se siente
 - Gana quien reacciona y mete los cambios a tiempo; el carro ayuda, pero no maneja solo. Nada se decide al azar dentro de la carrera.
 - Se juega con dos pulgares y nada más: dos botones grandes, uno en cada orilla. Nunca joystick: el carro va derecho solo.
 - Antes del verde: **Acelera** (derecha) sube las revoluciones, y hay que tenerlas en lo verde. **Salir** (izquierda) suelta el freno.
-- Después del verde: **Cambio** (izquierda) cuando la aguja entra a lo verde, y **Nitro** (derecha) una sola vez. En primera patina: conviene de segunda en adelante.
+- Después del verde: **Cambio** (izquierda) cuando la aguja entra a lo verde, y **Nitro** (derecha) mientras queden botellas. En primera patina: conviene de segunda en adelante.
 - Computadora: Espacio sale y cambia, W acelera y mete nitro.
 - Cada acierto se ve y se oye: «¡Perfecto!», «Temprano», «Tarde», «Patinaste».
 
@@ -23,8 +23,8 @@ Una pista de arrancones de verdad junto al circuito de La Costera: dos carriles,
 9. Quien reparte decide: verifica que el tiempo sea posible para ese carro, mueve el dinero y avisa a todos.
 
 ## Física (src/arrancon.js, sin pantalla, igual en todos los aparatos)
-- Todo se calcula en tiempo normalizado: una corrida perfecta dura exactamente lo que marca el carro, de 13.2 s el Vocho a 7.8 s el más caro.
-- Cinco cambios. La fuerza depende de las revoluciones: baja si vas ahogado, cero si topas el limitador.
+- Todo se calcula en tiempo normalizado: una corrida perfecta dura exactamente lo que marca el carro, de 30 s el Vocho a 18 s el más caro.
+- Siete velocidades. La fuerza depende de las revoluciones: baja si vas ahogado, cero si topas el limitador.
 - Cambio perfecto entre .90 y .985 de la aguja: casi no corta. Temprano: caes ahogado. Tarde: pierdes en el limitador.
 - Los rivales manejan con la misma física y las mismas reglas, con su propio error. Nunca hacen trampa.
 

@@ -1,34 +1,37 @@
-# La Recta: pista de arrancones detrás de la barda norte del circuito. Corre de poniente a oriente: salida, 180 metros y zona de frenado
+# La Recta: pista de arrancones detrás de la barda norte del circuito. Corre de poniente a oriente: salida, 720 metros con un arco cada 180 y zona de frenado
 AB = .13; tonos = lambda k: '#%02x%02x%02x' % ((int(max(0, min(255, 255 * k))),) * 3); exec(open('herramientas/plantas.py', encoding='utf-8').read())
-R_ = PL['RECTA']; X0, X1 = R_['x']; Z0, Z1 = R_['z']; SA, ME = R_['sal'], R_['meta']; CA = R_['car']; PX0, PZ0, PX1, PZ1 = R_['patio']; CX, CZ = R_['cas']; ZM = (CA[0] + CA[1]) / 2
+R_ = PL['RECTA']; X0, X1 = R_['x']; Z0, Z1 = R_['z']; SA, ME = R_['sal'], R_['meta']; CA = R_['car']; PX0, PZ0, PX1, PZ1 = R_['patio']; CX, CZ = R_['cas']; ZM = (CA[0] + CA[1]) / 2; E0 = X1 - 14  # hasta aquí llega el asfalto
 # --- suelos: pasto alrededor, un pelo arriba del que ya trae La Costera para que lo iluminen estos postes
-for i in range(15):
-    a = 50 + i * 20
+for a in range(50, int(X1) + 6, 20):
     for z0, z1 in ((-92, Z0), (Z1, -66.32)): suelo(a, z0, a + 20, z1, .012, 'pasto')
 suelo(50, Z0, X0, Z1, .012, 'pasto')
-for a in range(256, 436, 20):
+for a in range(256, int(X1) + 96, 20):
     for z0, z1 in ((-100, -92), (-66.32, -40), (-40, -14)): suelo(a, z0, a + 20, z1, 0, 'pasto')
-for a in range(350, 430, 20): suelo(a, -92, a + 20, -66.32, .012, 'pasto')
+for a in range(56, int(X1) + 90, 20): suelo(a, -116, a + 20, -100, .004, 'pasto')  # hasta el pie de los cerros
+for a in (223, 239.5):
+    for z0, z1 in ((-66.32, -40), (-40, -14)): suelo(a, z0, a + 16.5, z1, .012, 'pasto')  # entre el circuito y lo nuevo, para que la luz de los postes no se corte
+for a in range(int(X1) + 10, int(X1) + 90, 20): suelo(a, -92, a + 20, -66.32, .012, 'pasto')
 # --- asfalto por tramos, para que la luz de cada poste se note
-n = 24
-for i in range(n): a = X0 + (330 - X0) * i / n; suelo(a, Z0, a + (330 - X0) / n, Z1, .03, 'asfalto')
+n = 74
+for i in range(n): a = X0 + (E0 - X0) * i / n; suelo(a, Z0, a + (E0 - X0) / n, Z1, .03, 'asfalto')
 for i in range(8):
     for k in range(3): suelo(PX0 + (PX1 - PX0) * i / 8, PZ0 + (PZ1 - PZ0) * k / 3, PX0 + (PX1 - PX0) * (i + 1) / 8, PZ0 + (PZ1 - PZ0) * (k + 1) / 3, .028, 'asfalto')
-suelo(330, Z0, X1, Z1, .03, 'arena' if 'arena' in MAT else 'concreto', '#d8c08c')
+suelo(E0, Z0, X1, Z1, .03, 'arena' if 'arena' in MAT else 'concreto', '#d8c08c')
 # hule quemado: cuatro bandas que se van borrando
 for c in CA:
     for s in (-.72, .72):
         for i in range(30):
             a = 78 + i * 7; q = 1 - i / 30; t = .5 + .3 * (i / 30) ** .8 if a >= SA - 4 else .46
             suelo(a, c + s - .24, a + 7, c + s + .24, .05, 'asfalto', tonos(min(.82, t)))
+        for i in range(29): a = 288 + i * (E0 - 290) / 29; suelo(a, c + s - .24, a + (E0 - 290) / 29, c + s + .24, .05, 'asfalto', tonos(.82 + .02 * (i % 3)))
 # pintura: orillas, centro, salida, sesenta pies, mitad y meta
 W_ = '#e6e3da'
 for z in (Z0 + .35, Z1 - .47):
-    for i in range(12): a = X0 + (330 - X0) * i / 12; suelo(a, z, a + (330 - X0) / 12, z + .12, .062, 'pintura', W_)
-for a in np.arange(SA + 8, 328, 6): suelo(a, ZM - .07, a + 3, ZM + .07, .062, 'pintura', '#e8b52a')
+    for i in range(36): a = X0 + (E0 - X0) * i / 36; suelo(a, z, a + (E0 - X0) / 36, z + .12, .062, 'pintura', W_)
+for a in np.arange(SA + 8, E0 - 2, 6): suelo(a, ZM - .07, a + 3, ZM + .07, .062, 'pintura', '#e8b52a')
 for c in CA:
     suelo(SA - .16, c - 1.9, SA + .16, c + 1.9, .064, 'pintura', W_); suelo(SA - 5.4, c - 1.9, SA - 5.28, c - .95, .064, 'pintura', W_); suelo(SA - 5.4, c + .95, SA - 5.28, c + 1.9, .064, 'pintura', W_)
-    for d in (18.3, 90): suelo(SA + d, c - 1.9, SA + d + .12, c + 1.9, .064, 'pintura', W_)
+    for d in (18.3, *[x - SA for x in R_['arcos']]): suelo(SA + d, c - 1.9, SA + d + (.12 if d < 20 else .3), c + 1.9, .064, 'pintura', W_)
 for r in range(4):
     for k in range(20): suelo(ME + r * .5, Z0 + k * .5, ME + r * .5 + .5, Z0 + k * .5 + .5, .064, 'pintura', W_ if (r + k) % 2 else '#15161a')
 # --- bardas bajas rojo y blanco, con hueco en el patio
@@ -43,9 +46,9 @@ for z in np.arange(Z0 + .2, Z1, 1.02):  # llantas al fondo y en la cabecera
         for k in range(3): torno(x, k * .27, z, [(.24, .02), (.42, .0), (.5, .05), (.52, .13), (.5, .22), (.42, .27), (.24, .25)], 'negro' if (int(z * 3) + k) % 3 else 'pintura', '#ffffff' if (int(z * 3) + k) % 3 else '#d8d5cc', n=12)
 COL.append([X1 - 1.2, Z0, X1, Z1, 1.2]); COL.append([X0, Z0, X0 + 1.15, Z1, 1.2])
 # --- postes altos, luz blanca de estadio
-for i, x in enumerate(np.arange(72, 340, 22)):
+for i, x in enumerate(np.arange(72, X1 - 4, 22)):
     z = Z0 - 1.5; tubo([(x, 0, z), (x, 8.6, z)], [.13, .08], 'hierro', n=10); torno(x, 0, z, [(.24, 0), (.24, .12), (.14, .5), (.12, .55)], 'hierro', n=10); tubo([(x, 8.5, z), (x, 8.75, z + 1.6)], .05, 'hierro', n=8); caja(x - .62, 8.66, z + 1.3, x + .62, 8.8, z + 1.9, 'hierro'); techo(x - .55, z + 1.36, x + .55, z + 1.84, 8.655, 'e_blanco')
-    luz(x, 8.5, z + 1.7, 8200 if x < 120 or abs(x - ME) < 24 else 5600, (.9, .95, 1), tipo='SPOT', tam=2.55, dir=(0, -1, .5), r=.3); LUC[-1][3] = 1150; COL.append([x - .18, z - .18, x + .18, z + .18, 8])
+    luz(x, 8.5, z + 1.7, 8200 if x < 120 or abs(x - ME) < 24 or min(abs(x - a) for a in R_['arcos']) < 12 else 5600, (.9, .95, 1), tipo='SPOT', tam=2.55, dir=(0, -1, .5), r=.3); LUC[-1][3] = 1150; COL.append([x - .18, z - .18, x + .18, z + .18, 8])
 # --- la caseta: abajo se apunta uno, arriba se ve toda la pista
 a, b, za, zb = CX - 2.6, CX + 2.6, -69.4, -66.5; ROJ, NEG, CRE = '#b2271f', '#23262b', '#f0e6d0'
 caja(a, 0, za, b, .16, zb, 'concreto'); caja(a, .16, za, a + .16, 2.9, zb, 'pared', CRE); caja(b - .16, .16, za, b, 2.9, zb, 'pared', CRE); caja(a, .16, zb - .16, b, 5.7, zb, 'pared', CRE); caja(a, .16, za, b, 1.08, za + .16, 'pintura', ROJ); caja(a - .1, 1.08, za - .28, b + .1, 1.16, za + .34, 'acero'); caja(a, 2.5, za, b, 2.9, za + .16, 'pintura', NEG)
@@ -99,17 +102,49 @@ def cono(x, z): caja(x - .19, .03, z - .19, x + .19, .06, z + .19, 'negro'); tor
 for x, z in ((71.7, -67), (71.7, -69.5), (71.7, -72), (80.3, -72.8), (88.8, -72.9), (65, -73.6)): cono(x, z)
 for x, z in ((87.6, -67.2), (88.4, -67.5), (65.0, -67.0), (65.7, -67.2)): torno(x, .03, z, [(.001, .88), (.29, .88), (.3, .86), (.3, .6), (.31, .58), (.3, .56), (.3, .32), (.31, .3), (.3, .28), (.3, 0)][::-1], 'lamina', '#2a5a86' if x > 80 else '#a83227', n=16); COL.append([x - .3, z - .3, x + .3, z + .3, .9])
 np_ = 0
-for x in range(56, 350, 13):
-    z = -89 + (x * 11 % 5) * .5; arbol(x, z, rg.uniform(5.4, 7.6), 0); np_ += 1
-for x in list(range(132, 262, 14)) + list(range(284, 340, 14)): arbol(x, -69.2 - (x * 5 % 3) * .5, rg.uniform(4.6, 5.8), 0)
+LIBRE = lambda x: all(abs(x - a) > 9 for a in (*R_['arcos'], ME)); VE = lambda x: all(not -21 < x - a[0] < 6 for a in R_['anun'])  # que ningún árbol tape un arco ni un anuncio
+for x in range(56, int(X1) + 6, 13):
+    if not VE(x): continue
+    z = -89 + (x * 11 % 5) * .5; np_ += 1
+    if x > 350 and (x // 13) % 9 in (2, 3, 4): palma(x, z + 1.5, rg.uniform(6.2, 8.4), 0)
+    elif x < 350 or (x // 13) % 9 != 7: arbol(x, z, rg.uniform(5.4, 7.6), 0)
+for x in [x for x in range(132, int(X1) - 4, 14) if (x < 258 or x > 282) and (x < 344 or LIBRE(x))]:
+    if x > 350 and (x // 14) % 7 in (0, 1): palma(x, -69.4, rg.uniform(5.8, 7.6), 0); continue
+    arbol(x, -69.2 - (x * 5 % 3) * .5, rg.uniform(4.6, 5.8), 0)
 for x in (90.4, 125): palma(x, -70.0, 6.2, 0)
 V, U, F = [], [], []
-for k in range(61):
-    q = 89 + k; x = 20 + 250 * q / 90; h = 8 + 7 * math.sin(q * .13) + 4 * math.sin(q * .31 + 1) + 1.6 * math.sin(q * .83); V += [(x, -.5, -104), (x, max(2, h), -122 - 6 * math.sin(q * .2)), (x, -.5, -150)]; U += [(x / 9, 0), (x / 9, 2), (x / 9, 4)]
-for k in range(60):
+# empieza antes de donde acaban los del circuito y no baja de siete metros: así no queda un claro por donde se vea el agua
+NC = int((X1 + 90 - 244) / 2.78)
+for k in range(NC + 1):
+    q = 81 + k; x = 20 + 250 * q / 90; h = 8 + 7 * math.sin(q * .13) + 4 * math.sin(q * .31 + 1) + 1.6 * math.sin(q * .83); V += [(x, .06, -103.8), (x, max(7, h + .2), -121.8 - 6 * math.sin(q * .2)), (x, -.5, -150)]; U += [(x / 9, 0), (x / 9, 2), (x / 9, 4)]
+for k in range(NC):
     for j in (0, 1): q = k * 3 + j; F.append((q, q + 3, q + 4, q + 1))
 malla('cerro', V, F, U, 'pasto', '#7d8a74')
-for i in range(26): z = -100 + i * 5; h = 4.5 + 2.2 * math.sin(i * .7) + 1.1 * math.sin(i * 1.9); arbol(372 + (i % 3) * 4, z, h + 2.5, 0)
+# lomas bajas del lado del mar, después del circuito
+V, U, F = [], [], []; NL = int((X1 + 90 - 300) / 6)
+for k in range(NL + 1):
+    x = 300 + k * 6; h = min(1, k / 9) * (4.2 + 2.2 * math.sin(k * .37) + 1.3 * math.sin(k * .91 + 2)); V += [(x, .06, -13), (x, h, -23 - 3 * math.sin(k * .3)), (x, max(.06, h * .35), -34 - 2 * math.sin(k * .5)), (x, .06, -44)]; U += [(x / 9, 0), (x / 9, 1.2), (x / 9, 2.4), (x / 9, 3.6)]
+for k in range(NL):
+    for j in range(3): q = k * 4 + j; F.append((q, q + 4, q + 5, q + 1))
+malla('loma', V, F, U, 'pasto', '#87937a')
+for i in range(26): z = -100 + i * 5; h = 4.5 + 2.2 * math.sin(i * .7) + 1.1 * math.sin(i * 1.9); arbol(X1 + 28 + (i % 3) * 4, z, h + 2.5, 0)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; t = w.node_tree; e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(os.path.abspath(PH + 'c/qwantani_dusk_2_puresky.hdr')); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0]); t.nodes['Background'].inputs[1].default_value = .17
-REJ = (50, -92, 350, -66)
+# --- un arco cada cuarto de milla y los anuncios de los negocios del pueblo. Lo escrito se pone en el juego
+for x in R_['arcos']:
+    for z in (Z0 - .9, Z1 + .9): tubo([(x, 0, z), (x, 7.7, z)], .13, 'acero', n=10); torno(x, 0, z, [(.3, 0), (.3, .3), (.2, .36), (.14, .4)], 'concreto', n=12); COL.append([x - .3, z - .3, x + .3, z + .3, 7])
+    for y in (6.2, 7.6): tubo([(x, y, Z0 - .9), (x, y, Z1 + .9)], .07, 'acero', n=8)
+    for i in range(12): z = Z0 - .9 + 11.8 * i / 12; tubo([(x, 6.2 if i % 2 else 7.6, z), (x, 7.6 if i % 2 else 6.2, z + 11.8 / 12)], .035, 'acero', n=6)
+    caja(x - .12, 5.95, ZM - 2.7, x + .12, 7.85, ZM + 2.7, 'pintura', '#14161a')
+    for z in (ZM - 1.6, ZM + 1.6): caja(x - 1.05, 7.95, z - .3, x - .75, 8.03, z + .3, 'hierro'); tubo([(x, 7.85, z), (x - .9, 8.03, z)], .025, 'hierro', n=5)
+    luz(x - 1.3, 7.2, ZM, 260, (1, .88, .68), tipo='AREA', tam=(.4, 4.6), dir=(1, -.1, 0), viva=0)
+for x, _ in R_['anun']:
+    z = Z0 - 5.2
+    for q in (-2.2, 2.2): tubo([(x + q * .5 + .1, 0, z + q * .87 - .05), (x + q * .5 + .1, 3.2, z + q * .87 - .05)], .1, 'hierro', n=8)
+    # girado sesenta grados: de frente a quien viene corriendo
+    u = np.array([.5, 0, .866]); P0 = np.array([x, 2.7, z]); NN = np.array([-.866, 0, .5])
+    q = [P0 + u * a + NN * b + np.array([0, y, 0]) for a, y, b in ((-3.3, 0, .06), (3.3, 0, .06), (3.3, 2.7, .06), (-3.3, 2.7, .06), (-3.3, 0, -.1), (3.3, 0, -.1), (3.3, 2.7, -.1), (-3.3, 2.7, -.1))]
+    malla('an', q, [(0, 1, 2, 3), (5, 4, 7, 6), (4, 5, 1, 0), (3, 2, 6, 7), (4, 0, 3, 7), (1, 5, 6, 2)], [(0, 0), (1, 0), (1, 1), (0, 1)] * 2, 'pintura', '#23262b', False)
+# lo de lejos se ve de pasada: gasta menos del mapa de luz. Y a donde nadie llega no hacen falta choques
+Q[:] = [(*q[:8], q[8] * (.6 if q[0][0] > 350 else 1)) for q in Q]; COL[:] = [c for c in COL if c[0] < 350 or not (c[3] < Z0 - .6 or c[1] > Z1 + .6)]
+REJ = (50, -92, int(X1) + 6, -66)
 EXTRA = dict(sillas=[[round(float(v), 3) for v in p] for p in SILLAS])

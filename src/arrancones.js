@@ -1,12 +1,16 @@
 // Los arrancones en pantalla: La Recta, el semáforo, tu carrera, la del rival y las ventanas para retar.
 import { T, PI, lim, mez, amort, lienzo, LIG } from './mundo.js'; import { Auto } from './manejo.js'; import { pon } from './letreros.js'; import { RECTA } from './planos.js'; import { AUTOS } from './garaje.js'; import { foto } from './agencia.js'; import { dinero } from './pago.js'; import { monto } from './panelp.js'; import { TA } from './salar.js';
-import { Motor, LISTA, LARGO, KMH, VERDE, LARGA, CAMBIOS, PAREJO, rival, enT, seg, tiempoDe } from './arrancon.js';
+import { Motor, LISTA, LARGO, KMH, PARCIAL, FRENA, NITRO, VERDE, LARGA, CAMBIOS, PAREJO, rival, enT, seg, tiempoDe } from './arrancon.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; }, num = n => Math.floor(n).toLocaleString('es-MX'), $ = q => document.querySelector(q), G0 = -128, G1 = 128, ang = u => G0 + (G1 - G0) * lim(u / 1.04);
 /** Un arco del tacómetro, de una revolución a otra */
 const arco = (a, b, r) => { const p = u => { const t = (ang(u) - 90) * PI / 180; return `${(100 + Math.cos(t) * r).toFixed(2)} ${(100 + Math.sin(t) * r).toFixed(2)}`; }; return `M${p(a)}A${r} ${r} 0 ${ang(b) - ang(a) > 180 ? 1 : 0} 1 ${p(b)}`; };
 /** Ventana con su X arriba a la izquierda, igual que todas las demás */
 function ventana(cl, t, sale) { $('.cob')?.remove(); const c = el('div', 'cob conx ' + cl), d = el('div'), h = el('h2', '', t), x = el('button', 'cie'); x.setAttribute('aria-label', 'Cerrar'); x.onclick = () => { c.remove(); sale?.(); }; h.prepend(x); d.append(h); c.append(d); document.body.append(c); return { c, d }; }
 const segs = (l, act, f) => { const s = el('div', 'seg'); s.setAttribute('role', 'radiogroup'); const pinta = k => { for (const b of s.children) { const si = b.dataset.k === String(k); b.classList.toggle('oro', si); b.setAttribute('aria-checked', si); } }; for (const [k, n] of l) { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'radio'); b.onclick = () => { pinta(k); f(k); }; s.append(b); } pinta(act); return s; };
+
+/** Los anuncios de la orilla: negocios del pueblo, para que se sienta la velocidad al pasarlos */
+const ANUN = [['Casino Mirador', 'Abierto toda la noche', '#7d1a2b', '#ffd98a', 'Chonburi'], ['Motores del Puerto', 'Tu próximo carro está aquí', '#17191c', '#e2b456', 'Racing Sans One'], ['Nevería Copo', 'Para después de la carrera', '#8c2742', '#ffe9d2', 'Racing Sans One']];
+const anuncio = (a, b, f, l, fu) => lienzo(1024, 410, (g, W, H) => { g.fillStyle = f; g.fillRect(0, 0, W, H); g.strokeStyle = l; g.lineWidth = 8; g.strokeRect(20, 20, W - 40, H - 40); pon(g, a, W / 2, H * .42, 132, fu, l, { an: W * .86 }); pon(g, b, W / 2, H * .73, 58, 'Letra', l, { an: W * .8 }); });
 
 /** Tu carrera. Se pone donde va el carro que manejas: por eso contesta a lo mismo que Manejo */
 class Corre {
@@ -16,10 +20,10 @@ class Corre {
   get L() { return this.a.c?.C.L || 2.2; }
   /* ---------- la pantalla ---------- */
   arma() {
-    const c = this.c = el('div'); c.id = 'arr'; c.innerHTML = `<button class="cie" aria-label="Salir de la carrera"></button><div class="sem" aria-hidden="true"><i></i><i></i><i></i><i class="v"></i></div><div class="via" hidden><u></u></div><p class="qua" role="status"></p><p class="dic" aria-live="assertive"></p>
+    const c = this.c = el('div'); c.id = 'arr'; c.innerHTML = `<button class="cie" aria-label="Salir de la carrera"></button><div class="sem" aria-hidden="true"><i></i><i></i><i></i><i class="v"></i></div><div class="via" hidden><u></u></div><p class="pcl" role="status"></p><p class="qua" role="status"></p><p class="dic" aria-live="assertive"></p>
 <div class="tac"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97" class="fo"/><path class="ri" d="${arco(0, 1.04, 84)}"/><path class="ro" d="${arco(.985, 1.04, 84)}"/><path class="ve" d=""/>${Array.from({ length: 9 }, (_, i) => { const t = (ang(i / 8) - 90) * PI / 180, p = r => `${(100 + Math.cos(t) * r).toFixed(1)}`, q = r => `${(100 + Math.sin(t) * r).toFixed(1)}`; return `<path class="ma" d="M${p(74)} ${q(74)}L${p(66)} ${q(66)}"/><text x="${p(56)}" y="${q(56)}">${i}</text>`; }).join('')}<g class="ag"><path d="M97.200 104 99 22h2l1.800 82z"/></g><circle cx="100" cy="100" r="8.500" class="ce"/></svg><div><b>N</b><span><em>0</em> km/h</span></div></div>
-<button class="abi"><b>Salir</b><small></small></button><button class="abd"><b>Acelera</b><small></small></button>`;
-    const q = s => c.querySelector(s); Object.assign(this, { qu: q('.qua'), di: q('.dic'), se: q('.sem'), via: q('.via'), agu: q('.ag'), ver: q('.ve'), mar: q('.tac b'), kmh: q('.tac em'), bi: q('.abi'), bd: q('.abd') }); if (!this.r.tactil) { q('.abi small').textContent = 'Espacio'; q('.abd small').textContent = 'W'; c.classList.add('tec'); }
+<button class="abi"><b>Salir</b><small></small></button><button class="abd"><b>Acelera</b><span class="nib" aria-hidden="true">${'<i></i>'.repeat(NITRO.max)}</span><small></small></button>`;
+    const q = s => c.querySelector(s); Object.assign(this, { qu: q('.qua'), di: q('.dic'), se: q('.sem'), via: q('.via'), agu: q('.ag'), ver: q('.ve'), mar: q('.tac b'), kmh: q('.tac em'), bi: q('.abi'), bd: q('.abd'), pa: q('.pcl'), bo: [...c.querySelectorAll('.nib i')] }); this.cu = 0; if (!this.r.tactil) { q('.abi small').textContent = 'Espacio'; q('.abd small').textContent = 'W'; c.classList.add('tec'); }
     const baja = (b, f, g) => { b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } b.classList.add('on'); f(); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { b.classList.remove('on'); g?.(); }; b.oncontextmenu = e => e.preventDefault(); };
     baja(this.bi, () => this.izq()); baja(this.bd, () => this.der(true), () => this.der(false)); q('.cie').onclick = () => this.r.pideSalir(); this.verde_(LARGA); this.pu = this.ar.q.map((id, i) => [id, i]); if (this.ar.li !== undefined) this.pu.push(['~r', 1]); for (const [id] of this.pu) { const p = el('i', id === this.yo ? 'yo' : ''); p.append(el('span', '', id === this.yo ? 'Tú' : this.r.nom(id, this.ar))); this.via.append(p); } this.vi = [...this.via.querySelectorAll('i')]; document.body.append(c); document.body.classList.add('enarr');
   }
@@ -29,17 +33,21 @@ class Corre {
   get t() { return this.r.reloj() - (this.ar.t0 ?? 1e15); }
   izq() {
     if (this.fin) return; if (!this.m.sa) {
-      if (this.ar.es !== 'corre') return; const q = this.m.sale(); this.rx = Math.round(this.t); this.t1 = performance.now(); this.te = 0; this.verde_(VERDE); this.bi.firstChild.textContent = 'Cambio'; this.bd.firstChild.textContent = 'Nitro'; this.c.classList.add('va'); if (this.rx < 0) { this.dice('Salida en falso', 'mal'); this.r.son('no'); } else { this.dice(q === 1 ? '¡Salida perfecta!' : q ? 'Patinaste' : 'Te faltó acelerar', q === 1 ? 'bien' : 'mal'); this.r.son(q === 1 ? 'bien' : 'rechina'); } this.r.son('arranca', .7); return;
+      if (this.ar.es !== 'corre') return; const q = this.m.sale(); this.rx = Math.round(this.t); this.t1 = performance.now(); this.te = 0; this.verde_(VERDE); this.bi.firstChild.textContent = 'Cambio'; this.bd.firstChild.textContent = 'Nitro'; this.c.classList.add('va'); if (this.rx < 0) { this.dice('Salida en falso', 'mal'); this.r.son('no'); } else { this.dice(q === 1 ? '¡Salida perfecta!' : q ? 'Patinaste' : 'Te faltó acelerar', q === 1 ? 'bien' : 'mal'); this.r.son(q === 1 ? 'bien' : 'rechina'); } this.r.son('arranca', .7); this.botellas(); return;
     }
-    const q = this.m.cambia(); if (q === null) return; this.r.son('cambio'); this.dice(q === 1 ? '¡Perfecto!' : q ? 'Tarde' : 'Temprano', q === 1 ? 'bien' : 'mal'); if (q === 1) this.r.son('bien', .7); if (this.m.g === CAMBIOS - 1) this.bi.disabled = true;
+    const ga = this.m.gan, q = this.m.cambia(); if (q === null) return; this.r.son('cambio'); this.botellas(); this.dice(this.m.gan > ga ? '¡Perfecto! +1 nitro' : q === 1 ? '¡Perfecto!' : q ? 'Tarde' : 'Temprano', q === 1 ? 'bien' : 'mal'); if (q === 1) this.r.son('bien', .7); if (this.m.g === CAMBIOS - 1) this.bi.disabled = true;
   }
-  der(on) { this.gas = on; if (!on || !this.m.sa || this.fin) return; const q = this.m.nitro(); if (q === null) return; this.bd.disabled = true; this.r.son('nitro'); if (q) { this.sac = .5; this.nt = performance.now(); } else this.dice('Patinaste: en segunda jala mejor', 'mal'); }
+  /** Las botellas que te quedan. Con el nitro prendido el botón espera a que se acabe */
+  botellas() { const m = this.m, n = m.sa ? m.bot : 0, k = n + (m.ni > 0 ? 'n' : ''); if (k === this.kb) return; this.kb = k; this.bo.forEach((e, i) => e.classList.toggle('on', i < n)); this.bd.disabled = m.sa && (!n || m.ni > 0); this.bd.setAttribute('aria-label', m.sa ? `Nitro: ${n} ${n === 1 ? 'botella' : 'botellas'}` : 'Acelera'); }
+  /** Al pasar cada arco: tu tiempo y cuánto le llevas al otro */
+  parcial(n) { const o = this.pu.find(([id]) => id !== this.yo), c = o && this.r.carros.get(o[0]), d = c ? this.m.x - c.x : 0, t = ['Un cuarto de milla', 'Media milla', 'Tres cuartos'][n - 1]; this.pa.textContent = `${t}: ${this.m.t.toFixed(2)} s${o ? d > .5 ? `. Vas adelante por ${Math.max(1, Math.round(d))} m` : d < -.5 ? `. Vas atrás por ${Math.max(1, Math.round(-d))} m` : '. Van parejos' : ''}`; this.pa.classList.remove('ve'); void this.pa.offsetWidth; this.pa.classList.add('ve'); this.r.son('foco'); }
+  der(on) { this.gas = on; if (!on || !this.m.sa || this.fin) return; const q = this.m.nitro(); if (q === null) return; this.botellas(); this.r.son('nitro'); if (q) { this.sac = .5; this.nt = performance.now(); } else this.dice('Patinaste: en segunda jala mejor', 'mal'); }
   tecla(k, on) { if (this.k_[k] === on) return; this.k_[k] = on; if (k === ' ' && on) this.izq(); if (k === 'w') this.der(on); }
   suelta() { this.k_ = {}; this.gas = false; } ejes() { }
   /* ---------- cada cuadro ---------- */
   tic(dt) {
-    const m = this.m, t = this.t; let ac = 0; this.oy *= Math.exp(-2 * dt); if (!m.sa) m.calienta(dt, this.gas && this.ar.es !== 'fin'); else if (!this.fin) { const e = (performance.now() - this.t1) / 1000, v0 = this.v; if (m.tic(e - this.te)) this.llega(); this.te = e; this.v = m.vel; ac = (this.v - v0) / Math.max(dt, .004); }
-    let x = m.x; if (this.fin) { const q = (performance.now() - this.t1) / 1000 - m.et, V = this.vf, D = V * V / 124, p = V / D, s = Math.min(q, p); x = LARGO + V * s - D * s * s / 2; this.v = Math.max(0, V - D * s); ac = this.v > 0 ? -D : 0; m.u = mez(m.u, .12 + this.v / V * .3, amort(3, dt)); }
+    const m = this.m, t = this.t; let ac = 0; this.oy *= Math.exp(-2 * dt); if (!m.sa) m.calienta(dt, this.gas && this.ar.es !== 'fin'); else if (!this.fin) { const e = (performance.now() - this.t1) / 1000, v0 = this.v; if (m.tic(e - this.te)) this.llega(); this.te = e; const cu = Math.floor(m.x / PARCIAL); if (cu > this.cu && cu < 4) this.parcial(this.cu = cu); this.botellas(); this.v = m.vel; ac = (this.v - v0) / Math.max(dt, .004); }
+    let x = m.x; if (this.fin) { const q = (performance.now() - this.t1) / 1000 - m.et, V = this.vf, D = V * V / 2 / FRENA, p = V / D, s = Math.min(q, p); x = LARGO + V * s - D * s * s / 2; this.v = Math.max(0, V - D * s); ac = this.v > 0 ? -D : 0; m.u = mez(m.u, .12 + this.v / V * .3, amort(3, dt)); }
     this.x = RECTA.sal - this.L + x; this.pon(); this.a.frena(!!this.fin && this.v > .2 || !m.sa); this.a.tic(dt, this.v + (m.pat > 0 ? 7 : 0), 0, ac, 0); this.focos(t); this.pinta(x);
     const mo = this.A.mo || 60; this.r.nivel('motor', .06 + m.u * .07, this.A.el ? mo + this.v * 7 : mo * (.85 + m.u * 1.95)); this.r.nivel('llanta', m.sa && !this.fin && (m.pat > 0 || m.t < .25) ? .12 : 0, 900); if (this.ar.es === 'corre' && !m.sa && t > TA.corre - 2500) this.r.deja();
   }
@@ -56,7 +64,7 @@ class Corre {
   red() { return [Math.round(this.r.reloj()), +(this.x + this.L - RECTA.sal).toFixed(2), +this.v.toFixed(2), +this.m.u.toFixed(2)]; }
   cam() {
     const n = this.nt && performance.now() - this.nt < 1500 ? 1 : 0, v = this.v; this.vu = mez(this.vu, n, .08); const q = this.i ? 1 : -1, cor = this.pu.length > 1 ? .75 : .2, d = 5.6 + this.L * 1.05 + v * .035, t = performance.now(); let sx = 0, sy = 0; if (this.sac > .02) { sx = Math.sin(t * .07) * this.sac * .07; sy = Math.sin(t * .09) * this.sac * .1; this.sac *= .92; }
-    return { p: new T.Vector3(this.x - d, 2.75 + v * .008 + sy, this.z + q * -cor + sx), o: new T.Vector3(this.x + 5, -.75, this.z + q * -cor * .55), f: 50 + Math.min(13, v * .26) + this.vu * 9 };
+    return { p: new T.Vector3(this.x - d, 2.75 + v * .008 + sy, this.z + q * -cor + sx), o: new T.Vector3(this.x + 5, -.75, this.z + q * -cor * .55), f: 50 + Math.min(16, v * .28) + this.vu * 9 };
   }
   /** deja: el carro se queda en el patio */
   quita(deja) { this.c.remove(); document.body.classList.remove('enarr'); if (!deja) this.a.quita(); this.r.nivel('motor', 0); this.r.nivel('llanta', 0); if (this.r.mia === this) this.r.mia = null; }
@@ -70,7 +78,9 @@ export class Recta {
     return this.va ||= (async () => {
       const w = this.w, z = await w.suma('recta'), c = (t, a, b, x, y, zz, g, k = .9) => { const m = w.cartel('pueblo', t, a, b, x, y, zz, g, k, false), q = m.material; q.polygonOffset = true; q.polygonOffsetFactor = -6; q.polygonOffsetUnits = -60; q.transparent = false; q.depthWrite = true; m.castShadow = false; return m; }, let_ = (t, W, H, s) => lienzo(W, H, g => { g.fillStyle = '#14161a'; g.fillRect(0, 0, W, H); pon(g, t, W / 2, H * .53, s, 'Racing Sans One', '#fff3d6', { an: W * .92 }); });
       const e = let_('LA RECTA', 1024, 150, 128); c(e, 7.3, 1.07, 76, 4.65, -65.97, 0); c(e, 7.3, 1.07, 76, 4.65, -66.36, PI); const [cx] = RECTA.cas; c(let_('ARRANCONES', 1024, 128, 104), 4.9, .6, cx, 3.42, -69.46, PI);
-      this.arb = lienzo(192, 492, () => { }); c(this.arb, .78, 2.0, RECTA.arbol - .14, 2.275, (RECTA.car[0] + RECTA.car[1]) / 2, -PI / 2, 1.5); this.tab = RECTA.car.map(q => { const t = lienzo(512, 200, () => { }); c(t, 4.3, 1.68, RECTA.meta - .35, 7.3, q, -PI / 2, 1.1); return t; }); this.pintaArbol(0); this.tablero(0); this.tablero(1); const D = w.Z.pueblo.D.col, i = D.indexOf(this.tranca); if (i >= 0) D.splice(i, 1); this.lista = true;
+      this.arb = lienzo(192, 492, () => { }); c(this.arb, .78, 2.0, RECTA.arbol - .14, 2.275, (RECTA.car[0] + RECTA.car[1]) / 2, -PI / 2, 1.5); this.tab = RECTA.car.map(q => { const t = lienzo(512, 200, () => { }); c(t, 4.3, 1.68, RECTA.meta - .35, 7.3, q, -PI / 2, 1.1); return t; }); this.pintaArbol(0); this.tablero(0); this.tablero(1);
+      ['1/4 DE MILLA', '1/2 MILLA', '3/4 DE MILLA'].forEach((t, i) => c(let_(t, 768, 256, 150), 5.2, 1.73, RECTA.arcos[i] - .14, 6.9, (RECTA.car[0] + RECTA.car[1]) / 2, -PI / 2, 1.2)); const an = ANUN.map(q => anuncio(...q)); for (const [x, k] of RECTA.anun) c(an[k], 6.5, 2.6, x - .061 * .866 - .02, 4.05, RECTA.z[0] - 5.2 + .061 * .5 + .012, -PI / 3, 1.1);
+      const D = w.Z.pueblo.D.col, i = D.indexOf(this.tranca); if (i >= 0) D.splice(i, 1); this.lista = true;
     })().catch(e => { this.va = null; console.warn('sin La Recta', e); throw e; });
   }
   /** El semáforo de verdad: una columna por carril. n: focos amarillos; 4, verde; mal: carriles que se adelantaron */
@@ -106,7 +116,7 @@ export class Recta {
     this.publico(dt, en, ar); if (!this.mia && !this.calle.man && en) this.oye(ar);
   }
   mueve(id, c, ar, dt) {
-    let X = c.x, v = c.v, u = c.u; if (id === '~r') { if (this.ve && ar.t0) { [X, v, , u] = enT(this.ve.ve, (this.reloj() - ar.t0) / 1000 - this.ve.rx); } c.x = X; } else { const d = this.otros.get(id)?.d?.ra; if (Array.isArray(d) && d.every(Number.isFinite) && d.length >= 4) { const e = lim((this.reloj() - d[0]) / 1000, 0, .7); v = lim(d[2], 0, 60); X = lim(d[1], -9, 260) + v * e; u = d[3]; } if (Math.abs(X - c.x) > 40) c.x = X; c.x = mez(c.x + v * dt, X, amort(7, dt)); }
+    let X = c.x, v = c.v, u = c.u; if (id === '~r') { if (this.ve && ar.t0) { [X, v, , u] = enT(this.ve.ve, (this.reloj() - ar.t0) / 1000 - this.ve.rx); } c.x = X; } else { const d = this.otros.get(id)?.d?.ra; if (Array.isArray(d) && d.every(Number.isFinite) && d.length >= 4) { const e = lim((this.reloj() - d[0]) / 1000, 0, .7); v = lim(d[2], 0, 75); X = lim(d[1], -9, LARGO + 90) + v * e; u = d[3]; } if (Math.abs(X - c.x) > 40) c.x = X; c.x = mez(c.x + v * dt, X, amort(7, dt)); }
     const ac = (v - c.v) / Math.max(dt, .004); c.v = v; c.u = u; const L = c.a.c?.C.L || 2.2, x = RECTA.sal - L + c.x, z = RECTA.car[c.i]; c.a.g.position.set(x, this.w.piso(x, z) + .02, z); c.a.g.rotation.y = PI / 2; c.a.g.visible = this.w.cam.position.distanceToSquared(c.a.g.position) < 48400; c.a.frena(ac < -3 || !v); c.a.tic(dt, v, 0, lim(ac, -12, 14), 0);
   }
   quita_(ar) { for (const [id, c] of this.carros) if (!ar || ar.es === 'reto' || !(ar.q.includes(id) || id === '~r' && ar.li !== undefined) || c.ar && c.ar !== ar.id || this.w.zona !== 'pueblo') { c.a.quita(); this.carros.delete(id); } else c.ar = ar.id; }
