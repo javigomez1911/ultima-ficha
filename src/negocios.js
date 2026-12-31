@@ -25,7 +25,7 @@ export const costo = (k, n) => n >= NIVEL ? null : n ? Math.round(NEG[k].costo *
 /** Cuántos niveles se compran de un jalón (hasta c) con ese dinero, y lo que cuestan */
 export function compraN(k, n, c, din = Infinity) { let q = 0, v = 0; while (q < c) { const x = costo(k, n + q); if (x === null || v + x > din) break; v += x; q++; } return { q, v }; }
 /** Minutos de lo que ganan todos tus negocios que te llevas por un turno perfecto en uno tuyo */
-export const PARTE = 6;
+export const PARTE = 3;
 /** Pesos por minuto de todo lo que tiene una persona */
 /** Lo que de verdad entra en este momento, según la clientela y lo lleno */
 export const porMinYa = (j, t) => { let s = 0; for (const k in j?.neg || {}) if (NEG[k]) s += gana(k, j.neg[k]) * ((conCl(j, k, t) ? 1 : POCO) + (lleno(j, k, t) ? 1 : 0)); return cent(s); };
@@ -45,6 +45,6 @@ export function limpiaN(c, t) {
   const nc = n(c?.nc, 1e14), nk = Object.hasOwn(NEG, c?.nk || '') ? c.nk : null, o = { neg, ca: n(c?.ca, CAJA), nc: nc && nc <= t ? nc : t, nk, nx: nk ? Math.min(n(c?.nx, 1e14), t + LLENO * MIN) : 0, cl: {} }; for (const k in neg) { const v = Math.floor(n(c?.cl?.[k], 1e14)); if (v > t - 7 * 864e5) o.cl[k] = Math.min(v, t + CLIEN * MIN); } return o;
 }
 /** Lo más que se junta de propinas en un turno. Alcanza para que jugar bien valga hasta el último segundo */
-export const PROPINA = 80, TAJO = .2;
+export const PROPINA = 60, TAJO = .2;
 /** Las propinas que deja un turno con esos puntos. Son un extra: el sueldo siempre es lo grande */
 export const propinas = p => Math.min(PROPINA, Math.floor(p * TAJO + 1e-9));

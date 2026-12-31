@@ -17,7 +17,7 @@ export function renglones(e) {
   p('rot', e.rot > 0 ? 'Hacía falta gente' : 'Mismo trabajo', `${e.rot > 0 ? '+' : '−'}${Math.abs(por(ROTA[Math.min(ROTA.length - 1, e.ve)]))} %`, e.rot > 0 ? `No habías trabajado aquí en tus últimos ${ULTIMOS} turnos. Al volver a un trabajo que tenías olvidado pagan 10 % más.` : `Ya venías de trabajar aquí ${e.ve} veces en tus últimos ${ULTIMOS} turnos. Cambia de trabajo y la paga regresa sola.`, e.rot);
   p('comp', 'En compañía', 'Había alguien más', 'Trabajar mientras alguien más del pueblo trabaja también deja un extra.', e.comp);
   p('prop', 'Tacos a la mesa', 'Pedidos del casino', 'Lo que pagaron quienes pidieron tacos desde su mesa.', e.prop);
-  p('parte', 'Tu parte', 'El negocio es tuyo', `Como ${NEG[tr]?.nom} es tuyo, un buen turno te deja también algo de lo que gana.`, e.parte); /* lo que resta va arriba, donde se ve sin buscarlo */ const m = L.findIndex(r => r.v < 0); if (m > 1) L.splice(1, 0, ...L.splice(m, 1)); return L;
+  p('parte', 'Tu parte', 'El negocio es tuyo', `Como ${NEG[tr]?.nom} es tuyo, un buen turno te deja también algo de lo que gana, hasta lo mismo que tu sueldo.`, e.parte); /* lo que resta va arriba, donde se ve sin buscarlo */ const m = L.findIndex(r => r.v < 0); if (m > 1) L.splice(1, 0, ...L.splice(m, 1)); return L;
 }
 /** Los trabajos que mejor pagan ahora. El que acabas de hacer nunca va primero */
 export const conviene = (j, tr, n = 3) => Object.keys(DURA).filter(k => k !== tr).map(k => ({ k, r: rota(j, k), v: Math.round(sueldo(k, 1) * (1 + rota(j, k)) * (1 + POR_OFICIO * (oficio(j.exp?.[k]) - 1)) / 5) * 5, s: DURA[k] })).sort((a, b) => b.r - a.r || b.v / (b.s + 20) - a.v / (a.s + 20)).slice(0, n);
