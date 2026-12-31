@@ -1,7 +1,7 @@
 // El pueblo: quien lo abre lleva la partida; los demás piden y dibujan. Si se va, otra persona la toma.
 // Cada quien guarda su cuenta en su propio aparato y la trae consigo a donde vaya.
-import { nube } from './nube.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js';
-const copia = x => structuredClone(x), KC = 'uf-cuenta-2', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+import { nube } from './nube.js'; import { APARTE } from './candado.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js';
+const copia = x => structuredClone(x), KC = APARTE ? 'uf-prueba-cuenta' : 'uf-cuenta-2', KM = APARTE ? 'uf-prueba-mundo-' : 'uf-mundo-', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 /** Reloj que no se duerme aunque la pestaña quede atrás */
 const latido = f => { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = f; return () => w.terminate(); };
 /** Fichas, pesos y experiencia guardados en este aparato */
@@ -18,7 +18,7 @@ export class Sala {
   llave(cod) { return idDe(this.clave + '|' + cod) + idDe(cod + '|' + this.clave + 'x'); }
   soy(cod) { this.cod = cod; this.k = this.llave(cod); this.yo = idDe(this.k); this.on.yo?.(this.yo); }
   solo() { this.soy('SOLO'); this.abre(); }
-  abre() { this.off = -performance.now(); this.P = new Partida(0, { hist: true, mundo: lee('uf-mundo-' + this.cod) }); this.P.entra(this.yo, this.ficha, cuenta(this.clave)); }
+  abre() { this.off = -performance.now(); this.P = new Partida(0, { hist: true, mundo: lee(KM + this.cod) }); this.P.entra(this.yo, this.ficha, cuenta(this.clave)); }
   /** Entra al pueblo con ese nombre. Si nadie lo tiene abierto, lo abre. */
   async mundo(cod) { this.soy(cod); const r = this.pega(new Red(this.yo)); const q = await r.mundo(cod); if (this.fin) return r.cierra(); if (q === 'abre') { this.abre(); this.on.red?.(r.lista); } else this.hola(); return q; }
   hola() { if (this.fin || this.P) return; const r = this.red; r.manda({ t: 'hola', k: this.k, c: cuenta(this.clave), ...this.ficha }, r.anf); clearTimeout(this.th); this.th = setTimeout(() => { if (this.red === r && !this.g) this.hola(); }, 2000); }
@@ -46,7 +46,7 @@ export class Sala {
   /** Manda la partida completa a alguien que acaba de llegar */
   ms(j, id, ya) { const m = {}; for (const k in MESAS) m[k] = this.P.vista(k, j); this.red.manda({ t: 'e', h: this.P.t, g: this.P.gente(), m, ya }, id); }
   /** Lo tuyo se guarda en este aparato: sirve en cualquier pueblo y la próxima vez que entres */
-  guarda(ya) { const n = performance.now(); if (!ya && n - (this.tg || -9e9) < 900) { this.pend ??= setTimeout(() => { this.pend = null; this.guarda(true); }, 950); return; } this.tg = n; const g = this.P ? this.P.gente() : this.g, j = g?.J.find(x => x.id === this.yo); if (!j) return; const e = { fichas: j.fichas + (j.ej || 0), pesos: j.pesos + (j.ep || 0), exp: j.exp, racha: j.racha, turnos: j.turnos, max: j.max, rev: j.rev, rg: j.rg ?? 0, fa: j.fa ?? cuenta()?.fa, cl: j.cl ?? cuenta()?.cl, neg: j.neg, ca: j.ca, nc: j.nc, nk: j.nk, nx: j.nx, dx: j.dx, rp: j.rp || cuenta()?.rp, ha: j.ha ?? cuenta()?.ha, au: j.au || cuenta()?.au, vu: j.vu ?? cuenta()?.vu, ho: j.ho || cuenta()?.ho, de: j.de ?? cuenta()?.de, ul: j.ul || cuenta()?.ul, ar: j.ar || cuenta()?.ar, cu: Date.now() }; if (nube.on) nube.pon(e); else if (!this.nub) pon(KC, e); pon('uf-mundo-' + this.cod, { dueno: g.dueno, pozo: g.pozo }); }
+  guarda(ya) { const n = performance.now(); if (!ya && n - (this.tg || -9e9) < 900) { this.pend ??= setTimeout(() => { this.pend = null; this.guarda(true); }, 950); return; } this.tg = n; const g = this.P ? this.P.gente() : this.g, j = g?.J.find(x => x.id === this.yo); if (!j) return; const e = { fichas: j.fichas + (j.ej || 0), pesos: j.pesos + (j.ep || 0), exp: j.exp, racha: j.racha, turnos: j.turnos, max: j.max, rev: j.rev, rg: j.rg ?? 0, fa: j.fa ?? cuenta()?.fa, cl: j.cl ?? cuenta()?.cl, neg: j.neg, ca: j.ca, nc: j.nc, nk: j.nk, nx: j.nx, dx: j.dx, rp: j.rp || cuenta()?.rp, ha: j.ha ?? cuenta()?.ha, au: j.au || cuenta()?.au, vu: j.vu ?? cuenta()?.vu, ho: j.ho || cuenta()?.ho, de: j.de ?? cuenta()?.de, ul: j.ul || cuenta()?.ul, hu: j.hu || cuenta()?.hu, ar: j.ar || cuenta()?.ar, cu: Date.now() }; if (nube.on) nube.pon(e); else if (!this.nub) pon(KC, e); pon(KM + this.cod, { dueno: g.dueno, pozo: g.pozo }); }
   tic() {
     this.red?.latido(); const P = this.P; if (!P) return; P.tic(this.reloj()); const s = P.sucio, now = performance.now();
     if (s.size || now - this.ult > 2000) { this.ult = now; const l = [...s].filter(k => k !== 'J'), hj = s.has('J'), g = hj ? P.gente() : null; s.clear(); if (hj) { this.g = copia(g); this.guarda(); this.on.gente(this.g); } for (const k of l) { this.v[k] = copia(P.vista(k, this.yo)); this.on.mesa(k, this.v[k], false); }

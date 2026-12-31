@@ -92,6 +92,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 86 | [Fichas de cortesía y economía más amable](86-cortesia-y-economia-amable.md) | Fichas sólo para apostar al empezar, cada día y en cada buen turno; negocios, casas y carros más baratos; la reputación ya se guarda |
 | 87 | [Precios de la vida real](87-precios-de-la-vida-real.md) | Casas, muebles, carros de diario y mascotas a precio de calle; objetivos más bajos; negocios un poco más caros |
 | 88 | [Una paga pareja](88-paga-pareja.md) | Sueldos cerca de 22 % más bajos y la parte del dueño nunca pasa del sueldo |
+| 89 | [Que juegue una persona](89-que-juegue-una-persona.md) | Modo de prueba aparte, checador, tope de 60 turnos por día y la hora de la base |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

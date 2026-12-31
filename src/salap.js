@@ -1,5 +1,5 @@
 // Las mesas de póker: quién se sienta, los NPCs, los turnos y el reloj. Se le agrega a Partida y corre sólo en el anfitrión.
-import { azar, barajas, evalua, nomJugada } from './reglas.js'; import * as PK from './poker.js'; import { NPCS, decide } from './npc.js';
+import { azar, barajas, evalua, nomJugada } from './reglas.js'; import * as PK from './poker.js'; import { CADA, GRACIA } from './guardia.js'; import { NPCS, decide } from './npc.js';
 export const TP = { carta: 230, turno: 25000, pago: 6500, solo: 2600, entre: 1400 };
 /** Los NPCs se llaman ~0, ~1… Nunca están en la lista de personas */
 export const esNpc = id => typeof id === 'string' && id[0] === '~', npc = id => NPCS[+id.slice(1)], esPk = m => m?.[0] === 'p';
@@ -29,6 +29,7 @@ export const SalaP = {
   enJuegoP(id, m) { const M = this.M[m], p = M._h?.P[id]; return (M.st[id] || 0) + (p && !p.f ? p.tot : 0); },
   manoP(m) {
     const M = this.M[m], C = this.mesas[m]; this.npcsP(m); for (const id of M.as) if (id && !esNpc(id) && !(M.st[id] > 0)) { M.fal[id] = (M.fal[id] || 0) + 1; if (M.fal[id] > 3) this.para(id); }
+    for (const id of [...M.as]) if (id && !esNpc(id) && (this.J[id]?.hu?.s || 0) >= CADA + GRACIA) this.para(id); // no ha checado: sus fichas regresan con él
     const n = M.as.length, ok = i => M.as[i] && M.st[M.as[i]] > 0; if (this.listosP(m).length < 2 || !this.realesP(m)) return this.fase(m, 'espera'); // se reparte en el sentido del reloj: del lugar i sigue el i-1
     do M.bt = ((M.bt < 0 ? azar(n) : M.bt) + n - 1) % n; while (!ok(M.bt)); const ord = []; for (let k = 1; k <= n; k++) { const i = (M.bt + n - k) % n; if (ok(i)) ord.push(M.as[i]); }
     M._z = barajas(1); M._h = PK.inicia({ ord, st: M.st, cg: C.cg, saca: () => M._z.pop() }); M.ron++; M.res = {}; M.com = []; M.abre = 0; M.gan = null; M.sil = Object.fromEntries(ord.map(id => [id, M.as.indexOf(id)])); M.C = {}; for (const id of ord) M.C[id] = []; for (let v = 0; v < 2; v++) for (const id of ord) M.C[id].push(this.carta(M._h.P[id].c[v]));

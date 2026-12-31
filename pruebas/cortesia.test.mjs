@@ -22,7 +22,7 @@ test('lo que está sobre la mesa sigue siendo de cortesía', () => {
 });
 test('el regalo del día y cada buen turno traen fichas; un turno flojo, no', () => {
   const [p, j] = nuevo({ fichas: 0, rg: 0, pesos: 0, rev: 1 }); p.accion('a', { a: 'lugar', l: 'pueblo' }); assert.equal(p.accion('a', { a: 'regalo' }), undefined); assert.deepEqual([j.fichas, j.rg], [REG.diaria, REG.diaria]); assert.match(p.accion('a', { a: 'regalo' }), /Mañana/); assert.equal(j.fichas, REG.diaria);
-  const turno = q => { p.accion('a', { a: 'trabaja', tr: 'luz' }); p.tic(p.t + 60000); p.accion('a', { a: 'paga', q }); return ev(p, 'sueldo').at(-1).va; }; assert.equal(turno(1), REG.vale); assert.equal(turno(.2), 0); assert.deepEqual([j.fichas, j.rg], [REG.diaria + REG.vale, REG.diaria + REG.vale]);
+  const turno = q => { p.accion('a', { a: 'trabaja', tr: 'luz' }); p.tic(p.t + 200000); p.accion('a', { a: 'paga', q }); return ev(p, 'sueldo').at(-1).va; }; assert.equal(turno(1), REG.vale); assert.equal(turno(.2), 0); assert.deepEqual([j.fichas, j.rg], [REG.diaria + REG.vale, REG.diaria + REG.vale]);
 });
 test('las tiendas no mandan a la caja a quien sólo trae cortesía', () => { assert.doesNotMatch(falta({ fichas: 9000, rg: 9000, pesos: 0 }, 500), /caja/); assert.match(falta({ fichas: 9000, rg: 0, pesos: 0 }, 500), /caja/); });
 test('si otro toma la partida, siguen atadas las mismas', () => { const [p, j] = nuevo(); p.accion('a', { a: 'sienta', m: 'r', i: 0 }); p.accion('a', { a: 'apuesta', m: 'r', z: 'rojo', v: 1000 }); const q = Partida.hereda(structuredClone(p.gente()), {}, p.t); assert.deepEqual([q.J.a.fichas, q.J.a.rg], [REG.inicio, j.rg]); });
