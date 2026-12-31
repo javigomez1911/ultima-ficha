@@ -9,6 +9,7 @@ const R = Math.random; export class Sonido {
     if (!this.c || v < .02) return; const t = this.c.currentTime, f = this.fx;
     if (n === 'ficha' || n === 'fichas') for (let i = 0; i < (n === 'ficha' ? 2 : 9); i++) { const q = t + i * (n === 'ficha' ? .028 : .045 + R() * .03), b = 3300 + R() * 1500; for (const [m, a] of [[1, .07], [1.53, .045], [2.31, .02]]) this.tono(q, .045 + R() * .03, b * m, a * v, 'sine'); this.ruido(q, .018, 5200, 1.4, .16 * v); }
     if (n === 'carta') { this.ruido(t, .11, 2600, .7, .3 * v, 'bandpass', f, 5200); this.ruido(t + .1, .03, 900, 1, .2 * v); }
+    if (n === 'escaner') { this.tono(t, .07, 2350, .05 * v, 'square'); this.tono(t + .03, .05, 2350, .03 * v); } if (n === 'reversa') this.tono(t, .15, 1180, .05 * v, 'square');
     if (n === 'voltea') { this.ruido(t, .05, 3800, .9, .25 * v); this.ruido(t + .16, .035, 1000, .9, .25 * v); }
     // La bola de la ruleta son sólo golpes: uno por cada junta de la pista, uno en el rombo de metal y uno por cada separador que toca.
     if (n === 'junta') this.choque(t, v * (.7 + R() * .5), [[1750, .016, .5], [2900, .009, .32], [4700, .005, .16]], .92 + R() * .16);

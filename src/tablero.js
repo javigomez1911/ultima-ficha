@@ -1,0 +1,26 @@
+// El tablero de tarjetas que baja en la fachada de cada local: cuenta el último minuto, dice «Cerrado» y en la mañana «Abierto». Todos comparten un dibujo y una sola pieza.
+import { T, V, lim, lienzo } from './mundo.js'; import { CERRAR, faltan } from './reloj.js';
+const W = 512, H = 176, A = 1.86, B = A * H / W, GIRA = .34, PUESTO = [['dogos', -9.42, 2.42, -6.62], ['elote', 5.2, 2.36, -7.46]];
+export class Tablero {
+  constructor(w, cor) {
+    this.w = w; this.cor = cor; this.v = '    '; this.a = '    '; this.g = 9; this.k = 0; this.t = 0; this.mo = ''; this.ab = 0; const vi = new Set(); this.l = [];
+    for (const c of cor.q) if (c.s && !vi.has(c.lo)) { vi.add(c.lo); this.l.push({ lo: c.lo, p: [(c.a[0] + c.b[0]) / 2 + c.n[0] * .55, Math.min(c.y1 - .04, 3.3), (c.a[1] + c.b[1]) / 2 + c.n[1] * .55], g: c.g }); } for (const [lo, x, y, z] of PUESTO) this.l.push({ lo, p: [x, y, z], g: 0 });
+    this.c = document.createElement('canvas'); this.c.width = W; this.c.height = H; this.x = this.c.getContext('2d'); this.tx = new T.CanvasTexture(this.c); this.tx.colorSpace = T.SRGBColorSpace; this.tx.generateMipmaps = false; this.tx.minFilter = T.LinearFilter;
+    const g = new T.BoxGeometry(A, B, .07).translate(0, -B / 2, 0), u = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < u.count; i++) if (n.getZ(i) < .5) u.setXY(i, .5, .985); this.m = new T.InstancedMesh(g, new T.MeshBasicMaterial({ map: this.tx }), this.l.length); this.m.frustumCulled = false; this.m.visible = false; this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); w.Z.pueblo.g.add(this.m); this.o = new T.Object3D(); this.o.rotation.order = 'YXZ';
+  }
+  pinta() {
+    const g = this.x, ro = this.ro, cu = this.mo === 'cuenta'; g.fillStyle = ro ? '#4a1414' : '#16211c'; g.fillRect(0, 0, W, H); g.strokeStyle = ro ? '#ff8d78' : '#d3a24a'; g.lineWidth = 7; g.strokeRect(9, 9, W - 18, H - 18); g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (!cu) { g.fillStyle = this.mo === 'abierto' ? '#8fe0a8' : '#ffd7cf'; g.font = '92px Titulo'; g.fillText(this.mo === 'abierto' ? 'Abierto' : 'Cerrado', W / 2, H / 2 + 6); this.tx.needsUpdate = true; return; }
+    g.fillStyle = ro ? '#ffd7cf' : '#ffdf9a'; g.font = '800 38px Letra'; g.fillText('Cierra', 122, 66); g.fillText('en', 122, 112); const q = lim(this.g / GIRA), X = [246, 0, 344, 430]; g.fillStyle = '#f6ecd6'; for (const y of [68, 108]) { g.beginPath(); g.arc(296, y, 7, 0, 7); g.fill(); }
+    const me = (x, d, arr, s = 1, l = 0) => { g.save(); g.translate(x, H / 2); g.scale(1, s); g.beginPath(); g.rect(-39, arr ? -62 : 1, 78, 61); g.clip(); g.fillStyle = arr ? '#2b2620' : '#231f1a'; g.beginPath(); g.roundRect(-39, -62, 78, 124, 11); g.fill(); g.fillStyle = '#fff3d6'; g.font = '850 108px Letra'; g.fillText(d, 0, 6); if (l) { g.fillStyle = `rgba(0,0,0,${l})`; g.fillRect(-39, -62, 78, 124); } g.restore(); };
+    for (const i of [0, 2, 3]) { const a = this.a[i], b = this.v[i], x = X[i]; if (a === b || q >= 1) { me(x, b, 1); me(x, b, 0); continue; } me(x, b, 1); me(x, a, 0); if (q < .5) me(x, a, 1, Math.cos(q * Math.PI), q * .7); else me(x, b, 0, Math.sin((q - .5) * Math.PI), (1 - q) * .7); } this.tx.needsUpdate = true;
+  }
+  /** ¿Se está viendo de cerca un tablero? Entonces él lleva la cuenta y no hace falta la de la pantalla */
+  enVista(cam) { return this.m.visible && this.l.some(l => { const v = this.p_ ||= V(); v.set(...l.p); if (v.distanceTo(cam.position) > 13) return false; v.project(cam); return v.z < 1 && Math.abs(v.x) < .34 && Math.abs(v.y) < .95; }); }
+  tic(dt, h, ver = true) {
+    const ce = this.cor.ce; const pasa = Math.abs(h - (this.h_ ?? h)) < .05; this.h_ = h; /* sólo si se vio pasar la hora, no al entrar al pueblo */ if (this.ce_ && !ce && pasa) this.ab = 11; if (!pasa) this.ab = 0; this.ce_ = ce; this.ab = Math.max(0, this.ab - dt); const f = faltan(h, CERRAR), mo = f <= 60 ? 'cuenta' : ce && this.cor.viva && /c[ue]/.test(this.mo) && !this.ab ? 'cerrado' : this.ab && this.ab < 9 ? 'abierto' : '';
+    if (mo && mo !== this.mo) { if (!this.k) this.t = 0; this.mo = mo; this.ro = mo === 'cerrado'; this.sale = 0; this.su = 1; } if (!mo && this.k) { this.sale += dt; if (this.sale > .5) { this.k = 0; this.mo = ''; this.m.visible = false; return; } } if (!mo && !this.k) return;
+    this.k = 1; this.t += dt; if (mo === 'cuenta') { const s = Math.max(0, Math.ceil(f)), v = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, ro = s <= 10; if (v !== this.v) { this.a = this.v; this.v = v; this.g = 0; this.ro = ro; } } if (this.g < GIRA + .05) { this.g += dt; this.su = 1; } this.m.visible = ver; if (!ver) return; if (this.su && this.mo) { this.su = 0; this.pinta(); }
+    const o = this.o, la = this.ro && mo === 'cuenta' ? 1 + .07 * Math.max(0, 1 - this.g * 3) : 1; this.l.forEach((l, i) => { const t = this.t - i % 5 * .09, si = t > 0 && (l.lo !== 'agencia' && l.lo !== 'curva' || this.cor.costa()), k = lim(t * 4) * (mo ? 1 : 1 - lim(this.sale * 2.4)); o.position.set(...l.p); o.rotation.set(si ? 1.25 * Math.exp(-2.6 * t) * Math.cos(8.5 * t) : 0, l.g, 0); o.scale.set(la, si ? Math.max(.001, k) * la : .001, la); if (!si) o.scale.setScalar(.0001); o.updateMatrix(); this.m.setMatrixAt(i, o.matrix); }); this.m.instanceMatrix.needsUpdate = true;
+  }
+}

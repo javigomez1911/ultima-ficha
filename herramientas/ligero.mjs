@@ -6,7 +6,7 @@ for (const k of ['recta', 'depto', 'casa', 'suite', 'mansion', 'garaje', 'garaje
 for (const f of fs.readdirSync(P + 'cuadros')) await pon('cuadros/' + f, 448, 82);
 if (process.argv[2] !== 'zonas') { // 'zonas': sólo las zonas
 for (const f of fs.readdirSync(P + 'mat')) if (/\.webp$/.test(f) && !['ropa.webp', 'autos.webp', 'graf.webp'].includes(f)) await pon('mat/' + f, f === 'cartas.webp' ? 2496 : /_n\./.test(f) ? 256 : 512, f === 'cartas.webp' ? 90 : 80);
-await pon('mat/graf.webp', 1536, 86); // los dibujos de la ropa: más chicos se ven borrosos
+await pon('mat/barrios.webp', 768, 86); await pon('mat/graf.webp', 1536, 86); // los dibujos de la ropa: más chicos se ven borrosos
 const G = { b: 384, h: 384, o: 256, bn: 256, hn: 256, m: 256 }; for (const f of fs.readdirSync(P + 'gente')) if (/\.webp$/.test(f)) await pon('gente/' + f, G[f.match(/_(\w+)\./)[1]] || 256, 82);
 for (const f of fs.readdirSync(P + 'cielo')) if (/\.webp$/.test(f)) await pon('cielo/' + f, 1024);
 }
