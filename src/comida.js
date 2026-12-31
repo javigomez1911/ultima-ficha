@@ -1,7 +1,7 @@
 // Hambre y comida. La lleva quien reparte, igual que las fichas. Nada de esto toca las cartas, la ruleta ni los dados.
 import { paga } from './pago.js';
-/** Puntos que baja por minuto conectado: de lleno a vacío en 25 minutos */
-export const BAJA = 4, BIEN = 80, POCO = 25, MUY = 10;
+/** Puntos que baja por minuto conectado: de lleno a vacío en unos 40 minutos. Corriendo se va casi al doble */
+export const BAJA = 2.4, CORRE = 1.8, BIEN = 80, POCO = 25, MUY = 10;
 /** Desfallecido: a los tantos milisegundos en cero se desmaya. Despierta comido hasta aquí, y ésta es la cuenta */
 export const AGUANTA = 90000, REPONE = 60, CUENTA = 150;
 /** Qué se vende en cada lugar: seña, nombre, precio, cuánto llena y de qué forma se dibuja */
@@ -23,8 +23,10 @@ export const limpiaH = c => ({ ha: typeof c?.ha === 'number' && Number.isFinite(
 export const donde = l => l === 'barra' ? 'casino' : l === 'casa' ? 'casa' : 'pueblo';
 const NOES = { casino: 'La barra está dentro del casino.', casa: 'Eso se cocina en casa.', pueblo: 'Eso se vende en el pueblo.' };
 export const lejos = (j, p) => j.lugar !== donde(p.l) ? NOES[donde(p.l)] : null;
+/** ¿Está corriendo de verdad? Sentado, trabajando, dormido o en casa no cuenta */
+export const corre = j => !!(j?.co && !j.mesa && !j.si && !j.trab && !j.du && j.lugar !== 'casa');
 /** Pasa el tiempo. Regresa el nivel de aviso que se acaba de cruzar, o null */
-export function pasa(j, ms) { const a = hambre(j), b = j.ha = Math.max(0, a - BAJA * ms / 6e4); for (const n of [0, MUY, POCO]) if (a > n && b <= n) return n; return null; }
+export function pasa(j, ms) { const a = hambre(j), b = j.ha = Math.max(0, a - BAJA * (corre(j) ? CORRE : 1) * ms / 6e4); for (const n of [0, MUY, POCO]) if (a > n && b <= n) return n; return null; }
 export const fian = j => j.fichas + j.pesos < BARATO && hambre(j) < POCO + 5;
 /** Comer. Cambia la cuenta y regresa lo que pasó, o el texto de por qué no se pudo */
 export function come(j, x, coc) {

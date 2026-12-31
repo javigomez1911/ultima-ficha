@@ -106,7 +106,7 @@ def luz(x, y, z, w, col, r=.12, tipo='POINT', tam=None, dir=None, viva=1):
     if dir: o.rotation_euler = Vector((dir[0], -dir[2], dir[1])).to_track_quat('-Z', 'Y').to_euler()
     if viva: LUC.append([round(x, 2), round(y, 2), round(z, 2), round(w * viva, 1), *[round(c, 2) for c in col], *([round(v, 2) for v in dir] if dir else [0, 0, 0])])
 if os.environ.get('REVISA'): pon = lambda k, x, y, z, giro=0, esc=1, *r, **q: np.ones(3) * .5 * esc; malla = lambda *r, **q: None  # sólo interesan las caras planas
-exec(open('herramientas/muebles.py', encoding='utf-8').read()); HOG = ZONA in ('depto', 'casa', 'suite', 'mansion'); exec(open(f'herramientas/zona_{"hogar" if HOG else ZONA}.py', encoding='utf-8').read())
+exec(open('herramientas/muebles.py', encoding='utf-8').read()); HOG = ZONA in ('depto', 'casa', 'suite', 'mansion', 'garaje', 'garajeg'); exec(open(f'herramientas/zona_{"hogar" if HOG else ZONA}.py', encoding='utf-8').read())
 # --- dos caras al mismo lado, en el mismo plano y encimadas parpadean: se buscan antes de hornear
 def encimadas(tol=.0035, amin=.004):
     G = {}; L = []

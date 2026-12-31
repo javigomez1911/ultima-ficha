@@ -17,7 +17,7 @@ export const cabe = (j, k) => TOPE * Math.max(1, sucs(j?.neg?.[k] || 0));
 export const premio = (j, v) => Math.round(v * Math.max(1, porMin(j) / 100));
 /* ---------- oficio ---------- */
 /** Buenos turnos que pide cada nivel de oficio, del 1 al 10 */
-export const OFICIO = [0, 2, 6, 12, 21, 34, 52, 78, 110, 150];
+export const OFICIO = [0, 5, 14, 28, 48, 76, 112, 160, 220, 300];
 export const oficio = e => { let n = 1; while (n < OFICIO.length && (e || 0) >= OFICIO[n]) n++; return n; };
 /* ---------- metas ---------- */
 const mayor = o => Math.max(0, ...Object.values(o || {})), cuantos = (o, m) => Object.values(o || {}).filter(x => x >= m).length;

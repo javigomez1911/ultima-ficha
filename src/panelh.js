@@ -1,5 +1,5 @@
 // La pantalla de tu casa: mejorar cada espacio, escoger colores y cuadros, y tus mascotas. Antes de pagar se ve cómo queda.
-import { dinero, cuenta } from './pago.js';
+import { CABEN, COCHERA } from './garaje.js'; import { dinero, cuenta } from './pago.js';
 import { con } from './marca.js'; import { HOGAR, NIV, ESPACIO, mejora, MUROS, TELAS, OBRAS, pintarC, MASCOTAS, PELAJE, nivel, descanso, CLAVES } from './casas.js'; import { SITIO, fotoObra } from './hogar.js'; import { V, lim, mez, amort } from './mundo.js'; import { media } from './numeros.js'; import { rango, RANGOS } from './fama.js';
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; }, pesos = n => '$' + Math.ceil(n).toLocaleString('es-MX'), corta = n => n >= 1e7 ? '$' + media(n) : pesos(n);
 /** Un dibujo por espacio, para encontrarlo de un vistazo */
@@ -54,8 +54,8 @@ export function propiedades(j, f) {
   const ve = k => {
     const H = HOGAR[k], m = mia(k), im = el('img'), t = el('div', 'px'), a = el('div', 'pb'), h = el('div', 'pti'), da = el('ul', 'pda'), ce = r < H.r, dato = (n, x) => { const l = el('li'); l.append(el('b', '', n), ` ${x}`); da.append(l); }; for (const q in B) B[q].setAttribute('aria-checked', q === k);
     im.src = con(`menu/casa-${k}.webp`); im.alt = ''; h.append(el('b', '', H.n), el('span', m ? 'ya' : ce || H.v > hay ? 'caro' : '', m ? edo(k)[0] : corta(H.v))); t.append(h, el('p', '', H.x), da); const bo = (x, g, c_ = '', dis = false) => { const b = el('button', c_, x); b.disabled = dis; b.onclick = g; a.append(b); };
-    if (m) { const n = H.l.reduce((q, s) => q + nivel(j.ho, k, s), 0); dato(`+${descanso(j.ho, k)} %`, 'en tus turnos al dormir'); dato(`${n} de ${H.l.length * NIV}`, 'mejoras'); f.vive === k ? bo('Estás aquí', () => { }, '', true) : bo('Entrar', () => f.entra(k), 'oro'); if (j.ho.e !== k) bo('Vivir aquí', () => f.elige(k)); }
-    else { dato(`+${H.d[0]} a ${H.d[1]} %`, 'en tus turnos al dormir'); dato(H.l.length, 'espacios para amueblar'); bo(ce ? `Se abre en el rango ${H.r}: ${RANGOS[H.r - 1].t}` : hay < H.v ? `Te faltan ${corta(H.v - hay)}` : `Comprar por ${corta(H.v)}`, () => f.compra(k), 'oro', ce || hay < H.v); }
+    if (m) { const n = H.l.reduce((q, s) => q + nivel(j.ho, k, s), 0); dato(`+${descanso(j.ho, k)} %`, 'en tus turnos al dormir'); dato(`${n} de ${H.l.length * NIV}`, 'mejoras'); dato(CABEN[COCHERA[k]], 'carros en el garage'); f.vive === k ? bo('Estás aquí', () => { }, '', true) : bo('Entrar', () => f.entra(k), 'oro'); if (j.ho.e !== k) bo('Vivir aquí', () => f.elige(k)); }
+    else { dato(`+${H.d[0]} a ${H.d[1]} %`, 'en tus turnos al dormir'); dato(H.l.length, 'espacios para amueblar'); dato(CABEN[COCHERA[k]], 'carros en el garage'); bo(ce ? `Se abre en el rango ${H.r}: ${RANGOS[H.r - 1].t}` : hay < H.v ? `Te faltan ${corta(H.v - hay)}` : `Comprar por ${corta(H.v)}`, () => f.compra(k), 'oro', ce || hay < H.v); }
     D.replaceChildren(im, t, a);
   };
   for (const k of CLAVES) { const H = HOGAR[k], b = B[k] = el('button', 'pfi' + (mia(k) ? ' mia' : '')), im = el('img'), t = el('div'), [x, q] = edo(k); im.src = con(`menu/casa-${k}.webp`); im.alt = ''; t.append(el('b', '', H.n), el('span', '', mia(k) ? `Descanso +${descanso(j.ho, k)} %` : corta(H.v))); b.append(im, t, el('small', q, x)); b.dataset.k = k; b.setAttribute('role', 'radio'); b.onclick = () => ve(k); L.append(b); }

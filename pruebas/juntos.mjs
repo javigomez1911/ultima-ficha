@@ -1,0 +1,16 @@
+// Dos personas en el mismo negocio: cada quien en su lugar, desde cualquier orden de llegada, y en el autolavado se ve el agua y el jabón de cada quien. node pruebas/juntos.mjs [autos,tacos,...]
+import { abre, pagina, foto, ok, mal, errores } from './nav.mjs';
+const TR = (process.argv[2] || 'autos').split(','), b = await abre(), o = { vp: { width: 844, height: 390 } }, [A, B] = await Promise.all([pagina(b, 'Ana', o), pagina(b, 'Beto', { ...o, per: 12, col: 3 })]), COD = 'PRUEBA' + Math.random().toString(36).slice(2, 8).toUpperCase(), es = t => A.waitForTimeout(t);
+for (const p of [A, B]) { await p.fill('#cod', COD); await p.click('#crear'); await p.waitForFunction(() => UF.modo === 'juego', null, { timeout: 20000 }); await p.evaluate(() => { for (const k of ['autos', 'tacos', 'cajas', 'luz', 'nieve', 'pits', 'pesca', 'taxi']) localStorage.setItem('uf-v-' + k, 1); }); }
+const [ia, ib] = [await A.evaluate(() => UF.yo), await B.evaluate(() => UF.yo)], ac = (p, a) => p.evaluate(a => UF.sala.accion(a), a), pu = p => p.evaluate(() => UF.trab?.pu), trab = (p, si) => p.waitForFunction(si => !!UF.trab === si, si, { timeout: 15000 });
+for (const tr of TR) {
+  await ac(A, { a: 'trabaja', tr }); await trab(A, true); await es(700); await ac(B, { a: 'trabaja', tr }); await trab(B, true); await es(1500); const a = await pu(A), c = await pu(B); ok(`${tr}: cada quien en su lugar`, a !== c, `${a} y ${c}`);
+  if (tr === 'autos') {
+    for (const [p, id, n] of [[A, ib, 'Ana'], [B, ia, 'Beto']]) { const l = await p.evaluate(id => { const c = UF.otros.get(id)?.co, t = UF.trab.t; return c ? Math.abs(c.g.position.x - t.c.x) : null; }, id); ok(`${n}: el coche del otro está en la otra bahía`, l > 6, l); }
+    await A.waitForFunction(() => UF.trab.t.et === 'lava', null, { timeout: 15000 });
+    for (const ut of ['agua', 'jabon']) { await A.evaluate(ut => UF.trab.t.toca(ut), ut); const s = () => A.evaluate(() => UF.trab.t.v.par.reduce((q, m) => q + [...m.geometry.attributes.suc.array].reduce((x, y, i) => x + (i % 3 === 0 ? 1 - y : i % 3 === 1 ? y : 0), 0), 0)), s0 = await s(); await A.mouse.move(422, 210); await A.mouse.down(); for (let i = 0; i < 14; i++) { await A.mouse.move(360 + i * 9, 190 + (i % 4) * 12); await es(90); } const ch = await A.evaluate(() => UF.trab.t.ch.visible); await foto(A, 'ju-' + ut); await A.mouse.up(); const s1 = await s(); ok(`Ana: sale el chorro de ${ut} y hace efecto`, ch && s1 > s0 + 5, `${s0 | 0} a ${s1 | 0}`); } await foto(B, 'ju-beto');
+  }
+  await ac(A, { a: 'deja' }); await trab(A, false); await es(500); await ac(A, { a: 'trabaja', tr }); await trab(A, true); await es(900); ok(`${tr}: al salir y volver, sigue cada quien en su lugar`, await pu(A) !== await pu(B)); for (const p of [A, B]) { await ac(p, { a: 'deja' }); await trab(p, false); } await es(500);
+  await Promise.all([ac(A, { a: 'trabaja', tr }), ac(B, { a: 'trabaja', tr })]); await Promise.all([trab(A, true), trab(B, true)]); await es(900); { const a = await pu(A), c = await pu(B); ok(`${tr}: entrando al mismo tiempo tampoco se enciman`, a !== c, `${a} y ${c}`); } for (const p of [A, B]) { await ac(p, { a: 'deja' }); await trab(p, false); } await es(500);
+}
+ok('sin errores', !errores.length, errores.join(' ').slice(0, 400)); console.log(mal.length ? 'FALLAS ' + mal.join() : 'TODO BIEN'); await b.close();

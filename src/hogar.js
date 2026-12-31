@@ -9,7 +9,7 @@ export const OBRA = ['mar', 'cam', 'abs', 'nat'], fotoObra = (c, i) => `cuadros/
 const VSH = 'varying vec3 vW; varying vec2 vU; void main(){ vU = uv; vec4 p = modelMatrix * vec4(position, 1.); vW = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 const tl = new T.TextureLoader(), cua = new Map();
 function pintura(u) { if (!cua.has(u)) cua.set(u, terco(() => tl.loadAsync(lig(u))).then(t => { t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; })); return cua.get(u); }
-const manchaT = () => lienzo(64, 64, (g, W) => { const d = g.createImageData(W, W); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const f = q => { const u = lim(Math.min(q, W - 1 - q) / 14); return u * u * (3 - 2 * u); }; d.data[(y * W + x) * 4 + 3] = 255 * f(x) * f(y); } g.putImageData(d, 0, 0); });
+export const manchaT = () => lienzo(64, 64, (g, W) => { const d = g.createImageData(W, W); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const f = q => { const u = lim(Math.min(q, W - 1 - q) / 14); return u * u * (3 - 2 * u); }; d.data[(y * W + x) * 4 + 3] = 255 * f(x) * f(y); } g.putImageData(d, 0, 0); });
 export class Hogar {
   constructor(w) { this.w = w; this.k = null; this.c = null; this.n = 0; this.letreros(); }
   /** Los letreros junto a cada puerta: se vende, o de quién es */

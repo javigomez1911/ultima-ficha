@@ -79,6 +79,14 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 73 | [Una sola X y ventanas que caben](73-ventanas-parejas.md) | Cierre chico e igual en todas y textos completos |
 | 74 | [Tu casa, ordenada](74-tu-casa-ordenada.md) | Lista de propiedades, foto grande y barra de mejoras |
 | 75 | [Menú, Amigos y Negocios pulidos](75-menu-amigos-negocios.md) | Menú sin deslizar y negocios por renglón |
+| 76 | [Autolavado en compañía y hora pico](76-autolavado-y-paqueteria.md) | Autolavado sin fallas entre dos y paquetería con una hora pico alcanzable |
+| 77 | [Oficios más lentos y variar de trabajo](77-oficios-y-rotacion.md) | Cobrar $1,000 por turno deja de ser fácil y conviene pasar por todos los trabajos |
+| 78 | [La ventana de lo que cobras](78-ventana-de-cobro.md) | Un recibo claro, con estrellas y cada parte de tu pago explicada |
+| 79 | [Botón de correr y hambre](79-correr.md) | Caminas por omisión; correr es una decisión que da hambre |
+| 80 | [Cambiar dinero sin pararte](80-cambiar-en-la-mesa.md) | Dinero a fichas desde la mesa, y Repetir sin nada encima |
+| 81 | [La tarjeta de cada negocio](81-tarjeta-de-negocio.md) | Foto, nombre, lo que ganas y botones con dibujo |
+| 82 | [El pueblo cierra a la vista](82-cierre-en-vivo.md) | Aviso de un minuto, cortinas que bajan, lonas que se jalan |
+| 83 | [Un garage en cada casa](83-garage.md) | Tus carros guardados a la vista, y salir manejando el que quieras |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

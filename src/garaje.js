@@ -34,3 +34,7 @@ export function compraA(j, k, n) { if (!Object.hasOwn(AUTOS, k) || !vale(n)) ret
 export function pintaA(j, k, n) { const a = j.au; if (!a || !Object.hasOwn(a.c, k) || !vale(n) || a.c[k] === n) return; const x = paga(j, pintar(k)); if (x) return x; j.au = { c: { ...a.c, [k]: n }, e: k }; return { e: 'auto', x: k, pi: 1 }; }
 /** 83456 → 1:23.45 */
 export const crono = ms => { const c = Math.floor(ms / 10); return `${Math.floor(c / 6000)}:${String(Math.floor(c / 100) % 60).padStart(2, '0')}.${String(c % 100).padStart(2, '0')}`; };
+/** Cuál garage le toca a cada casa y cuántos carros caben a la vista */
+export const COCHERA = { depto: 'garaje', casa: 'garaje', suite: 'garajeg', mansion: 'garajeg' }, CABEN = { garaje: 4, garajeg: 8 };
+/** Los carros que se ven: primero el que traes y luego los más caros. fuera: el que dejaste en la calle */
+export function formados(au, caben, fuera = null) { const l = ORDEN.filter(k => au?.c && Object.hasOwn(au.c, k) && k !== fuera).reverse(); return l.sort((a, b) => (b === au.e) - (a === au.e)).slice(0, caben); }

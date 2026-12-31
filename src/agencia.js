@@ -6,7 +6,7 @@ const MX = q => Math.max(...ORDEN.map(k => AUTOS[k][q]));
 /** Un rin visto de frente, para escoger */
 const dibRin = i => { const [n, f, c] = RIN[i], P = (a, r) => `${(24 + Math.cos(a) * r).toFixed(1)} ${(24 + Math.sin(a) * r).toFixed(1)}`; let d = ''; for (let k = 0; k < n; k++) { const o = k * 2 * PI / n - PI / 2, w = PI / n * (1 - f * 1.6) * .55; d += `M${P(o - w * 1.5, 5)}L${P(o - w, 18)}L${P(o + w, 18)}L${P(o + w * 1.5, 5)}Z`; } const q = c === '#17181a' ? '#5b5f65' : c; return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#111"/><circle cx="24" cy="24" r="17.5" fill="#000" stroke="${q}" stroke-width="2.6"/><path d="${d}" fill="${q}"/><circle cx="24" cy="24" r="4.4" fill="${q}"/></svg>`; };
 /** Las fotos de la lista: diez columnas en mat/autos.webp, en el orden de la lista */
-const foto = k => { const i = ORDEN.indexOf(k), f = Math.ceil(ORDEN.length / 10) - 1, q = el('i', 'agi'); q.style.backgroundPosition = `${(i % 10) / 9 * 100}% ${(i / 10 | 0) / f * 100}%`; return q; };
+export const foto = k => { const i = ORDEN.indexOf(k), f = Math.ceil(ORDEN.length / 10) - 1, q = el('i', 'agi'); q.style.backgroundPosition = `${(i % 10) / 9 * 100}% ${(i / 10 | 0) / f * 100}%`; return q; };
 export class Agencia {
   /** o: { w, costa, j(), ac(), toca(), sale(), traer() } */
   constructor(raiz, o) {
