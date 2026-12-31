@@ -16,4 +16,4 @@ Los teléfonos se conectan directo entre sí. Las compañías celulares suelen b
 7. Al cambiar la forma de conectarse cambia el prefijo de la red (v22). Todos deben cerrar y volver a abrir.
 
 ## Listo cuando
-`datoscel.mjs llega` y `datoscel.mjs abre` pasan con la conexión directa bloqueada: entra, se ven, platican, juega una ronda y sigue al irse quien reparte. `puente.test.mjs` pasa.
+`datoscel.mjs llega`, `mesa` y `abre` pasan con la conexión directa bloqueada: entra, se ven, platican, juega una ronda y sigue al irse quien reparte. `puente.test.mjs` pasa.

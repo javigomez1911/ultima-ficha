@@ -1,5 +1,5 @@
-// Jugar con datos celulares: a ese teléfono nunca le funciona la conexión directa. node pruebas/datoscel.mjs [llega|abre]
-// llega: entra a un pueblo abierto, juega, chatea y sigue cuando se va quien reparte. abre: él abre el pueblo y otro llega.
+// Jugar con datos celulares: a ese teléfono nunca le funciona la conexión directa. node pruebas/datoscel.mjs [llega|mesa|abre]
+// llega: entra a un pueblo abierto, juega, chatea y sigue cuando se va quien reparte. abre: él abre el pueblo y otro llega. mesa: con dos personas, porque tres juegos llenan una tarjeta de 4 GB: se sienta, juega una ronda y sigue solo al irse quien reparte.
 import { abre, pagina, foto, ok, mal, errores } from './nav.mjs';
 const [, , q = 'llega'] = process.argv, b = await abre(), COD = 'PRUEBA' + Math.random().toString(36).slice(2, 8).toUpperCase(), o = { vp: { width: 480, height: 270 }, cal: 'baja' };
 /** Quita todos los candidatos: así se comporta una red que bloquea la conexión directa */
@@ -9,6 +9,9 @@ const B = await pagina(b, 'Beto', { ...o, per: 12 }); await cel(B); const cuenta
 if (q === 'abre') {
   const t = await entra(B); ok('abre el pueblo con datos', await B.evaluate(() => !!UF.sala.P), t + ' s'); const A = await pagina(b, 'Ana', o), ta = await entra(A); ok('quien llega entra al mismo pueblo', await A.evaluate(() => UF.sala.g.J.length === 2 && !UF.sala.P), ta + ' s');
   const ib = await yo(B), ia = await yo(A); await B.evaluate(() => { UF.Y.x += 2; }); ok('se ven moverse', await esp(A, i => !!UF.otros.get(i)?.d, ib) && await esp(B, i => !!UF.otros.get(i)?.d, ia)); await ac(A, { a: 'lugar', l: 'casino' }); ok('las acciones llegan', await esp(B, i => UF.sala.P.J[i].lugar === 'casino', ia));
+} else if (q === 'mesa') {
+  const A = await pagina(b, 'Ana', o); await entra(A); const t = await entra(B), ib = await yo(B); ok('entra por el puente', await B.evaluate(() => UF.sala.g.J.length === 2 && !UF.sala.P && Object.values(UF.sala.red.con).every(c => c.puente)), t + ' s'); await ac(B, { a: 'lugar', l: 'casino' }); await esp(B, () => UF.J[UF.yo].lugar === 'casino'); await ac(B, { a: 'sienta', m: 'c', i: 0 }); ok('se sienta', await esp(B, () => UF.J[UF.yo].mesa === 'c')); await ac(B, { a: 'apuesta', m: 'c', z: 'j', v: 100 }); ok('le llega la ronda completa', await esp(B, () => (UF.sala.v.c?.Pj?.length || 0) >= 2, null, 40000));
+  await A.evaluate(() => UF.sala.cierra()); ok('se va quien reparte y él sigue en el pueblo', await esp(B, () => UF.modo === 'juego' && !!UF.sala.P, null, 25000)); await ac(B, { a: 'para' }); await ac(B, { a: 'lugar', l: 'pueblo' }); ok('y sus acciones siguen contando', await esp(B, i => UF.sala.P?.J[i]?.lugar === 'pueblo', ib));
 } else {
   const A = await pagina(b, 'Ana', o); await entra(A); const C = await pagina(b, 'Caro', { ...o, per: 15 }); await entra(C); const t = await entra(B), [ia, ib, ic] = [await yo(A), await yo(B), await yo(C)];
   ok('entra al pueblo de los demás en menos de 7 segundos', t < 7 && await B.evaluate(() => UF.sala.g.J.length === 3 && !UF.sala.P), t + ' s'); ok('va por el puente, y los otros dos directo', await A.evaluate(() => Object.values(UF.sala.red.con).map(c => +!!c.puente).sort().join('')) === '01');
