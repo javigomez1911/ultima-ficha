@@ -4,11 +4,11 @@ import { hambre, BIEN, MUY } from './comida.js'; import { PROPINA } from './nego
 export const DURA = { tacos: 95, autos: 110, cajas: 80, taxi: 150, luz: 80, nieve: 80, pits: 115, pesca: 85 };
 export const peso = tr => Math.min(1.2, Math.max(.85, (DURA[tr] + 20) / 115));
 /** Un turno en cero y lo que agrega hacerlo perfecto, antes de contar cuánto dura */
-export const PISO = 170, SUBE = 230;
+export const PISO = 215, SUBE = 235;
 /** Cada nivel de oficio, y cada buen turno seguido hasta cinco */
-export const POR_OFICIO = .03, POR_RACHA = .04, RACHAS = 5, COMPA = 50;
+export const POR_OFICIO = .02, POR_RACHA = .03, RACHAS = 5, COMPA = 50;
 /** Lo que cambia la paga según cuántas veces aparece ese trabajo en los últimos siete turnos: el que nadie ha cubierto paga más y repetir rinde cada vez menos */
-export const ROTA = [.1, 0, -.2, -.4, -.6], ULTIMOS = 7;
+export const ROTA = [.1, 0, 0, -.1, -.25], ULTIMOS = 7;
 export const veces = (j, tr) => (j?.ul || []).filter(x => x === tr).length;
 export const rota = (j, tr) => ROTA[Math.min(ROTA.length - 1, veces(j, tr))];
 export const apunta = (j, tr) => [...(j.ul || []), tr].slice(-ULTIMOS);

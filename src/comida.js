@@ -1,7 +1,7 @@
 // Hambre y comida. La lleva quien reparte, igual que las fichas. Nada de esto toca las cartas, la ruleta ni los dados.
 import { paga } from './pago.js';
-/** Puntos que baja por minuto conectado: de lleno a vacío en unos 40 minutos. Corriendo se va casi al doble */
-export const BAJA = 2.4, CORRE = 1.8, BIEN = 80, POCO = 25, MUY = 10;
+/** Puntos que baja por minuto conectado: de lleno a vacío en casi una hora. Corriendo se va casi al doble */
+export const BAJA = 1.8, CORRE = 1.8, BIEN = 80, POCO = 25, MUY = 10;
 /** Desfallecido: a los tantos milisegundos en cero se desmaya. Despierta comido hasta aquí, y ésta es la cuenta */
 export const AGUANTA = 90000, REPONE = 60, CUENTA = 150;
 /** Qué se vende en cada lugar: seña, nombre, precio, cuánto llena y de qué forma se dibuja */

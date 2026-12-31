@@ -1,6 +1,6 @@
 // Bar, mesero y propinas: se cobra una vez, siempre llega, y nadie pierde dinero ni comida.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida } from '../src/sim.js'; import { PLATOS } from '../src/comida.js'; import { BANCOS, ofrece, buena, tarda, VENTANA } from '../src/servicio.js';
-const nuevo = (c = {}) => { const p = new Partida(0); p.entra('a', { nom: 'A' }, { fichas: 700, pesos: 5000, rev: 1, ha: 30, ...c }); p.accion('a', { a: 'lugar', l: 'casino' }); return [p, p.J.a]; };
+const nuevo = (c = {}) => { const p = new Partida(0); p.entra('a', { nom: 'A' }, { fichas: 700, pesos: 5000, rg: 0, rev: 1, ha: 30, ...c }); p.accion('a', { a: 'lugar', l: 'casino' }); return [p, p.J.a]; };
 const corre = (p, s) => { const t = p.t; for (let i = 1; i <= s; i++) p.tic(t + i * 1001); }, ev = (p, e) => p.ev.filter(x => x.e === e);
 const P = PLATOS.club;
 test('en la mesa el mesero llega a tiempo, se cobra una sola vez y llena', () => {
@@ -23,7 +23,7 @@ test('en la barra queda servido y se come en tres mordidas; al pararse se acaba 
   p.accion('a', { a: 'muerde' }); p.accion('a', { a: 'muerde' }); assert.equal(j.pl.n, 2, 'una mordida a la vez'); corre(p, 1); p.accion('a', { a: 'silla', s: null }); assert.equal(j.pl, null); assert.equal(j.si, null); assert.ok(Math.abs(j.ha - Math.min(100, h + P.h)) < .3);
 });
 test('dos personas no caben en el mismo lugar, y sentarse a jugar deja la silla', () => {
-  const [p, j] = nuevo(); const b = p.entra('b', { nom: 'B' }, { fichas: 500, rev: 1 }); p.accion('b', { a: 'lugar', l: 'casino' }); p.accion('a', { a: 'silla', s: 'b0' }); assert.match(p.accion('b', { a: 'silla', s: 'b0' }), /ocupado/); assert.ok(!b.si);
+  const [p, j] = nuevo(); const b = p.entra('b', { nom: 'B' }, { fichas: 500, rg: 0, rev: 1 }); p.accion('b', { a: 'lugar', l: 'casino' }); p.accion('a', { a: 'silla', s: 'b0' }); assert.match(p.accion('b', { a: 'silla', s: 'b0' }), /ocupado/); assert.ok(!b.si);
   for (const s of ['s3', 'b9', 'x', 5, {}, undefined]) { p.accion('b', { a: 'silla', s }); assert.ok(!b.si); } p.accion('a', { a: 'sienta', m: 'r', i: 0 }); assert.equal(j.si, null); assert.equal(p.accion('b', { a: 'silla', s: 'b0' }), undefined); assert.equal(b.si, 'b0'); p.sale('b'); assert.equal(b.si, null);
 });
 test('la propina sale de tu dinero, sólo una por pedido, y la reputación tiene tope por día', () => {

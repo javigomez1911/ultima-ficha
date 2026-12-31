@@ -89,6 +89,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 83 | [Un garage en cada casa](83-garage.md) | Tus carros guardados a la vista, y salir manejando el que quieras |
 | 84 | [Arrancones de noche](84-arrancones.md) | La Recta: semáforo, cambios, nitro, La Lista y retos con apuesta |
 | 85 | [Auditoría general](85-auditoria-general.md) | Tamaños, memoria, fluidez, faros de verdad de noche, cuentas y textos |
+| 86 | [Fichas de cortesía y economía más amable](86-cortesia-y-economia-amable.md) | Fichas sólo para apostar al empezar, cada día y en cada buen turno; negocios, casas y carros más baratos; la reputación ya se guarda |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

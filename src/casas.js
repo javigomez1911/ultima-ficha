@@ -3,10 +3,10 @@
 import { paga } from './pago.js';
 /** v: precio. r: rango que pide. d: descanso, de lo sencillo a lo completo. p: su puerta en el pueblo [x, z] */
 export const HOGAR = {
-  depto: { n: 'Departamento', v: 35000, r: 1, d: [4, 8], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas'], x: 'Estancia con cocina, recámara y baño. Tu primer techo.' },
-  casa: { n: 'Casa con patio', v: 450000, r: 3, d: [7, 12], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Sala, comedor, recámara y un patio con alberca.' },
-  suite: { n: 'Suite del Hotel Bahía', v: 5000000, r: 6, d: [11, 16], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'El último piso, frente al mar, con terraza y jacuzzi.' },
-  mansion: { n: 'Mansión Mirador', v: 45000000, r: 8, d: [15, 20], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Doble sala, mármol, jardín y una alberca larga.' },
+  depto: { n: 'Departamento', v: 20000, r: 1, d: [4, 8], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas'], x: 'Estancia con cocina, recámara y baño. Tu primer techo.' },
+  casa: { n: 'Casa con patio', v: 240000, r: 3, d: [7, 12], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Sala, comedor, recámara y un patio con alberca.' },
+  suite: { n: 'Suite del Hotel Bahía', v: 2600000, r: 6, d: [11, 16], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'El último piso, frente al mar, con terraza y jacuzzi.' },
+  mansion: { n: 'Mansión Mirador', v: 24000000, r: 8, d: [15, 20], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Doble sala, mármol, jardín y una alberca larga.' },
 };
 export const CLAVES = Object.keys(HOGAR), NIV = 3;
 /** Cada espacio: nombre y lo que trae en cada nivel */

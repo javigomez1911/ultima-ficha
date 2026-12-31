@@ -4,9 +4,9 @@ import { paga } from './pago.js';
 import { NEG, NIVEL, porMin, sucs } from './negocios.js';
 const DIA = 864e5, MIN = 6e4, TR = { tacos: 'la taquería', autos: 'el autolavado', cajas: 'la paquetería', taxi: 'el taxi', luz: 'la eléctrica', nieve: 'la nevería', pits: 'el taller de carros', pesca: 'la pesca' };
 /** Lo que paga el regalo del día 1 al 7 seguido. Después se queda en el último */
-export const REGALO = [300, 450, 600, 800, 1000, 1300, 2000];
+export const REGALO = [500, 700, 900, 1200, 1500, 2000, 3000];
 /** El cofre de las tres metas del día, según los días seguidos que lleva abriéndolo */
-export const COFRE = [900, 1200, 1600, 2100, 2700, 3400, 4500];
+export const COFRE = [1200, 1600, 2100, 2700, 3400, 4200, 5500];
 /** Monedas por día, lo que vale cada una y el premio por juntarlas todas */
 export const MONEDAS = 10, PLATA = 40, TODAS = 600;
 /** Acciones que caben por negocio con una sucursal, y comisión de cada compra o venta */
@@ -17,7 +17,7 @@ export const cabe = (j, k) => TOPE * Math.max(1, sucs(j?.neg?.[k] || 0));
 export const premio = (j, v) => Math.round(v * Math.max(1, porMin(j) / 100));
 /* ---------- oficio ---------- */
 /** Buenos turnos que pide cada nivel de oficio, del 1 al 10 */
-export const OFICIO = [0, 5, 14, 28, 48, 76, 112, 160, 220, 300];
+export const OFICIO = [0, 4, 10, 20, 34, 52, 76, 106, 144, 190];
 export const oficio = e => { let n = 1; while (n < OFICIO.length && (e || 0) >= OFICIO[n]) n++; return n; };
 /* ---------- metas ---------- */
 const mayor = o => Math.max(0, ...Object.values(o || {})), cuantos = (o, m) => Object.values(o || {}).filter(x => x >= m).length;
