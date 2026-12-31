@@ -19,7 +19,7 @@ export class Calle {
   sube() { const m = this.mio; if (!m) return; const s = [m.x, m.z, m.g]; this.guarda(); this.maneja(m.k, m.n, s); }
   /** Se baja del lado del chofer; si hay pared, del otro */
   baja() {
-    if (this.cop) { const o = this.de.get(this.cop); this.cop = null; if (o) this.junto(o.x, o.z, o.g, 1.0); this.sale(); return; } const m = this.man; if (!m) return; if (Math.abs(m.v) > 5) { this.aviso('Frena un poco para bajarte'); return; }
+    if (this.man?.carrera) return this.corre?.(); if (this.cop) { const o = this.de.get(this.cop); this.cop = null; if (o) this.junto(o.x, o.z, o.g, 1.0); this.sale(); return; } const m = this.man; if (!m) return; if (Math.abs(m.v) > 5) { this.aviso('Frena un poco para bajarte'); return; }
     this.man = null; m.quita(true); m.a.prende(false); m.a.tic(1, 0, 0); this.mio = { a: m.a, x: m.x, z: m.z, g: m.gi, k: m.k, n: m.n }; this.junto(m.x, m.z, m.gi, m.a.c?.C.W || .95); this.sale();
   }
   junto(x, z, g, W) { const Y = this.Y; for (const l of [1, -1]) for (const f of [.2, -1.6, 1.8]) { const p = { x: x + Math.cos(g) * l * (W + .75) + Math.sin(g) * f, z: z - Math.sin(g) * l * (W + .75) + Math.cos(g) * f }, a = p.x, b = p.z; this.w.choca(p); this.empuja(p); if (Math.hypot(p.x - a, p.z - b) < .5 || l < 0 && f > 1) { Y.x = p.x; Y.z = p.z; Y.g = g; Y.yaw = g + PI; Y.vx = Y.vz = 0; return; } } }
@@ -53,5 +53,5 @@ export class Calle {
   /** Al mover el ratón o el dedo la cámara mira alrededor */
   mira(dx) { if (this.man) this.man.oy = lim(this.man.oy - dx, -2.9, 2.9); else this.oy = (this.oy || 0) - dx; }
   hud() { return this.man ? this.man.hud() : `<div class="vel"><b>${Math.round(Math.abs(this.de.get(this.cop)?.va || 0) * 4.6)}</b>km/h</div>`; }
-  red(d) { if (this.man) d.ca = this.man.red(); else if (this.mio) d.cp = [+this.mio.x.toFixed(2), +this.mio.z.toFixed(2), +this.mio.g.toFixed(2)]; if (this.cop) d.co = this.cop; }
+  red(d) { if (this.man?.carrera) d.ra = this.man.red(); else if (this.man) d.ca = this.man.red(); else if (this.mio) d.cp = [+this.mio.x.toFixed(2), +this.mio.z.toFixed(2), +this.mio.g.toFixed(2)]; if (this.cop) d.co = this.cop; }
 }

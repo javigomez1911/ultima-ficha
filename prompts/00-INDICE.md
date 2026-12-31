@@ -87,6 +87,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 81 | [La tarjeta de cada negocio](81-tarjeta-de-negocio.md) | Foto, nombre, lo que ganas y botones con dibujo |
 | 82 | [El pueblo cierra a la vista](82-cierre-en-vivo.md) | Aviso de un minuto, cortinas que bajan, lonas que se jalan |
 | 83 | [Un garage en cada casa](83-garage.md) | Tus carros guardados a la vista, y salir manejando el que quieras |
+| 84 | [Arrancones de noche](84-arrancones.md) | La Recta: semáforo, cambios, nitro, La Lista y retos con apuesta |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

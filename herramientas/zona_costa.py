@@ -77,10 +77,21 @@ for n, (x, z) in enumerate(LL):
 print('llantas', len(LL))
 # --- barda alrededor y barandal del lado del mar
 def barda(x0, z0, x1, z1, h=.95): caja(x0, 0, z0, x1, h, z1, 'concreto', '#d8d0c2', sin='B', peso=.35); COL.append([x0, z0, x1, z1, 3])
-barda(X0 - .3, Z0 - .3, X1 + .3, Z0); barda(X1, Z0, X1 + .3, Z1); barda(X0 - .3, Z0, X0, -20); barda(X0 - .3, 20, X0, 58); COL.append([X0 - 1, -20.5, X0, -8.5, 3]); COL.append([X0 - 1, 8.5, X0, 20.5, 3])
+GA, GB = PL['RECTA']['cam'][0][0] - .3, PL['RECTA']['cam'][0][2] + .3; barda(X0 - .3, Z0 - .3, GA, Z0); barda(GB, Z0 - .3, X1 + .3, Z0); barda(X1, Z0, X1 + .3, Z1); barda(X0 - .3, Z0, X0, -20); barda(X0 - .3, 20, X0, 58); COL.append([X0 - 1, -20.5, X0, -8.5, 3]); COL.append([X0 - 1, 8.5, X0, 20.5, 3])
 caja(X0, 0, Z1, X1 + .3, .5, Z1 + .3, 'concreto', '#e9dcc0', sin='B', peso=.35); COL.append([X0, Z1, X1 + .3, Z1 + .3, 3])
 for x in np.arange(X0 + 1, X1, 4): tubo([(x, .5, Z1 + .15), (x, 1.05, Z1 + .15)], .03, 'blanco', n=6)
 for y in (.78, 1.05): tubo([(X0 + 1, y, Z1 + .15), (X1, y, Z1 + .15)], .026, 'blanco', n=6)
+# --- el paso a La Recta: camino desde el circuito, dos columnas y su letrero
+for x0, z0, x1, z1 in PL['RECTA']['cam'][:1]:
+    for i in range(3): suelo(x0, z0 + (-38 - z0) * i / 3, x1, z0 + (-38 - z0) * (i + 1) / 3, .03, 'asfalto')
+x0, z0, x1, z1 = PL['RECTA']['cam'][1]; suelo(x0, z0, x1, z1, .03, 'asfalto')
+for s, x in ((-1, GA), (1, GB)):
+    caja(x - .3, 0, Z0 - .45, x + .3, 5.2, Z0 + .15, 'concreto', '#d8d0c2'); caja(x - .36, 5.2, Z0 - .51, x + .36, 5.32, Z0 + .21, 'pintura', '#b2271f'); COL.append([x - .3, Z0 - .45, x + .3, Z0 + .15, 5]); luz(x, 4.7, Z0 + .5, 240, (1, .82, .56), .15); torno(x, 4.4, Z0 + .28, [(.001, 0), (.1, .06), (.12, .18), (.05, .3)], 'e_lampara', n=10)
+caja(GA + .3, 4.1, Z0 - .28, GB - .3, 5.2, Z0 - .02, 'pintura', '#14161a')
+for x in (GA + 1.6, GB - 1.6): caja(x - .3, 4.0, Z0 + .5, x + .3, 4.1, Z0 + .9, 'hierro'); tubo([(x, 4.15, Z0 - .02), (x, 4.1, Z0 + .6)], .03, 'hierro', n=6); luz(x, 3.9, Z0 + .75, 900, (1, .82, .56), tipo='SPOT', tam=2.5, dir=(0, -1, .55), r=.2)
+AB_, AB = AB, 0
+for x, z in ((81.2, -46), (81.2, -57), (86, -39.6), (95, -39.6)): farol(x, z)
+AB = AB_
 # --- banqueta de la calle hasta la pista
 def acera(x0, z0, x1, z1, m='banqueta'): caja(x0, 0, z0, x1, AB, z1, m, sin='B'); PISO.append([x0, z0, x1, z1, AB])
 acera(60, -8.6, 95, -5); acera(60, 5, 95, 8.6)
@@ -125,9 +136,9 @@ for x, z in ((79.6, 11.2), (91.6, 11.4), (80.2, 14.8)):
 tx, tz = CO['tablero']; [caja(tx - .1, 0, tz + d - .1, tx + .1, 2.3, tz + d + .1, 'hierro') for d in (-2.1, 2.1)]; caja(tx - .16, 2.2, tz - 2.9, tx + .1, 5.2, tz + 2.9, 'pintura', '#15211c'); caja(tx - .2, 5.2, tz - 2.96, tx + .16, 5.3, tz + 2.96, 'laton'); caja(tx - .2, 2.1, tz - 2.96, tx + .16, 2.2, tz + 2.96, 'laton'); COL.append([tx - .3, tz - 2.9, tx + .3, tz + 2.9, 5])
 # --- palmeras y árboles, lejos del asfalto
 np_ = 0
-for x, z, h in [(x, 55.6, 6.4) for x in range(100, 220, 13)] + [(116, 26, 6), (118, 4, 6.4), (116, -18, 6), (120, -34, 5.6), (168, 32, 6.2), (188, 30, 6), (146, 34, 6.4), (150, 6, 5.8), (172, 3, 6), (192, 3, 6), (156, -24, 6.2), (178, -30, 6.4), (194, -28, 5.8), (92, -14, 6), (92, -34, 6), (92, 24, 6.2), (93, 40, 6)]:
+for x, z, h in [(x, 55.6, 6.4) for x in range(100, 220, 13)] + [(116, 26, 6), (118, 4, 6.4), (116, -18, 6), (120, -34, 5.6), (168, 32, 6.2), (188, 30, 6), (146, 34, 6.4), (150, 6, 5.8), (172, 3, 6), (192, 3, 6), (156, -24, 6.2), (178, -30, 6.4), (194, -28, 5.8), (92, -14, 6), (92, 24, 6.2), (93, 40, 6)]:
     if lejos(x, z) > AN + 2.4 and not any(math.hypot(x - a, z - b) < 2.6 for a, b in POS + LL): palma(x, z, h + rg.uniform(-.5, .7), 0); np_ += 1
-for x, z in [(x, -62.5 + (x * 7 % 3)) for x in range(68, 220, 17)] + [(66, 30), (74, 44), (84, 32), (68, 52), (70, -38), (82, -50), (88, -36), (74, -58), (216, -20), (216, 6), (132, 34), (154, -29), (190, -29)]:
+for x, z in [(x, -62.5 + (x * 7 % 3)) for x in range(85, 220, 17)] + [(66, 30), (74, 44), (84, 32), (68, 52), (70, -38), (86, -50), (67, -56), (216, -20), (216, 6), (132, 34), (154, -29), (190, -29)]:
     if lejos(x, z) > AN + 3.2 and not any(math.hypot(x - a, z - b) < 2.6 for a, b in POS + LL): arbol(x, z, rg.uniform(5.5, 7.5), 0); np_ += 1
 print('plantas', np_)
 # cerros al fondo, sólo la silueta

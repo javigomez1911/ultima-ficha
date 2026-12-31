@@ -1,10 +1,11 @@
 // Manejar tu carro: por todo el pueblo y en el circuito de La Costera, con derrape, choques, humo, luces y vuelta cronometrada.
-import { T, V, PI, lim, mez, amort, lienzo, gira } from './mundo.js'; import { PISTA } from './planos.js'; import { carro } from './costa.js'; import { AUTOS, crono } from './garaje.js';
+import { T, V, PI, lim, mez, amort, lienzo, gira } from './mundo.js'; import { PISTA, RECTA } from './planos.js'; import { carro } from './costa.js'; import { AUTOS, crono } from './garaje.js';
 const N = PISTA.p.length, RET = 12, CADA = N / RET;
 /** Distancia al centro de la pista y tramo más cercano. i: dónde buscar primero */
 export function enPista(x, z, i = -1, r = 7) { let m = 1e9, k = 0; const v = q => { const j = (q + N) % N, d = (PISTA.p[j][0] - x) ** 2 + (PISTA.p[j][1] - z) ** 2; if (d < m) { m = d; k = j; } }; if (i < 0) for (let q = 0; q < N; q++) v(q); else for (let q = i - r; q <= i + r; q++) v(q); return [Math.sqrt(m), k]; }
 /** El pasto frena; la banqueta, la calle y la pista no */
-export const esPasto = (x, z) => { if (x < 96 && Math.abs(z) < 8.7) return false; if (x > 59 && x < 96 && z > -28 && z < 17) return !(x > 65 && x < 89 && z < -8) && !(x > 78 && z > 8 && z < 17); if (x < 59) return Math.abs(z) > 20 && Math.abs(x) > 17 && z < 57; return z < 58 && enPista(x, z)[0] > PISTA.an + 1; };
+const enR = ([a, b, c, d], x, z) => x > a && x < c && z > b && z < d;
+export const esPasto = (x, z) => { if (z < -30 && (z < -66 ? enR([RECTA.x[0], RECTA.z[0], RECTA.x[1] - 14, RECTA.z[1]], x, z) || enR(RECTA.patio, x, z) : RECTA.cam.some(q => enR(q, x, z)))) return false; if (x < 96 && Math.abs(z) < 8.7) return false; if (x > 59 && x < 96 && z > -28 && z < 17) return !(x > 65 && x < 89 && z < -8) && !(x > 78 && z > 8 && z < 17); if (x < 59) return Math.abs(z) > 20 && Math.abs(x) > 17 && z < 57; return z < 58 && enPista(x, z)[0] > PISTA.an + 1; };
 /** Dónde sale tu carro: el carril libre más cercano, viendo hacia donde va ese carril */
 export function salida(w, x, z, otros = []) {
   const l = []; for (let q = -55; q <= 95; q += 2.5) l.push([q, 2.5, PI / 2], [q, -2.5, -PI / 2]); for (let q = 9; q <= 52; q += 2.5) l.push([-2.4, q, 0], [2.4, q, PI]); PISTA.p.forEach(([a, b], i) => { const c = PISTA.p[(i + 1) % N]; l.push([a, b, Math.atan2(c[0] - a, c[1] - b)]); });
@@ -42,7 +43,7 @@ export class Manejo {
     // el volante gira la nariz y el carro sigue yendo hacia donde iba: el agarre lo va enderezando
     const gi = -this.st * A.gi * lim(ab / 3.2) * Math.sign(this.v) * (2.15 / (1 + ab * .058)) * (der && ab > 4 ? 1.45 : 1) * dt; this.gi += gi; { const s = Math.sin(gi), c = Math.cos(gi), v = this.v, l = this.l; this.v = v * c - l * s; this.l = l * c + v * s; }
     const ag = (pasto && !A.pa ? A.ag * .55 : A.ag) * (der ? .2 : 1), l0 = Math.abs(this.l); this.l *= Math.exp(-ag * dt); this.v += Math.sign(this.v) * (l0 - Math.abs(this.l)) * (der ? .1 : .3) * (gas > 0 ? 1 : 0); this.v = lim(this.v, -7, A.vm * 1.04); this.l = lim(this.l, -9, 9);
-    this.frenaGente(dt); const pa = Math.max(1, Math.ceil(Math.hypot(this.v, this.l) * dt / .3)), x0 = this.x, z0 = this.z; for (let i = 0; i < pa; i++) this.mueve_(dt / pa); this.x = lim(this.x, -58.5, 220.5); this.z = lim(this.z, this.x < 60 ? -30 : -65, this.x < 60 ? 56.5 : 57);
+    this.frenaGente(dt); const pa = Math.max(1, Math.ceil(Math.hypot(this.v, this.l) * dt / .3)), x0 = this.x, z0 = this.z; for (let i = 0; i < pa; i++) this.mueve_(dt / pa); { const nor = this.z < -65.5 || this.x > 220.5; this.x = lim(this.x, nor ? 62.5 : -58.5, nor ? 343 : 220.5); this.z = lim(this.z, this.x < 60 ? -30 : -83.6, this.x < 60 ? 56.5 : 57); }
     this.ac = dt > 0 ? (this.v - v0) / Math.max(dt, .005) : 0; this.cg = gira(this.cg, this.gi - lim(this.l * .03, -.25, .25), amort(ab > .5 ? 4 : 1.8, dt)); if (!this.mira) this.oy *= Math.exp(-(ab > 2 ? 1.8 : .3) * dt);
     this.pon(); this.a.frena(gas < 0 && this.v > .3 || der); this.a.tic(dt, this.v, this.st, this.ac, this.l); const re = Math.abs(this.l) > 1.9 && ab > 3; this.re = re; this.rastro(dt, re, pasto && ab > 5);
     this.o.nivel('motor', .045 + ab * .0022 + (gas > 0 ? .03 : 0), this.tono(ab, gas)); this.o.nivel('llanta', re && !pasto ? Math.min(.16, Math.abs(this.l) * .028) : 0, 820 + Math.abs(this.l) * 60); this.vuelta(x0, z0, dt);

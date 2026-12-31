@@ -137,7 +137,7 @@ def separa(paso=.006, gran=.02):  # la más chica es el detalle: sale seis milí
 separa()
 if os.environ.get('REVISA'): sys.exit()
 # --- acomoda cada rectángulo en el mapa de luz
-T = (1536 if ZONA == 'mansion' and not RAP else 1024) if HOG else 2048 if RAP else 4096 if ZONA == 'casino' else 3072; q = sorted(range(len(Q)), key=lambda i: -min(Q[i][3], Q[i][4]))
+T = (1536 if ZONA == 'mansion' and not RAP else 1024) if HOG else 2048 if RAP else 4096 if ZONA == 'casino' else 2048 if ZONA == 'recta' else 3072; q = sorted(range(len(Q)), key=lambda i: -min(Q[i][3], Q[i][4]))
 def acomoda(d):
     R = {}; x = y = h = 0
     for i in q:
@@ -251,5 +251,5 @@ for m in bpy.data.materials:
 for i in bpy.data.images:
     if max(i.size) > 512 and i.name != 'luz': i.scale(512, 512)
 [setattr(o, 'hide_render', False) for o in cosas]; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in cosas + [casa]]; bpy.ops.export_scene.gltf(filepath=f'{SAL}/{ZONA}.glb', use_selection=True, export_format='GLB', export_animations=False, export_image_format='AUTO', export_vertex_color='ACTIVE', export_attributes=True, export_yup=True)
-r = lambda l: [[round(float(v), 3) for v in q] for q in l]; json.dump(dict(col=r(COL), piso=r(PISO), luces=LUC, **(EXTRA if 'EXTRA' in globals() else {})), open(f'{SAL}/{ZONA}.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
+r = lambda l: [[round(float(v), 3) for v in q] for q in l]; json.dump(dict(col=r(COL), piso=r(PISO), luces=LUC, **(EXTRA if 'EXTRA' in globals() else {})), open(f'{SAL}/{ZONA}.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False, default=lambda v: round(float(v), 3))
 print('ZONA', ZONA, 'caras', len(me.polygons), 'triangulos sueltos', sum(sum(len(f.vertices) - 2 for f in o.data.polygons) for o in cosas), os.path.getsize(f'{SAL}/{ZONA}.glb') // 1024, 'KB')
