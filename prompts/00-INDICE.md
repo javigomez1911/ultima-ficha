@@ -90,6 +90,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 84 | [Arrancones de noche](84-arrancones.md) | La Recta: semáforo, cambios, nitro, La Lista y retos con apuesta |
 | 85 | [Auditoría general](85-auditoria-general.md) | Tamaños, memoria, fluidez, faros de verdad de noche, cuentas y textos |
 | 86 | [Fichas de cortesía y economía más amable](86-cortesia-y-economia-amable.md) | Fichas sólo para apostar al empezar, cada día y en cada buen turno; negocios, casas y carros más baratos; la reputación ya se guarda |
+| 87 | [Precios de la vida real](87-precios-de-la-vida-real.md) | Casas, muebles, carros de diario y mascotas a precio de calle; objetivos más bajos; negocios un poco más caros |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

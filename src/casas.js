@@ -3,10 +3,10 @@
 import { paga } from './pago.js';
 /** v: precio. r: rango que pide. d: descanso, de lo sencillo a lo completo. p: su puerta en el pueblo [x, z] */
 export const HOGAR = {
-  depto: { n: 'Departamento', v: 20000, r: 1, d: [4, 8], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas'], x: 'Estancia con cocina, recámara y baño. Tu primer techo.' },
-  casa: { n: 'Casa con patio', v: 240000, r: 3, d: [7, 12], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Sala, comedor, recámara y un patio con alberca.' },
-  suite: { n: 'Suite del Hotel Bahía', v: 2600000, r: 6, d: [11, 16], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'El último piso, frente al mar, con terraza y jacuzzi.' },
-  mansion: { n: 'Mansión Mirador', v: 24000000, r: 8, d: [15, 20], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Doble sala, mármol, jardín y una alberca larga.' },
+  depto: { n: 'Departamento', v: 950000, r: 1, d: [4, 8], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas'], x: 'Estancia con cocina, recámara y baño. Tu primer techo.' },
+  casa: { n: 'Casa con patio', v: 3200000, r: 3, d: [7, 12], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Sala, comedor, recámara y un patio con alberca.' },
+  suite: { n: 'Suite del Hotel Bahía', v: 14000000, r: 6, d: [11, 16], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'El último piso, frente al mar, con terraza y jacuzzi.' },
+  mansion: { n: 'Mansión Mirador', v: 68000000, r: 8, d: [15, 20], l: ['cama', 'cocina', 'bano', 'sala', 'comedor', 'cuadros', 'espejo', 'plantas', 'exterior', 'alberca'], x: 'Doble sala, mármol, jardín y una alberca larga.' },
 };
 export const CLAVES = Object.keys(HOGAR), NIV = 3;
 /** Cada espacio: nombre y lo que trae en cada nivel */
@@ -24,16 +24,19 @@ export const ESPACIO = {
 };
 /** Lo que ya trae la casa al comprarla */
 export const TRAE = { cama: 1, cocina: 1, bano: 1 };
-const PARTE = [.02, .06, .15], bonito = v => { const p = 10 ** Math.max(1, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; };
-/** Lo que cuesta pasar un espacio al nivel n (1 a 3) */
-export const mejora = (k, n) => bonito(HOGAR[k].v * PARTE[n - 1]);
+/** Lo que cuesta cada nivel en un departamento, a precio de tienda y con la mano de obra. En una casa más grande se compra más y más fino */
+const MUEBLE = { cama: [7500, 16000, 58000], cocina: [28000, 72000, 240000], bano: [22000, 54000, 185000], sala: [8500, 34000, 125000], comedor: [4200, 16500, 78000], cuadros: [950, 4800, 36000], espejo: [900, 3200, 19000], plantas: [450, 4600, 32000], exterior: [4800, 26000, 150000], alberca: [42000, 420000, 1100000] }, TAMANO = { depto: 1, casa: 1.6, suite: 3, mansion: 7 };
+/** Un espejo es un espejo: en una casa grande lo chico sube poco */
+const CHICO = ['cuadros', 'espejo', 'plantas'], bonito = v => { const p = 10 ** Math.max(1, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; };
+/** Lo que cuesta pasar el espacio s al nivel n (1 a 3) */
+export const mejora = (k, s, n) => bonito(MUEBLE[s][n - 1] * (CHICO.includes(s) ? TAMANO[k] ** .5 : TAMANO[k]));
 export const MUROS = [['Hueso', '#efe8da'], ['Blanco', '#f6f5f2'], ['Arena', '#dcc7a2'], ['Salvia', '#aebda5'], ['Azul bruma', '#a9bccb'], ['Terracota', '#c98566'], ['Rosa viejo', '#d3a7a0'], ['Grafito', '#6b6f73']];
 export const TELAS = [['Lino', '#cdbfa6'], ['Azul marino', '#2b456b'], ['Verde bosque', '#35563f'], ['Vino', '#7a2a38'], ['Mostaza', '#c4902f'], ['Gris', '#84878a'], ['Terracota', '#b45f3e'], ['Negro', '#2b2b2e']];
 export const OBRAS = ['Marinas', 'Paisajes', 'Abstractos', 'Naturaleza'];
-export const pintarC = k => bonito(HOGAR[k].v * .01);
-export const MASCOTAS = { perro: { n: 'Perro', v: 6000, c: ['Miel', 'Chocolate', 'Negro', 'Crema'] }, gato: { n: 'Gato', v: 5000, c: ['Naranja', 'Gris', 'Negro', 'Blanco'] } }, PELAJE = 600;
+export const pintarC = k => bonito(6500 * TAMANO[k]);
+export const MASCOTAS = { perro: { n: 'Perro', v: 12000, c: ['Miel', 'Chocolate', 'Negro', 'Crema'] }, gato: { n: 'Gato', v: 8000, c: ['Naranja', 'Gris', 'Negro', 'Blanco'] } }, PELAJE = 600;
 /** Lo que cuesta una noche de hotel, y lo que descansa */
-export const NOCHE = 140, DESC_HOTEL = 3;
+export const NOCHE = 350, DESC_HOTEL = 3;
 export const nivel = (h, k, s) => h?.c?.[k]?.n?.[s] || 0;
 /** De 0 a 1: qué tan completa está */
 export const completa = (h, k) => { const l = HOGAR[k].l; let a = 0, b = 0; for (const s of l) { b += NIV - (TRAE[s] || 0); a += nivel(h, k, s) - (TRAE[s] || 0); } return Math.max(0, Math.min(1, a / b)); };
@@ -54,7 +57,7 @@ export function obra(j, a, rg) {
   const h = j.ho ||= VACIO(), k = Object.hasOwn(HOGAR, a.k || '') ? a.k : null;
   switch (a.o) {
     case 'compra': { if (!k) return; if (h.c[k]) return 'Ya es tuya.'; if (rg < HOGAR[k].r) return { r: HOGAR[k].r }; const x = paga(j, HOGAR[k].v); if (x) return x; j.ho = { ...h, c: { ...h.c, [k]: { n: { ...TRAE }, mu: 0, te: 0, cu: 0 } }, e: k }; return { e: 'casa', o: 'compra', k }; }
-    case 'mejora': { if (!k || !h.c[k] || !HOGAR[k].l.includes(a.s)) return; const n = nivel(h, k, a.s) + 1; if (n > NIV) return 'Ya está en lo mejor.'; if (a.n !== undefined && a.n !== n) return; const x = paga(j, mejora(k, n)); if (x) return x; pon(j, k, { n: { ...h.c[k].n, [a.s]: n } }); return { e: 'casa', o: 'mejora', k, s: a.s, n }; }
+    case 'mejora': { if (!k || !h.c[k] || !HOGAR[k].l.includes(a.s)) return; const n = nivel(h, k, a.s) + 1; if (n > NIV) return 'Ya está en lo mejor.'; if (a.n !== undefined && a.n !== n) return; const x = paga(j, mejora(k, a.s, n)); if (x) return x; pon(j, k, { n: { ...h.c[k].n, [a.s]: n } }); return { e: 'casa', o: 'mejora', k, s: a.s, n }; }
     case 'pinta': { if (!k || !h.c[k]) return; const L = { mu: MUROS, te: TELAS, cu: OBRAS }[a.q]; if (!L || !Number.isInteger(a.n) || !L[a.n] || h.c[k][a.q] === a.n) return; if (a.q !== 'cu') { const x = paga(j, pintarC(k)); if (x) return x; } pon(j, k, { [a.q]: a.n }); return { e: 'casa', o: 'pinta', k }; }
     case 'elige': if (k && h.c[k]) j.ho = { ...h, e: k }; return k && h.c[k] ? { e: 'casa', o: 'elige', k } : undefined;
     case 'llave': j.ho = { ...h, ll: h.ll ? 0 : 1 }; return { e: 'casa', o: 'llave', ll: j.ho.ll };
