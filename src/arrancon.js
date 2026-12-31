@@ -1,7 +1,7 @@
 // Arrancones: la física, los rivales y los tiempos. Sin pantalla: corre igual en todos los aparatos y en las pruebas.
 import { AUTOS } from './garaje.js';
 /** Metros de la salida a la meta. En pantalla valen por un cuarto de milla: de ahí sale la velocidad que se muestra */
-export const LARGO = 180, KMH = 402.34 / LARGO * 3.6, PAREJO = 9.6, ABRE_R = 19, CIERRA_R = 2.5, abierta = h => h >= ABRE_R || h < CIERRA_R;
+export const LARGO = 180, KMH = 402.34 / LARGO * 3.6, PAREJO = 9.6;
 /** Hasta dónde llega cada cambio, y la parte verde de la aguja */
 const REL = [.33, .51, .69, .87, 1.12]; export const CAMBIOS = REL.length, VERDE = [.9, .985], LARGA = [.6, .8];
 /** Una carrera completa en su propio tiempo: 1 segundo de la simulación vale `esc` segundos reales */

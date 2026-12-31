@@ -95,6 +95,8 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 89 | [Que juegue una persona](89-que-juegue-una-persona.md) | Modo de prueba aparte, checador, tope de 60 turnos por día y la hora de la base |
 | 90 | [Llegada y animaciones](90-llegada-y-animaciones.md) | Entrada desde el cielo, reloj de cierre, dinero que vuela, Eléctrica realista y Paquetería a medio ritmo |
 | 91 | [Las cartas siempre a la vista](91-cartas-siempre-a-la-vista.md) | Reparto con la hora real, mesa al día al volver al teléfono y Baccarat más de cerca |
+| 92 | [Objetivos del pueblo](92-objetivos-del-pueblo.md) | Nueve objetivos por día del pueblo, tres cofres, más metas y arrancones todo el día |
+| 93 | [Puente para datos celulares](93-puente-datos-celulares.md) | Entrar cuando la compañía celular bloquea la conexión directa |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

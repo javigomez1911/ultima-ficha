@@ -25,7 +25,7 @@ export class Sala {
   get codigo() { return this.red ? this.cod : null; } get soyAnf() { return !!this.P; }
   pega(r) {
     this.red = r; r.on.lista = () => { if (this.P) for (const x of r.lista) if (x.id === r.id) x.j = this.yo; this.on.red?.(r.lista); };
-    r.on.msj = (id, d) => this.recibe(id, d); r.on.voz = (id, f) => this.on.voz?.(id, f); r.on.muda = () => this.muda();
+    r.on.msj = (id, d) => this.recibe(id, d); r.on.voz = (id, f) => this.on.voz?.(id, f); r.on.muda = () => this.muda(); r.on.hueco = id => { if (id === r.anf) this.hola(); }; /* se perdió un mensaje en el puente: se pide todo otra vez */
     r.on.cambio = (j, soy) => { this.mejor = -1e15; if (soy) { const t = this.reloj(), P = this.P = Partida.hereda(this.g || { J: [], dueno: null }, this.v, t); if (!P.J[this.yo]) P.entra(this.yo, this.ficha, cuenta(this.clave)); const viv = new Set(r.lista.map(x => x.j)); viv.add(this.yo); for (const k in P.J) { if (P.J[k].bot) continue; if (!viv.has(k)) P.sale(k); else P.J[k].aqui = true; } } this.on.aviso?.('Quien repartía se fue. Sigue la noche; lo apostado se devolvió.'); };
     r.on.sale = j => { if (this.P && j) this.P.sale(j); if (j) this.on.sale?.(j); }; return r;
   }

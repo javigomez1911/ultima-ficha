@@ -1,7 +1,7 @@
 # 84. Arrancones de noche en La Recta
 
 ## Qué es
-Una pista de arrancones de verdad junto al circuito de La Costera: dos carriles, 180 metros que valen por un cuarto de milla, semáforo, caseta, gradas, arco de meta con tableros. De noche se corre con apuesta contra amigos o contra los ocho de La Lista. De día se puede practicar.
+Una pista de arrancones de verdad junto al circuito de La Costera: dos carriles, 180 metros que valen por un cuarto de milla, semáforo, caseta, gradas, arco de meta con tableros. A cualquier hora se corre con apuesta contra amigos o contra los ocho de La Lista. De día se puede practicar.
 
 ## Cómo se siente
 - Gana quien reacciona y mete los cambios a tiempo; el carro ayuda, pero no maneja solo. Nada se decide al azar dentro de la carrera.
@@ -12,7 +12,7 @@ Una pista de arrancones de verdad junto al circuito de La Costera: dos carriles,
 - Cada acierto se ve y se oye: «¡Perfecto!», «Temprano», «Tarde», «Patinaste».
 
 ## Reglas
-1. Abre de 7 de la noche a 2:30. Practicar se puede siempre.
+1. Abre todo el día, con público de día y de noche. Practicar se puede siempre.
 2. Reto entre amigos desde La Recta o desde Amigos, estén donde estén en el pueblo: apuesta de $0 a lo que traiga quien trae menos. Los dos ponen lo mismo y el que gana se lleva todo. Es dinero, nunca fichas.
 3. Dos formas: **Con sus carros** (cada quien con el suyo, el mejor carro corre más) y **Parejos** (los dos carros corren igual, gana el chofer). Quien no tiene carro corre con uno prestado, siempre parejo.
 4. Salir antes del verde es salida en falso: pierde quien se adelantó. Si los dos se adelantan, se regresa la apuesta. Empate exacto, también.

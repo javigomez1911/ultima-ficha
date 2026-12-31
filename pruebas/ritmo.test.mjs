@@ -1,5 +1,5 @@
 // El ritmo del juego: cuánto tarda en crecer alguien que juega un rato diario sin apostar. Si alguien mueve un precio, esto avisa.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { NEG, NIVEL, POCO, GIRO, gana, costo, porMin } from '../src/negocios.js'; import { oficio, REGALO, COFRE, premio } from '../src/dinero.js'; import { REG } from '../src/sim.js'; import { AUTOS, ORDEN } from '../src/garaje.js'; import { rango, PIDE, PUNTOS } from '../src/fama.js'; import { nomina, parteDe, apunta } from '../src/nomina.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { NEG, NIVEL, POCO, GIRO, gana, costo, porMin } from '../src/negocios.js'; import { oficio, REGALO, premio } from '../src/dinero.js'; import { REG } from '../src/sim.js'; import { AUTOS, ORDEN } from '../src/garaje.js'; import { rango, PIDE, PUNTOS } from '../src/fama.js'; import { nomina, parteDe, apunta } from '../src/nomina.js';
 const TR = ['tacos', 'autos', 'cajas', 'taxi', 'luz', 'nieve', 'pits', 'pesca'], POR_H = 25;
 /** h: horas al día, 25 turnos por hora casi perfectos, primero en lo suyo para tener clientela; cumple los encargos y compra lo que antes se paga */
 export function vive(h = .75, tope = 2500) {
@@ -8,7 +8,7 @@ export function vive(h = .75, tope = 2500) {
   for (let d = 1; d <= tope; d++) {
     const n = Math.round(POR_H * h), con = new Set(TR.slice(0, n)); let dia = 0; for (const k in neg) dia += gana(k, neg[k]) * 1440 * (h && con.has(GIRO[k]) ? (1 + POCO) / 2 : POCO); mas(dia); compra(d);
     for (let q = 0; q < n; q++) { t++; hj += 1 / POR_H; const tr = TR[q % 8], mio = Object.keys(neg).includes(tr); const z = nomina(yo, tr, .97, 60); yo.ul = apunta(yo, tr); yo.exp[tr] = (yo.exp[tr] || 0) + 1; mas(z.s + z.ex + z.racha + z.ofi + z.bien + z.rot + (mio ? parteDe({ neg }, tr, .97) : 0)); fa += PUNTOS.turno; compra(d); }
-    if (h) { mas(premio({ neg }, REGALO[Math.min(6, d - 1)] + COFRE[Math.min(6, d - 1)] + 1500)); fa += PUNTOS.encargo * 3 + PUNTOS.cofre; compra(d); } r.rango[rango(fa)] ??= d;
+    if (h) { mas(premio({ neg }, REGALO[Math.min(6, d - 1)])); for (let q = 0; q < Math.max(1, Math.round(h / .95)); q++) { mas(premio({ neg }, 2490 + 2100 + 550)); fa += PUNTOS.encargo * 9 + PUNTOS.cofre * 3; } compra(d); } r.rango[rango(fa)] ??= d;
     for (const x of [1e6, 1e8, 1e9]) if (junto >= x) r.din[x] ??= d; if (Object.keys(NEG).every(k => neg[k] === NIVEL)) { r.fin = d; break; }
   } r.tienes = Object.keys(neg).length; return r;
 }

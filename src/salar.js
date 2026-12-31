@@ -1,8 +1,8 @@
 // Los arrancones del lado de quien reparte: retos, dinero apartado, la luz verde y quién ganó. Se le agrega a Partida.
-import { LISTA, PAREJO, abierta, tiempoDe, minimo, rival, limpiaRec } from './arrancon.js'; import { AUTOS } from './garaje.js'; import { paga, dinero } from './pago.js'; import { azar } from './reglas.js'; import { hambre } from './comida.js'; import { levanta } from './servicio.js';
+import { LISTA, PAREJO, tiempoDe, minimo, rival, limpiaRec } from './arrancon.js'; import { AUTOS } from './garaje.js'; import { paga, dinero } from './pago.js'; import { azar } from './reglas.js'; import { hambre } from './comida.js'; import { levanta } from './servicio.js';
 /** Milisegundos: para contestar un reto, para llegar a la línea, entre que están listos y el primer foco, entre focos, para terminar y para ver el resultado */
 export const TA = { reto: 25000, llega: 26000, junta: 2600, foco: 500, corre: 26000, fin: 9000 };
-const num = v => Math.floor(v).toLocaleString('es-MX'), CERRADO = 'La Recta abre de 7 de la noche a 2:30. De día puedes practicar.';
+const num = v => Math.floor(v).toLocaleString('es-MX');
 export const SalaR = {
   /** ¿Está corriendo o a punto? Un reto sin contestar no amarra a nadie */
   correA(id) { const r = this.ar; return !!r && r.es !== 'reto' && r.es !== 'fin' && r.q.includes(id); },
@@ -15,12 +15,12 @@ export const SalaR = {
   arrancon(id, a) {
     const j = this.J[id], r = this.ar, ocup = () => this.ar && this.ar.es !== 'fin' ? (this.ar.q.includes(id) || this.ar.b === id ? 'Ya tienes una carrera.' : 'Hay una carrera en este momento. Espera a que termine.') : null;
     switch (a.o) {
-      case 'reta': { const o = this.J[a.q]; if (!o || o.id === id || o.bot || !o.aqui) return 'Esa persona no está en el pueblo.'; if (!abierta(this.hora())) return CERRADO; const n = ocup() || this.yoA(j); if (n) return n; const l = this.libreA(o); if (l) return /^Esa/.test(l) ? l : `${o.nom} ${l}.`;
+      case 'reta': { const o = this.J[a.q]; if (!o || o.id === id || o.bot || !o.aqui) return 'Esa persona no está en el pueblo.'; const n = ocup() || this.yoA(j); if (n) return n; const l = this.libreA(o); if (l) return /^Esa/.test(l) ? l : `${o.nom} ${l}.`;
         const v = Math.floor(+a.v) || 0; if (v < 0) return; if (v > dinero(j)) return `Sólo traes $${num(dinero(j))}.`; if (v > dinero(o)) return `${o.nom} sólo trae $${num(dinero(o))}.`; this.ar = { id: (this.nar = (this.nar || 0) + 1), es: 'reto', a: id, b: o.id, q: [], v, par: a.par || !j.au?.e || !o.au?.e ? 1 : 0, f: this.t + TA.reto }; this.avisa({ e: 'ar', o: 'reto', id, q: o.id, v, par: this.ar.par, n: this.ar.id }); this.marca('J'); return; }
       case 'no': if (r?.es !== 'reto' || (r.b !== id && r.a !== id)) return; this.avisa({ e: 'ar', o: 'no', id, q: r.b === id ? r.a : r.b, c: r.a === id ? 1 : 0 }); this.ar = null; this.marca('J'); return;
       case 'si': { if (r?.es !== 'reto' || r.b !== id || a.n !== r.id) return 'Ese reto ya no está.'; const o = this.J[r.a], n = this.yoA(j); if (n) return n; const l = this.libreA(o); if (l) { this.ar = null; this.marca('J'); return `${o?.nom || 'Tu rival'} ya no puede correr.`; } if (dinero(o) < r.v || dinero(j) < r.v) { this.ar = null; this.marca('J'); return 'A alguien ya no le alcanza para la apuesta.'; }
         paga(o, r.v); paga(j, r.v); this.arma([r.a, id], { v: r.v, pag: r.v ? 1 : 0, par: r.par }); this.avisa({ e: 'ar', o: 'va', q: [...this.ar.q] }); return; }
-      case 'lista': { const i = +a.i, L = LISTA[i], n = ocup() || this.yoA(j); if (!L) return; if (!abierta(this.hora())) return CERRADO; if (n) return n; if (i > j.ar.n) return `Primero gánale a ${LISTA[j.ar.n].n}.`; if (!j.au?.e) return 'Para La Lista necesitas tu propio carro.'; const v = i < j.ar.n ? 0 : L.v; { const no = paga(j, v); if (no) return no; } this.arma([id], { v, pag: v ? 1 : 0, li: i }); return; }
+      case 'lista': { const i = +a.i, L = LISTA[i], n = ocup() || this.yoA(j); if (!L) return; if (n) return n; if (i > j.ar.n) return `Primero gánale a ${LISTA[j.ar.n].n}.`; if (!j.au?.e) return 'Para La Lista necesitas tu propio carro.'; const v = i < j.ar.n ? 0 : L.v; { const no = paga(j, v); if (no) return no; } this.arma([id], { v, pag: v ? 1 : 0, li: i }); return; }
       case 'prac': { const n = ocup() || this.yoA(j); if (n) return n; this.arma([id], { sol: 1 }); return; }
       case 'llego': if (r?.es !== 'llega' || !r.q.includes(id) || a.n !== r.id) return; r.ya[id] = 1; if (r.q.every(x => r.ya[x])) this.verde(); this.marca('J'); return;
       case 'meta': { if (r?.es !== 'corre' || !r.q.includes(id) || a.n !== r.id || r.res[id]) return; const rx = Math.round(+a.rx), et = Math.round(+a.et), ta = this.t - r.t0; if (!Number.isFinite(rx) || !Number.isFinite(et) || rx < -9000 || rx > 20000 || et > 40000) return; if (et < minimo(r.T[id]) * 1000 || rx + et > ta + 700) return 'Ese tiempo no es posible.'; r.res[id] = { rx, et, k: Math.min(999, Math.max(0, Math.round(+a.k) || 0)), p: Math.min(6, Math.max(0, Math.round(+a.p) || 0)) }; if (r.q.every(x => r.res[x])) this.cierraA(); else this.marca('J'); return; }

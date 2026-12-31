@@ -1,9 +1,9 @@
-// Reputación en el pueblo: diez rangos. Se gana trabajando, cumpliendo encargos y tratando bien a la gente. Abre negocios, carros y prendas; nunca toca las probabilidades de una mesa.
+// Reputación en el pueblo: diez rangos. Se gana trabajando, cumpliendo objetivos y tratando bien a la gente. Abre negocios, carros y prendas; nunca toca las probabilidades de una mesa.
 import { AUTOS } from './garaje.js'; import { MODA } from './moda.js'; import { NEG } from './negocios.js';
 /** Puntos que pide cada rango */
 export const RANGOS = [['Recién llegado', 0], ['Cara conocida', 30], ['Vecino', 150], ['Gente de confianza', 400], ['Comerciante', 750], ['Bien relacionado', 1200], ['Respetado', 1700], ['Pilar del puerto', 2300], ['Distinguido', 3000], ['Leyenda del Mirador', 3800]].map(([t, n]) => ({ t, n }));
 /** Lo que suma cada cosa. Un turno flojo suma menos; uno perfecto, diez */
-export const PUNTOS = { turno: 10, encargo: 15, cofre: 25, propina: 3 }, PROPINAS = 5;
+export const PUNTOS = { turno: 10, encargo: 6, cofre: 10, propina: 3 }, PROPINAS = 5;
 export const MAXF = 1e6;
 export const rango = f => { let r = 1; while (r < RANGOS.length && (f || 0) >= RANGOS[r].n) r++; return r; };
 /** Rango que pide cada negocio */
@@ -18,4 +18,4 @@ const abreA = r => { const l = []; for (const k in PIDE) if (PIDE[k] === r) l.pu
 export const ABRE = RANGOS.map((_, i) => abreA(i + 1));
 /** { r, t, de, a, va, falta, sig }: dónde va y qué sigue. En el último rango, sig es nulo */
 export function estado(f) { f ||= 0; const r = rango(f), s = RANGOS[r], de = RANGOS[r - 1].n; return { r, t: RANGOS[r - 1].t, va: s ? (f - de) / (s.n - de) : 1, falta: s ? s.n - f : 0, sig: s ? s.t : null, abre: s ? ABRE[r] : [] }; }
-export const niega = r => `Se abre en el rango ${r}: ${RANGOS[r - 1].t}. Sube tu reputación trabajando y con los encargos del día.`;
+export const niega = r => `Se abre en el rango ${r}: ${RANGOS[r - 1].t}. Sube tu reputación trabajando y con los objetivos del día.`;
