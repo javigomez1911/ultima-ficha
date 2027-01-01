@@ -1,5 +1,5 @@
 // Conexión directa entre aparatos (malla WebRTC), y por el puente cuando la red de alguien no la permite. Cada pueblo tiene un nombre: el primero en llegar lo abre y reparte; si se va, lo toma el siguiente.
-import { Peer } from 'peerjs'; import { APARTE, TALLER } from './candado.js'; import { Puente } from './puente.js'; const PRE = APARTE || TALLER ? 'ultima-ficha-prueba-v30-' : 'ultima-ficha-v30-', RELEVO = '-R', espera = ms => new Promise(r => setTimeout(r, ms));
+import { Peer } from 'peerjs'; import { APARTE, TALLER } from './candado.js'; import { Puente } from './puente.js'; const PRE = APARTE || TALLER ? 'ultima-ficha-prueba-v31-' : 'ultima-ficha-v31-', RELEVO = '-R', espera = ms => new Promise(r => setTimeout(r, ms));
 /** Lo que cada quien le manda a todos. Si dos no se alcanzan, quien reparte se los pasa */
 const PASA = new Set(['p', 'chat', 'gesto']);
 export class Red {

@@ -30,9 +30,13 @@ export const nube = {
   async pase(llave) { if (!this.on) return ''; try { return (await pide('pase', { token: this.N.token, llave })).pase || ''; } catch { return null; } },
   /** ¿Ese pase es de una cuenta viva? null si no se pudo preguntar */
   async ve(llave, pase) { try { return await pide('ve', { llave, pase }) === true; } catch { return null; } },
+  /** Quien reparte pregunta antes de mover un regalo: la base lleva el límite del día y lo anota. null si no hay internet */
+  async regala(de, a, que, cuanto) { try { return await pide('regala', { llave_de: de.k, pase_de: de.pa, llave_a: a.k, pase_a: a.pa, que, cuanto }); } catch { return null; } },
+  /** Cuánto puedes dar todavía hoy. null si no se sabe */
+  async queda() { if (!this.on) return null; try { const n = await pide('queda', { token: this.N.token }); return Number.isFinite(n) ? n : null; } catch { return null; } },
   olvida() { clearInterval(this.i); clearTimeout(this.t); this.t = null; this.mio = null; this.N = null; this.escribe(); },
   async pone(fn, d) { if (APARTE) return { error: 'En modo de prueba no se abren cuentas.' }; let r; try { r = await pide(fn, d); } catch { return { error: 'No hay conexión con las cuentas. Revisa tu internet e intenta otra vez.' }; } if (r.token) { this.N = { token: r.token, usuario: r.usuario }; this.escribe(); } return r; },
-  crea(usuario, contrasena, estado, invitacion) { return this.pone('nueva', { usuario, contrasena, estado, invitacion }); }, entra(usuario, contrasena) { return this.pone('entrar', { usuario, contrasena }); }, recupera(usuario, codigo, contrasena) { return this.pone('recuperar', { usuario, codigo, contrasena }); },
+  crea(usuario, contrasena, invitacion) { return this.pone('nueva', { usuario, contrasena, invitacion }); }, entra(usuario, contrasena) { return this.pone('entrar', { usuario, contrasena }); }, recupera(usuario, codigo, contrasena) { return this.pone('recuperar', { usuario, codigo, contrasena }); },
   /** Falso si aún falta subir algo: no se cierra la sesión para no perderlo */
   async sale() { const N = this.N; if (N.pend && N.turno) { let r = null; try { r = await pide('guardar', { token: N.token, turno: N.turno, estado: N.est }); } catch { } if (!r) return false; } pide('salir', { token: N.token }).catch(() => { }); this.olvida(); return true; },
   async borra(contrasena) { const r = await this.pone('borrar', { token: this.N.token, contrasena }); if (r.ok || r.error === 'sesion') this.olvida(); return r; },
