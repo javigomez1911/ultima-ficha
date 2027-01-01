@@ -99,6 +99,8 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 93 | [Puente para datos celulares](93-puente-datos-celulares.md) | Entrar cuando la compañía celular bloquea la conexión directa |
 | 94 | [La Recta, una milla completa](94-recta-larga.md) | Pista de 720 metros, siete velocidades, botellas de nitro, arcos por cuarto de milla y tiempos nuevos |
 | 95 | [Objetivos y cofres](95-objetivos-y-cofres.md) | La ventana de objetivos con fotos, tres cofres de verdad y su apertura |
+| 96 | [Premios, Bolsa, Metas y Negocios](96-ventanas-de-dinero.md) | Objetos de verdad, casa de bolsa y repisas de copas |
+| 97 | [Cambiar dinero a media mano](97-cambiar-a-media-mano.md) | Doblar, dividir, seguro y Hold'em sin fichas, con un toque |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.
