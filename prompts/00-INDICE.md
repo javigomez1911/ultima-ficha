@@ -110,7 +110,8 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 104 | [Eventos de quince minutos](104-eventos-de-quince-minutos.md) | Cada 45 minutos, turnos o casino al doble (a veces x3 o x5), con marquesina y cuenta regresiva. |
 | 105 | [Placas que se quedaban en memoria](105-placas-y-memoria.md) | Un dibujo por placa; los turnos del autolavado ya no llenan la memoria. |
 | 106 | [Evento del casino sin máximo](106-evento-del-casino-sin-maximo.md) | Toda ganancia se multiplica, en cualquier apuesta y también en el póker. |
-| 107 | [Préstamos sin límite](107-prestamos-sin-limite.md) | Pides lo que quieras; si no pagas, recargo, embargo y convenio. |
+| 107 | [Préstamos con castigo](107-prestamos-sin-limite.md) | Si no pagas: recargo, embargo y convenio. |
+| 108 | [Préstamo máximo de un millón](108-prestamo-maximo.md) | El tope del banco, y cuentas de regreso a antes del primer préstamo. |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

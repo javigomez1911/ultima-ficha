@@ -1,4 +1,6 @@
-# 107. Préstamos sin límite, con castigo
+# 107. Préstamos con castigo
+
+> Cambio posterior: el préstamo más grande es de $1,000,000. Ver 108.
 
 ## Lo que se pidió
 Que cada quien pueda pedir prestado lo que quiera. Al final lo tiene que pagar, y si no, que haya un castigo.

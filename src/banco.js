@@ -7,13 +7,13 @@ export const NIVEL = [['Nuevo', 10000, .05], ['Cumplido', 25000, .045], ['Confia
 export const PLAZOS = [3, 5, 10], MINIMO = 1000;
 /** Lo que se cobra de más por atrasarse, hasta dónde llega ese cargo, y qué parte de cada ingreso se queda el banco mientras haya atraso */
 export const RECARGO = .05, TOPER = .3, RETIENE = .4;
-/** Se presta lo que la persona pida. MUCHO es sólo lo que aguantan los números; POCO, lo que se le presta a quien ya dejó a deber, hasta que cumpla con uno */
-export const MUCHO = 1e14, POCO = 10000, TOPE = 1e15;
+/** Lo más que presta el banco es un millón (base/v21-prestamo-un-millon.sql lo cuida también). POCO, lo que se le presta a quien ya dejó a deber, hasta que cumpla con uno */
+export const MUCHO = 1e6, POCO = 10000, TOPE = 1e15;
 /** A qué parte de su precio toma el banco lo que embarga, y en cuánto queda la deuda cuando ya no hay nada que embargar */
 export const REMATE = .6, CONVENIO = 30000;
 /** Para subir de historial: lo pedido tiene que ser al menos esta parte de lo más que presta su escalón, y haber pagado estas cuotas */
 export const SERIO = .5, CUOTAS = 2;
-/** Lo más que le prestan hoy. Sin límite, salvo a quien ya dejó a deber */
+/** Lo más que le prestan hoy. Un millón, salvo a quien ya dejó a deber */
 export const limite = j => j?.qb ? POCO : Math.max(0, Math.min(MUCHO, Math.floor(TOPE - dinero(j))));
 /** Lo que de verdad es suyo: su dinero y sus fichas sin contar lo que debe. Lo prestado no se regala ni se juega contra amigos */
 export const suyo = j => !j?.pr ? Infinity : Math.max(0, Math.floor(dinero(j) + Math.max(0, (j.fichas || 0) - (j.rg || 0)) - j.pr.d));
@@ -22,7 +22,7 @@ export function cotiza(v, n, hc = 0) { const r = NIVEL[hc].r, t = Math.ceil(v * 
 /** En la cuenta queda pr. c: lo prestado, d: lo que falta, q: la cuota, r: interés por día en diezmilésimas, n: días de plazo, k: días que van, v: lo atrasado, g: recargos, b: cuotas pagadas */
 export function presta(j, v, n) {
   v = Math.floor(+v); if (j.pr) return 'Ya tienes un préstamo. Termínalo para pedir otro.'; if (!PLAZOS.includes(n)) return 'Elige en cuántos días lo pagas.';
-  if (!(v >= MINIMO)) return `El préstamo más chico es de $${n_(MINIMO)}.`; if (v > limite(j)) return j.qb ? `Dejaste un préstamo a deber. Te prestamos hasta $${n_(POCO)} hasta que pagues uno completo.` : `Lo más que cabe en tu cuenta son $${n_(limite(j))}.`;
+  if (!(v >= MINIMO)) return `El préstamo más chico es de $${n_(MINIMO)}.`; if (v > limite(j)) return j.qb ? `Dejaste un préstamo a deber. Te prestamos hasta $${n_(POCO)} hasta que pagues uno completo.` : `Lo más que presta el banco es $${n_(limite(j))}.`;
   const x = cotiza(v, n, j.hc || 0); j.pr = { c: v, d: x.t, q: x.q, r: Math.round(x.r * 1e4), n, k: 0, v: 0, g: 0, b: 0 }; return x;
 }
 /** El interés de los días que no han pasado no se cobra si termina antes. Siempre se paga al menos el de un día */
@@ -64,7 +64,7 @@ function embarga(j, fa, t) {
 }
 /**
  * Amaneció: se cobra de la cartera y del baúl. Lo que no alcance queda atrasado, con recargo, y baja su historial. Si al segundo amanecer sigue el atraso, se embarga.
- * Si ya no queda nada que embargar y la deuda es impagable, se hace un convenio: debe CONVENIO y pierde el crédito sin límite. t: la hora; fuera: lo que tiene en una mesa o por llegarle; con eso no hay convenio todavía.
+ * Si ya no queda nada que embargar y la deuda es impagable, se hace un convenio: debe CONVENIO y pierde el crédito de un millón. t: la hora; fuera: lo que tiene en una mesa o por llegarle; con eso no hay convenio todavía.
  * v: lo cobrado en dinero; fa: lo atrasado; g: recargo; em: lo embargado; ca: el cambio que se le regresó; con: quedó en convenio
  */
 export function amaneceB(j, t = 0, fuera = 0) {
