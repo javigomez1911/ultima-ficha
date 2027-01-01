@@ -18,7 +18,7 @@ export function objetivos(c, yo, ac, { falta, banco } = {}) {
   });
   c.append(ti, cam, li); let dia = null;
   return j => {
-    { const q = dice(ahora()); if (ek !== q.k) { ek = q.k; ei.innerHTML = dibE(q.k); } ev.classList.toggle('si', q.si); pon(et, q.t); pon(es, q.s); pon(bt, 'Banco Mirador'); pon(bs, j.pr ? j.pr.v > 0 ? `Atraso de $${media(j.pr.v)}` : `Debes $${media(Math.ceil(j.pr.d))}` : `Te presta hasta $${media(limite(j))}`); bk.classList.toggle('mal', j.pr?.v > 0); }
+    { const q = dice(ahora()); if (ek !== q.k) { ek = q.k; ei.innerHTML = dibE(q.k); } ev.classList.toggle('si', q.si); pon(et, q.t); pon(es, q.s); pon(bt, 'Banco Mirador'); pon(bs, j.pr ? j.pr.v > 0 ? `Atraso de $${media(j.pr.v)}` : `Debes $${media(Math.ceil(j.pr.d))}` : j.qb ? `Te presta hasta $${media(limite(j))}` : 'Te presta lo que pidas'); bk.classList.toggle('mal', j.pr?.v > 0); }
     const x = j.dx, Q = encargos(x.d), he = hechos(j), por = porCobrar(j), nuevo = dia !== x.d, seg = falta?.();
     pon(c1, String(he)); pon(fa, he === NOBJ ? 'Hiciste los nueve' : seg > 0 ? `Nuevos en ${seg < 90 ? '1 minuto' : `${Math.round(seg / 60)} minutos`}` : 'Cambian al amanecer'); ck.hidden = por.n + por.c < 2; pon(ck, `Cobrar todo $${media(por.v)}`);
     CO.forEach((o, i) => {

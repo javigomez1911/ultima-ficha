@@ -1,5 +1,5 @@
 // El edificio del Banco Mirador: se baja aparte, abre sus puertas de vidrio cuando alguien llega y nunca cierra.
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { T, PI, lim, lienzo } from './mundo.js'; import { pon } from './letreros.js'; import { BANCO } from './planos.js'; import { NIVEL } from './banco.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { T, PI, lim, lienzo } from './mundo.js'; import { pon } from './letreros.js'; import { BANCO } from './planos.js'; import { NIVEL, SERIO } from './banco.js';
 const nu = x => x.toLocaleString('es-MX'), LAT = new T.Color(.5, .36, .16);
 export class Sede {
   constructor(w) { this.w = w; this.lista = false; this.a = 0; }
@@ -14,8 +14,8 @@ export class Sede {
       c(pl('CAJAS'), 2.5, .415, 65.955, 3.85, BANCO.caja[1], PI / 2, .8); c(pl('CRÉDITOS'), 2.5, .415, 76.38, 3.95, BANCO.cred[1], -PI / 2, .8);
       c(lienzo(1100, 640, (g, W, H) => {
         g.fillStyle = '#12271f'; g.fillRect(0, 0, W, H); g.strokeStyle = '#c9a35a'; g.lineWidth = 8; g.strokeRect(8, 8, W - 16, H - 16); g.textBaseline = 'middle'; const X = [56, 640, W - 56];
-        g.font = '650 38px Letra'; g.fillStyle = '#d9b978'; ['Historial', 'Hasta', 'Interés al día'].forEach((t, i) => { g.textAlign = i ? 'right' : 'left'; g.fillText(t, X[i], 62); }); g.fillStyle = '#c9a35a'; g.fillRect(50, 98, W - 100, 3);
-        NIVEL.forEach((n, i) => { const y = 146 + i * 82; g.font = '750 50px Letra'; g.fillStyle = '#f4efe0'; g.textAlign = 'left'; g.fillText(n.n, X[0], y); g.textAlign = 'right'; g.fillText('$' + nu(n.top), X[1], y); g.fillText(`${+(n.r * 100).toFixed(1)} %`, X[2], y); });
+        g.font = '650 38px Letra'; g.fillStyle = '#d9b978'; ['Historial', 'Para subir, pide', 'Interés al día'].forEach((t, i) => { g.textAlign = i ? 'right' : 'left'; g.fillText(t, X[i], 62); }); g.fillStyle = '#c9a35a'; g.fillRect(50, 98, W - 100, 3);
+        NIVEL.forEach((n, i) => { const y = 146 + i * 82; g.font = '750 50px Letra'; g.fillStyle = '#f4efe0'; g.textAlign = 'left'; g.fillText(n.n, X[0], y); g.textAlign = 'right'; g.fillText(i < NIVEL.length - 1 ? '$' + nu(n.top * SERIO) : 'El más alto', X[1], y); g.fillText(`${+(n.r * 100).toFixed(1)} %`, X[2], y); });
       }), 2.58, 1.5, 76.38, 2.82, BANCO.cred[1], -PI / 2, .8);
       // vidrios de las ventanas
       const vi = this.vi = new T.MeshBasicMaterial({ color: '#bcd6d2', transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide }), vg = D.vanos.map(([a, b, x, y]) => new T.PlaneGeometry(x - a, y - b).translate((a + x) / 2, (b + y) / 2, D.zf + .09)), V = new T.Mesh(mergeGeometries(vg), vi); V.name = 'vidrios'; z.g.add(V);

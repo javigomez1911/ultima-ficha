@@ -1,5 +1,5 @@
 // Los eventos de quince minutos en pantalla: la marquesina que los anuncia y la cuenta regresiva junto a tu dinero.
-import { evento, sigue, reloj, quedaC, dibE, mins, nomE, diceE, DURA } from './evento.js'; import { Tarjetas, vuela } from './anima.js'; const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+import { evento, sigue, reloj, dibE, mins, nomE, diceE, DURA } from './evento.js'; import { Tarjetas, vuela } from './anima.js'; const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }, n = x => Math.floor(x).toLocaleString('es-MX');
 /** o: { ahora(), yo(), libre(): sin ventanas encima, mesa(): sentado en una mesa, trab(): en un turno, aviso, son } */
 export class Eventos {
@@ -12,7 +12,7 @@ export class Eventos {
     if (this.pe && (this.mesa() || !this.trab()) && this.libre()) { const x = this.pe; this.pe = null; if (x.fin - t > 20000) this.anuncia(x, t); }
     const c = e ? 'evt ' + e.k + ' v' + e.x + (e.fin - t < 60000 ? ' ya' : '') : ''; if (this.k !== c) { this.k = c; this.p.className = c; } if (this.p.hidden !== !e) this.p.hidden = !e; if (!e) return;
     const r = reloj(e.fin - t); if (r !== this.r) { this.r = r; this.ta.pon(r); this.no.textContent = ', quedan ' + r; }
-    const q = e.k === 'casino' && quedaC(this.yo(), t) <= 0 ? 'al tope' : 'x' + e.x; if (this.x2.textContent !== q) this.x2.textContent = q;
+    const q = 'x' + e.x; if (this.x2.textContent !== q) this.x2.textContent = q;
   }
   /** El letrero grande sale una vez por evento en cada aparato. Sentado en una mesa no tapa nada: sólo brilla la cuenta junto al dinero */
   anuncia(e, t) {

@@ -13,11 +13,11 @@ Construye un banco de verdad en el pueblo y un crédito que se entienda en una m
 - Piedra clara. El concreto manchado se ve negro bajo techo; no usarlo en la fachada.
 
 **El préstamo**
-- Seis escalones de historial, de Nuevo ($10,000, 5 % al día) a Platino ($1,000,000, 2.5 %). El límite también depende de lo que tengas.
+- Seis escalones de historial, de Nuevo (5 % al día) a Platino (2.5 %). Presta lo que se pida (ver 107).
 - Eliges cantidad y plazo de 3, 5 o 10 días del pueblo. Antes de firmar ves lo que recibes, la cuota, el interés y el total.
 - Un préstamo a la vez. Se firma dentro del banco; se paga desde cualquier lado.
 - La cuota se cobra sola al amanecer, de la cartera y del baúl. Pagar antes ahorra el interés que falta.
-- Si no alcanza: recargo de 5 % con tope, baja el historial y el banco toma el 40 % de lo que entre hasta ponerse al corriente. Nunca quita casas, carros, negocios ni fichas.
+- Si no alcanza: recargo de 5 % con tope, baja el historial y el banco toma el 40 % de lo que entre hasta ponerse al corriente. Al segundo amanecer embarga (ver 107).
 - Cumplir con un préstamo que sea en serio sube un escalón. Pedir poquito muchas veces no cuenta.
 - Te presta dinero, no fichas. Quien quiera apostar lo cambia en la caja.
 

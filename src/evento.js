@@ -2,8 +2,6 @@
 const MIN = 60000;
 /** Empieza uno cada 45 minutos y dura 15. Se turnan */
 export const CADA = 45 * MIN, DURA = 15 * MIN, ORDEN = ['turnos', 'casino'];
-/** Cuánto de lo ganado se multiplica, por persona, en cada evento del casino. Los turnos no lo necesitan: en quince minutos caben pocos */
-export const TOPEC = 10000;
 /** Un turno que empezó durante el evento también cuenta si termina poco después */
 export const GRACIA = 4 * MIN;
 export const EV = { turnos: { n: 'Turnos al doble', d: 'Todos los trabajos pagan el doble' }, casino: { n: 'Casino x2 o más' } };
@@ -13,18 +11,15 @@ export function veces(i) { if (ORDEN[i % ORDEN.length] !== 'casino') return 2; l
 const el_ = i => ({ i, k: ORDEN[i % ORDEN.length], x: veces(i), ini: i * CADA, fin: i * CADA + DURA }), PAL = { 2: ['al doble', 'el doble'], 3: ['al triple', 'el triple'], 5: ['por cinco'] };
 /** Cómo se llama este evento */
 export const nomE = e => e.k === 'turnos' ? EV.turnos.n : `Casino ${PAL[e.x][0]}`;
-export const diceE = e => e.k === 'turnos' ? EV.turnos.d : `Lo que ganes en las mesas ${e.x === 5 ? 'se multiplica por 5' : 'vale ' + PAL[e.x][1]}, hasta ${(TOPEC * (e.x - 1)).toLocaleString('es-MX')} fichas de más`;
+export const diceE = e => e.k === 'turnos' ? EV.turnos.d : `Lo que ganes en cualquier mesa ${e.x === 5 ? 'se multiplica por 5' : 'vale ' + PAL[e.x][1]}, sin máximo`;
 /** El evento que está pasando en t, o null. i: cuál es; fin: cuándo termina */
 export function evento(t) { if (globalThis.UF_SIN_EVENTO) return null; /* sólo lo usan las pruebas, y sólo apaga */ const e = el_(Math.floor(t / CADA)); return t < e.fin ? e : null; }
 /** El que sigue después de t */
 export const sigue = t => el_(Math.floor(t / CADA) + 1);
 /** ¿Este turno se paga doble? dur: cuánto lleva trabajando */
 export function dobleT(t, dur = 0) { if (evento(t)?.k === 'turnos') return true; const a = evento(t - Math.max(0, Math.min(dur, DURA))); return a?.k === 'turnos' && t - a.fin < GRACIA; }
-/** Cuánto se agrega a una ganancia en el casino. g: lo que ganó por encima de lo apostado. En la cuenta se anota cuánto de lo ganado ya se multiplicó */
-export function dobleC(j, g, t) { const e = evento(t); if (e?.k !== 'casino' || !(g > 0)) return 0; const u = j.xe?.i === e.i ? j.xe.u : 0, b = Math.floor(Math.min(g, TOPEC - u)); if (!(b > 0)) return 0; j.xe = { i: e.i, u: u + b }; return b * (e.x - 1); }
-/** Cuánto de lo que gane todavía se multiplica en este evento */
-export const quedaC = (j, t) => { const e = evento(t); return e?.k !== 'casino' ? 0 : Math.max(0, TOPEC - (j?.xe?.i === e.i ? j.xe.u : 0)); };
-export const limpiaXe = c => { const x = c?.xe, n = (v, m) => Number.isFinite(+v) ? Math.min(m, Math.max(0, Math.floor(+v))) : 0; return { xe: { i: n(x?.i, 1e8), u: n(x?.u, TOPEC) } }; };
+/** Cuánto se agrega a una ganancia en el casino. g: lo que ganó por encima de todo lo que apostó en esa ronda. Sin máximo: con x2, apostar 100,000 al rojo y ganar regresa 300,000 */
+export const dobleC = (g, t) => { const e = evento(t); return e?.k === 'casino' && g > 0 ? Math.floor(g) * (e.x - 1) : 0; };
 /** 754000 → 12:34 */
 export const reloj = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const mins = ms => { const m = Math.max(1, Math.round(ms / 60000)); return `${m} ${m === 1 ? 'minuto' : 'minutos'}`; };
