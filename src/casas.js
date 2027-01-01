@@ -47,9 +47,12 @@ export const nivel = (h, k, s) => h?.c?.[k]?.n?.[s] || 0;
 export const completa = (h, k) => { const l = HOGAR[k].l; let a = 0, b = 0; for (const s of l) { b += NIV - (TRAE[s] || 0); a += nivel(h, k, s) - (TRAE[s] || 0); } return Math.max(0, Math.min(1, a / b)); };
 /** Lo que pagan de más los turnos después de dormir ahí, en por ciento */
 export const descanso = (h, k) => h?.c?.[k] ? Math.round(HOGAR[k].d[0] + (HOGAR[k].d[1] - HOGAR[k].d[0]) * completa(h, k)) : 0;
-export const VACIO = () => ({ c: {}, e: null, ll: 0, b: 0, rd: 0, pm: {}, px: null });
+export const VACIO = () => ({ c: {}, e: null, ll: 0, b: 0, rd: 0, al: 0, ca: 0, pm: {}, px: null });
 /** El robo: qué parte se llevan, el tope, lo que tardan en abrir el baúl (ms) y desde cuánto vale la pena. A cada quien, una vez por día del pueblo */
+/** Lo que cuida la casa. Se compra una vez y sirve en todas las tuyas */
+export const SEGURO = { al: { n: 'Alarma', v: 4500, x: 'Te avisa en cuanto alguien entra, suena al forzar el baúl y abrirlo tarda el doble.' }, ca: { n: 'Cámaras', v: 3200, x: 'Ves tu casa en vivo desde donde estés, con la hora de cada visita.' } };
 export const ROBO = { parte: .25, tope: 60000, tarda: 8000, minimo: 200 };
+export const tarda = h => ROBO.tarda * (h?.al ? 2 : 1);
 export const botin = h => Math.floor(Math.min(ROBO.tope, (h?.b || 0) * ROBO.parte));
 /** Quien tiene baúl: el que ya vive en algún lado */
 export const conBaul = j => !!j?.ho?.e;
@@ -57,7 +60,7 @@ const ent = (x, m) => Number.isInteger(x) && x >= 0 && x <= m ? x : 0;
 /** Deja sólo lo que existe, con números sanos */
 export function limpiaK(c) {
   const q = c?.ho, o = VACIO(); for (const k of CLAVES) { const a = q?.c && Object.hasOwn(q.c, k) ? q.c[k] : null; if (!a || typeof a !== 'object') continue; const n = {}; for (const s of HOGAR[k].l) { const v = Math.max(TRAE[s] || 0, ent(a.n?.[s], NIV)); if (v) n[s] = v; } o.c[k] = { n, mu: ent(a.mu, MUROS.length - 1), te: ent(a.te, TELAS.length - 1), cu: ent(a.cu, OBRAS.length - 1) }; }
-  o.e = typeof q?.e === 'string' && Object.hasOwn(o.c, q.e) ? q.e : Object.keys(o.c).pop() || null; o.ll = q?.ll || (o.e && q?.b === undefined) ? 1 : 0; /* a quien ya tenía casa antes del baúl le toca empezar con llave */ o.b = Number.isFinite(+q?.b) ? Math.floor(Math.min(1e15, Math.max(0, +q.b))) : 0; if (!o.e) o.b = 0; o.rd = ent(q?.rd, 1e9); for (const m in MASCOTAS) if (q?.pm && Object.hasOwn(q.pm, m)) o.pm[m] = ent(q.pm[m], MASCOTAS[m].c.length - 1); o.px = typeof q?.px === 'string' && Object.hasOwn(o.pm, q.px) ? q.px : null;
+  o.e = typeof q?.e === 'string' && Object.hasOwn(o.c, q.e) ? q.e : Object.keys(o.c).pop() || null; o.ll = q?.ll || (o.e && q?.b === undefined) ? 1 : 0; /* a quien ya tenía casa antes del baúl le toca empezar con llave */ o.b = Number.isFinite(+q?.b) ? Math.floor(Math.min(1e15, Math.max(0, +q.b))) : 0; if (!o.e) o.b = 0; o.rd = ent(q?.rd, 1e9); o.al = ent(q?.al, 1); o.ca = ent(q?.ca, 1); for (const m in MASCOTAS) if (q?.pm && Object.hasOwn(q.pm, m)) o.pm[m] = ent(q.pm[m], MASCOTAS[m].c.length - 1); o.px = typeof q?.px === 'string' && Object.hasOwn(o.pm, q.px) ? q.px : null;
   const de = Math.floor(+c?.de); return { ho: o, de: de > 0 ? Math.min(20, de) : 0 };
 }
 
@@ -71,6 +74,7 @@ export function obra(j, a, rg) {
     case 'pinta': { if (!k || !h.c[k]) return; const L = { mu: MUROS, te: TELAS, cu: OBRAS }[a.q]; if (!L || !Number.isInteger(a.n) || !L[a.n] || h.c[k][a.q] === a.n) return; if (a.q !== 'cu') { const x = paga(j, pintarC(k)); if (x) return x; } pon(j, k, { [a.q]: a.n }); return { e: 'casa', o: 'pinta', k }; }
     case 'elige': if (k && h.c[k]) j.ho = { ...h, e: k }; return k && h.c[k] ? { e: 'casa', o: 'elige', k } : undefined;
     case 'llave': j.ho = { ...h, ll: h.ll ? 0 : 1 }; return { e: 'casa', o: 'llave', ll: j.ho.ll };
+    case 'segura': { const q = Object.hasOwn(SEGURO, a.x || '') ? a.x : null; if (!q) return; if (!h.e) return 'Primero necesitas una casa.'; if (h[q]) return 'Ya la tienes.'; const x = paga(j, SEGURO[q].v); if (x) return x; j.ho = { ...j.ho, [q]: 1 }; return { e: 'casa', o: 'segura', x: q }; }
     case 'mascota': { const m = Object.hasOwn(MASCOTAS, a.x || '') ? a.x : null, M = MASCOTAS[m]; if (!m || !Number.isInteger(a.n) || !M.c[a.n]) return; const ya = Object.hasOwn(h.pm, m); if (!h.e) return 'Primero necesitas una casa.'; if (ya && h.pm[m] === a.n) return; const x = paga(j, ya ? PELAJE : M.v); if (x) return x; j.ho = { ...h, pm: { ...h.pm, [m]: a.n }, px: ya ? h.px : m }; return { e: 'casa', o: 'mascota', x: m, nu: ya ? 0 : 1 }; }
     case 'pasea': if (a.x !== null && !Object.hasOwn(h.pm, a.x || '')) return; j.ho = { ...h, px: a.x }; return { e: 'casa', o: 'pasea' };
   }

@@ -1,0 +1,6 @@
+// Quien ya no puede jugar no entra, ni cambiándose el nombre; a los demás no les pasa nada.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { marca, vetado, VETO } from '../src/veto.js'; import { huellaN, AJUSTE } from '../src/ajuste.js';
+const V = { n: 1, q: [huellaN('Fulano X')] }, ap = o => { const D = { ...o }; return { D, lee: k => D[k] ?? null, pon: (k, v) => { D[k] = v; } }; };
+test('el aparato que ya jugaba con ese nombre queda fuera, aunque luego lo cambie', () => { const a = ap({ 'uf-aj': { nom: 'fulano x' } }); assert.equal(marca(a.lee, a.pon, V), true); a.D['uf-aj'] = { nom: 'Otro' }; assert.equal(marca(a.lee, a.pon, V), true); });
+test('quien escriba ese nombre después no queda marcado: sólo no le sirve el nombre', () => { const a = ap({}); assert.equal(marca(a.lee, a.pon, V), false); a.D['uf-aj'] = { nom: 'Fulano X' }; assert.equal(marca(a.lee, a.pon, V), false); assert.equal(vetado('FULANO x', V), true); });
+test('a los demás no les pasa nada', () => { for (const nom of ['Ana', 'Ggabo', 'Gigi', 'G', '', undefined]) { const a = ap({ 'uf-aj': { nom } }); assert.equal(marca(a.lee, a.pon), false, String(nom)); assert.equal(vetado(nom), false); } assert.ok(!VETO.q.includes(AJUSTE.q)); });

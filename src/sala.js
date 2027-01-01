@@ -1,9 +1,11 @@
 // El pueblo: quien lo abre lleva la partida; los demás piden y dibujan. Si se va, otra persona la toma.
 // Cada quien guarda su cuenta en su propio aparato y la trae consigo a donde vaya.
-import { nube } from './nube.js'; import { APARTE } from './candado.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js'; import { AJUSTE, ajusta } from './ajuste.js';
+import { nube } from './nube.js'; import { APARTE } from './candado.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js'; import { AJUSTE, ajusta } from './ajuste.js'; import { marca, vetado } from './veto.js';
 const copia = x => structuredClone(x), KC = APARTE ? 'uf-prueba-cuenta' : 'uf-cuenta-2', KM = APARTE ? 'uf-prueba-mundo-' : 'uf-mundo-', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 /* antes de leer nada: si hay un ajuste para quien juega sin cuenta en este aparato, se aplica una vez */
-if (globalThis.localStorage && !nube.on && lee('uf-ajuste') !== AJUSTE.n) { const e = ajusta(lee(KC), lee('uf-aj')?.nom, Date.now()); if (e) { pon(KC, e); pon('uf-ajuste', AJUSTE.n); } }
+if (globalThis.localStorage && !nube.on && lee('uf-ajuste') !== AJUSTE.n) { const e = ajusta(lee(KC), lee('uf-aj')?.nom, Date.now(), AJUSTE, lee('uf-ajuste') || 0); if (e) { pon(KC, e); pon('uf-ajuste', AJUSTE.n); } }
+/** Este aparato ya no puede jugar */
+export const FUERA = globalThis.localStorage ? marca(lee, pon) : false;
 /** Reloj que no se duerme aunque la pestaña quede atrás */
 const latido = f => { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = f; return () => w.terminate(); };
 /** Fichas, pesos y experiencia guardados en este aparato */
@@ -40,7 +42,7 @@ export class Sala {
   recibe(id, d) {
     const r = this.red;
     if (this.P) { // lo que le toca a quien reparte
-      if (d.t === 'hola') { const k = String(d.k || ''); if (k.length < 12 || k.length > 80) return; const j = idDe(k), e = r.lista.find(x => x.id === id); if (!e) return; const vi = r.lista.find(x => x.j === j && x.id !== id); if (vi && r.callado(vi.id)) r.cae(vi.id, true); /* es la misma persona que vuelve: su conexión de antes ya no contesta */ if (j === this.yo || r.lista.some(x => x.j === j && x.id !== id)) return r.manda({ t: 'doble' }, id); const ya = e.j === j; e.j = j; if (!ya) this.P.entra(j, d, d.c); r.difunde(); this.ms(j, id, true); return; }
+      if (d.t === 'hola') { const k = String(d.k || ''); if (k.length < 12 || k.length > 80) return; if (vetado(d.nom)) return r.cae(id, true); const j = idDe(k), e = r.lista.find(x => x.id === id); if (!e) return; const vi = r.lista.find(x => x.j === j && x.id !== id); if (vi && r.callado(vi.id)) r.cae(vi.id, true); /* es la misma persona que vuelve: su conexión de antes ya no contesta */ if (j === this.yo || r.lista.some(x => x.j === j && x.id !== id)) return r.manda({ t: 'doble' }, id); const ya = e.j === j; e.j = j; if (!ya) this.P.entra(j, d, d.c); r.difunde(); this.ms(j, id, true); return; }
       if (d.t === 'a') { const j = r.de(id); if (!j) return; const x = this.P.accion(j, d.a); if (x) r.manda({ t: 'avi', x }, id); return; }
     } else if (id === r.anf) { if (d.t === 'e' || d.t === 'av') d = sinHtml(d);
       if (d.t === 'e') { const o = d.h - performance.now(); if (o > this.mejor || Math.abs(o - this.mejor) > 1500) this.mejor = o; else this.mejor -= .5; this.off = this.mejor; if (d.g) { this.g = d.g; this.guarda(); this.on.gente(d.g); } for (const m in d.m || {}) { this.v[m] = d.m[m]; this.on.mesa(m, d.m[m], d.ya); } return; }

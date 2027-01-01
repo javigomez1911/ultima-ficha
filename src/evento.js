@@ -18,8 +18,13 @@ export function evento(t) { if (globalThis.UF_SIN_EVENTO) return null; /* sólo 
 export const sigue = t => el_(Math.floor(t / CADA) + 1);
 /** ¿Este turno se paga doble? dur: cuánto lleva trabajando */
 export function dobleT(t, dur = 0) { if (evento(t)?.k === 'turnos') return true; const a = evento(t - Math.max(0, Math.min(dur, DURA))); return a?.k === 'turnos' && t - a.fin < GRACIA; }
-/** Cuánto se agrega a una ganancia en el casino. g: lo que ganó por encima de todo lo que apostó en esa ronda. Sin máximo: con x2, apostar 100,000 al rojo y ganar regresa 300,000 */
+/** Cuánto se agrega a una ganancia en el casino. g: lo que ganaron sus apuestas (ver junta). Sin máximo: con x2, apostar 100,000 al rojo y ganar regresa 300,000 */
 export const dobleC = (g, t) => { const e = evento(t); return e?.k === 'casino' && g > 0 ? Math.floor(g) * (e.x - 1) : 0; };
+/** Con qué se junta cada casilla. Cada apuesta se multiplica por su cuenta; sólo van juntas las que son contrarias o cubren todo entre ellas (jugador y banca, chico y grande, la ruleta completa): si no, cubrirlas sería ganar seguro */
+const PAR_ = { c: { j: 'm', b: 'm' }, t: { d: 'm', t: 'm' }, h: { a: 'm', b: 'm', p: 'm' }, d: { ch: 'ch', gr: 'ch', par: 'par', imp: 'par', tt: 'tt' } };
+export const familia = (k, z) => k === 'r' || k === 'z' ? 'm' : PAR_[k]?.[z] || (k === 'd' ? z[0] : z);
+/** Lo que multiplica el evento en una ronda. L: [casilla, lo que regresó, lo apostado] */
+export function junta(k, L) { const F = {}; for (const [z, v, a] of L) { const f = familia(k, z); F[f] = (F[f] || 0) + (v || 0) - (a || 0); } return Object.values(F).reduce((s, x) => s + Math.max(0, x), 0); }
 /** 754000 → 12:34 */
 export const reloj = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const mins = ms => { const m = Math.max(1, Math.round(ms / 60000)); return `${m} ${m === 1 ? 'minuto' : 'minutos'}`; };

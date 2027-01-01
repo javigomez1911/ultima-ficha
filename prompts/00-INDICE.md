@@ -116,6 +116,14 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 110 | [Ajustar a quien juega sin cuenta](110-ajuste-sin-cuenta.md) | Un ajuste a mano que llega una vez, en su propio aparato. |
 | 111 | [Salir a otra app y girar el teléfono](111-otra-app-y-girar.md) | Volver con los amigos en segundos y que la pantalla siempre quede bien. |
 | 112 | [Mi dinero en iPhone](112-mi-dinero-en-iphone.md) | Ningún texto se sale de su cuadro con las orillas de la cámara. |
+| 113 | [Mapa del pueblo](113-mapa.md) | Foto aérea con lugares abiertos, amigos en vivo y «Cómo llegar». |
+| 114 | [Bicis para rentar](114-bicis.md) | Cuatro estaciones, $30 por 15 minutos, para no caminar tanto. |
+| 115 | [Alarma y cámaras](115-alarma-y-camaras.md) | Te avisa quién te está robando, lo ves en vivo y puedes llegar a tiempo. |
+| 116 | [Caja de cambio y teclado](116-caja-y-teclado.md) | Entregas, recibes, y un teclado propio lejos de la orilla del iPhone. |
+| 117 | [Tarjeta del evento](117-tarjeta-del-evento.md) | Una foto, un número grande y aire. Sin lucecitas. |
+| 118 | [Apuestas extra en el evento](118-apuestas-extra-en-evento.md) | Cada apuesta ganadora se multiplica, aunque la principal pierda. |
+| 119 | [Segundo ajuste sin cuenta](119-segundo-ajuste.md) | Quita la casa y baja los negocios de una persona, una sola vez. |
+| 120 | [Cerrarle la entrada a alguien](120-cerrar-entrada.md) | Una persona sin cuenta queda fuera, aunque se cambie el nombre. |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.
