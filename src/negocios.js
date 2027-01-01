@@ -2,8 +2,8 @@
 /** costo: lo que vale comprarlo. gana: pesos por minuto en el nivel 1 */
 export const NEG = {
   elote: { nom: 'Carrito de elotes', costo: 1200, gana: 3 }, dogos: { nom: 'Dogos del Puerto', costo: 4000, gana: 5 }, nieve: { nom: 'Nevería Copo', costo: 9000, gana: 8 }, tacos: { nom: 'Taquería El Compadre', costo: 26000, gana: 17 },
-  autos: { nom: 'Autolavado La Espuma', costo: 65000, gana: 36 }, cajas: { nom: 'Paquetería Rápido', costo: 160000, gana: 72 }, taxi: { nom: 'Sitio Mirador', costo: 380000, gana: 140 },
-  luz: { nom: 'Eléctrica Don Volta', costo: 880000, gana: 270 }, pits: { nom: 'Taller Los Pits', costo: 2000000, gana: 545 }, pesca: { nom: 'El Anzuelo', costo: 4600000, gana: 1010 }, hotel: { nom: 'Hotel Bahía', costo: 11000000, gana: 2050 } };
+  autos: { nom: 'Autolavado La Espuma', costo: 65000, gana: 36 }, pizza: { nom: 'Pizzería La Leña', costo: 105000, gana: 53 }, cajas: { nom: 'Paquetería Rápido', costo: 160000, gana: 72 }, gas: { nom: 'Gasolinera La Bomba', costo: 250000, gana: 102 }, taxi: { nom: 'Sitio Mirador', costo: 380000, gana: 140 },
+  luz: { nom: 'Eléctrica Don Volta', costo: 880000, gana: 270 }, posada: { nom: 'Hotel Los Pinos', costo: 1350000, gana: 390 }, pits: { nom: 'Taller Los Pits', costo: 2000000, gana: 545 }, pesca: { nom: 'El Anzuelo', costo: 4600000, gana: 1010 }, obra: { nom: 'Constructora La Viga', costo: 7000000, gana: 1400 }, hotel: { nom: 'Hotel Bahía', costo: 11000000, gana: 2050 } };
 /** Nivel más alto, niveles por sucursal, cuánto multiplica cada sucursal nueva y minutos que dura el lleno después de un buen turno */
 export const NIVEL = 50, SUC = 10, POR = 2, LLENO = 30;
 /** Lo más que guarda la caja. Igual que en base/v6-imperio.sql */
@@ -12,7 +12,7 @@ const MIN = 60000;
 /** Clientela: un buen turno del giro la deja por medio día. Sin ella el negocio vende la mitad, nunca cero */
 export const CLIEN = 12 * 60, POCO = .5;
 /** Qué trabajo atiende a cada negocio */
-export const GIRO = { elote: 'tacos', dogos: 'tacos', nieve: 'nieve', tacos: 'tacos', autos: 'autos', cajas: 'cajas', taxi: 'taxi', luz: 'luz', pits: 'pits', pesca: 'pesca', hotel: 'taxi' };
+export const GIRO = { elote: 'tacos', dogos: 'tacos', nieve: 'nieve', tacos: 'tacos', autos: 'autos', cajas: 'cajas', taxi: 'taxi', luz: 'luz', pits: 'pits', pesca: 'pesca', hotel: 'taxi', pizza: 'pizza', gas: 'gas', posada: 'taxi', obra: 'obra' };
 export const conCl = (j, k, t) => (j?.cl?.[k] || 0) > t;
 /** Deja con clientela los negocios de ese oficio */
 export const atiende = (j, tr, t) => { const cl = { ...j.cl }; let n = 0; for (const k in j.neg) if (GIRO[k] === tr) { cl[k] = t + CLIEN * MIN; n++; } j.cl = cl; return n; };

@@ -10,7 +10,7 @@ const NOM = { recta: 'La Recta', ropa: 'La Percha', curva: 'La Curva', agencia: 
 /** Lo que vale la pena saber antes de entrar: [texto, tono] */
 function dice(c, j) {
   const k = c.n; if (c.cer) return [['Cerrado', 'men'], [`Abre a las ${relojito(ABRIR)}`, ''], [`Faltan ${Math.ceil(faltan(horaDe(RJ.s()), ABRIR) / 60)} min`, '']];
-  if (/^(tacos|autos|cajas|taxi|luz|nieve|pits|pesca|ropa|dogos|elote|agencia|curva)$/.test(k) && faltan(horaDe(RJ.s()), CERRAR) <= 60) return [['Ya va a cerrar', 'men'], ...dice_(c, j)]; return dice_(c, j);
+  if (/^(tacos|autos|cajas|taxi|luz|nieve|pits|pesca|ropa|dogos|elote|agencia|curva|pizza|gas|obra)$/.test(k) && faltan(horaDe(RJ.s()), CERRAR) <= 60) return [['Ya va a cerrar', 'men'], ...dice_(c, j)]; return dice_(c, j);
 }
 function dice_(c, j) {
   const k = c.n;

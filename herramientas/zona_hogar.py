@@ -376,5 +376,5 @@ def cuadros(L):
 g_ = G / 2 + .002; PZ = []
 exec(open(f'herramientas/plano_{ZONA}.py', encoding='utf-8').read())
 EXTRA = dict(**EXTRA_, csl=CSL, spot=SPOT, alto=H, sillas=[])
-REJ = (-15, -14, 15, 18) if ZONA == 'mansion' else (-11, -9, 13, 9) if ZONA == 'garajeg' else (-8, -10, 8, 10)
+REJ = (-15, -14, 15, 18) if ZONA == 'mansion' else (-9, -11, 9, 11) if ZONA == 'resi' else (-11, -9, 13, 9) if ZONA == 'garajeg' else (-8, -10, 8, 10)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True

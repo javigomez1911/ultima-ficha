@@ -1,7 +1,7 @@
 // Lo que paga un turno. Todo sale de aquí: lo que se cobra, lo que se explica en pantalla y lo que revisan las pruebas.
 import { hambre, BIEN, MUY } from './comida.js'; import { PROPINA, PARTE, porMin } from './negocios.js'; import { oficio } from './dinero.js';
 /** Segundos de cada turno. Uno largo paga más que uno corto, sin que ninguno sea la mina de oro */
-export const DURA = { tacos: 95, autos: 110, cajas: 80, taxi: 150, luz: 80, nieve: 80, pits: 115, pesca: 85 };
+export const DURA = { tacos: 95, autos: 110, cajas: 80, taxi: 150, luz: 80, nieve: 80, pits: 115, pesca: 85, pizza: 110, gas: 105, obra: 120 };
 export const peso = tr => Math.min(1.2, Math.max(.85, (DURA[tr] + 20) / 115));
 /** Un turno en cero y lo que agrega hacerlo perfecto, antes de contar cuánto dura */
 export const PISO = 165, SUBE = 185;

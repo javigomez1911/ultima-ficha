@@ -2,8 +2,8 @@
 import { ahora } from './guardia.js'; import { dinero as din } from './pago.js'; import { NEG } from './negocios.js'; import { corto, media } from './numeros.js'; import { TOPE, COMI, cabe, precio, serie, cuesta, rinde } from './dinero.js'; import { el, n, pon, junta, foto, tarda } from './negociosz.js';
 const NS = 'http://www.w3.org/2000/svg', sv = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p?.append(e); return e; }, d1 = x => x.toLocaleString('es-MX', { minimumFractionDigits: x < 1000 ? 1 : 0, maximumFractionDigits: x < 1000 ? 1 : 0 }), pct = w => `${w >= 0 ? '+' : '−'}${Math.abs(w).toFixed(1)} %`, tono = w => w >= 0 ? 'ganx' : 'perx';
 /** Las tres letras con que cotiza cada negocio */
-export const CLA = { elote: 'ELO', dogos: 'DOG', nieve: 'COP', tacos: 'COM', autos: 'ESP', cajas: 'RAP', taxi: 'MIR', luz: 'VOL', pits: 'PIT', pesca: 'ANZ', hotel: 'BAH' }; /** El nombre corto, para que quepa completo en la lista */
-const COR = { dogos: 'Dogos', tacos: 'El Compadre', autos: 'La Espuma', cajas: 'Rápido', luz: 'Don Volta', pits: 'Los Pits' }, ncor = k => COR[k] || NEG[k].nom, cla = k => CLA[k] || k.slice(0, 3).toUpperCase();
+export const CLA = { elote: 'ELO', dogos: 'DOG', nieve: 'COP', tacos: 'COM', autos: 'ESP', cajas: 'RAP', taxi: 'MIR', luz: 'VOL', pits: 'PIT', pesca: 'ANZ', hotel: 'BAH', pizza: 'LEN', gas: 'BOM', posada: 'PIN', obra: 'VIG' }; /** El nombre corto, para que quepa completo en la lista */
+const COR = { dogos: 'Dogos', tacos: 'El Compadre', autos: 'La Espuma', cajas: 'Rápido', luz: 'Don Volta', pits: 'Los Pits', pizza: 'La Leña', gas: 'La Bomba', posada: 'Los Pinos', obra: 'La Viga' }, ncor = k => COR[k] || NEG[k].nom, cla = k => CLA[k] || k.slice(0, 3).toUpperCase();
 /** Los periodos de la gráfica: puntos, minutos entre puntos y cómo se llama */
 const PER = [[49, 5, '4 horas'], [49, 30, '1 día'], [57, 180, '7 días']];
 let q = 'elote';

@@ -101,6 +101,10 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 95 | [Objetivos y cofres](95-objetivos-y-cofres.md) | La ventana de objetivos con fotos, tres cofres de verdad y su apertura |
 | 96 | [Premios, Bolsa, Metas y Negocios](96-ventanas-de-dinero.md) | Objetos de verdad, casa de bolsa y repisas de copas |
 | 97 | [Cambiar dinero a media mano](97-cambiar-a-media-mano.md) | Doblar, dividir, seguro y Hold'em sin fichas, con un toque |
+| 98 | [Los Pinos, el barrio del poniente](98-barrio-los-pinos.md) | El pueblo crece: gasolinera, pizzería, hotel, obra, torre, residencia y catorce casas. |
+| 99 | [Gasolina, pizza y obra](99-gasolina-pizza-obra.md) | Tres trabajos nuevos, entretenidos y fáciles de entender. |
+| 100 | [El baúl, la llave y los robos](100-baul-llave-y-robos.md) | Dinero guardado en casa, y quien no cierra con llave se arriesga. |
+| 101 | [Casas que corren bien en celular](101-casas-ligeras.md) | Adentro de una casa ya no se dibuja lo que nadie ve: el pueblo lejano, el pueblo en el espejo y el baúl pieza por pieza. |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

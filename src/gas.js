@@ -1,0 +1,108 @@
+// Gasolinera La Bomba: llega un carro, escoges la manguera que pide, cargas lo justo, le das un servicio y das el cambio.
+import { T, V, PI, lim, mez, sua, amort, lienzo } from './mundo.js'; import { PUEBLO } from './planos.js'; import { AUTOS } from './garaje.js'; import { carro } from './costa.js'; import { precarga } from './coches.js'; import { LISTA_A, boquilla } from './pits.js'; import { R, est, malla, tira3, Turno } from './piezas.js';
+const PISO = .05, CZ = 10.75, CALLE = 2.5, CARA = 13.66;
+/** Las tres mangueras: nombre, color y precio por litro */
+export const TIPOS = { regular: ['Regular', '#1f8a4c', 24], premium: ['Premium', '#c8281f', 26], diesel: ['Diésel', '#22262a', 27] }, KT = Object.keys(TIPOS);
+/** Los que en la vida real cargan diésel */
+const DIES = new Set(['pickup', 'camioneta', 'troca', 'suv', 'van']);
+const BILL = [200, 100, 50, 20], NB = { 200: '#2f7d5b', 100: '#b5382f', 50: '#a4478c', 20: '#2c6f9c' };
+/** Por dónde entra (u de 0 a 1) y por dónde sale (de 1 a 2): una curva suave de la calle a la bomba y de vuelta. Regresa x, z y giro */
+export function ruta(i, u) {
+  const d = i ? -1 : 1, xc = PUEBLO.gas.pu[i][0], f = q => { const s = q <= 1 ? q : q - 1, x = q <= 1 ? xc - d * 17 * (1 - s) : xc + d * 21 * s, v = q <= 1 ? lim((17 - 17 * (1 - s) - 7.2) / 9) : 1 - lim((21 * s - 1.6) / 9); return [x, mez(CALLE, CZ, sua(v))]; };
+  const a = f(Math.max(0, u - .004)), b = f(Math.min(2, u + .004)), p = f(u); return [p[0], p[1], Math.atan2(a[1] - b[1], b[0] - a[0])];
+}
+/** La pantalla de la bomba: pesos, litros y qué se está cargando */
+const pinta = (g, W, H, $, l, t) => { g.fillStyle = '#0e1512'; g.fillRect(0, 0, W, H); g.textBaseline = 'middle'; for (const [y, n, v] of [[H * .27, 'Pesos', $.toFixed(2)], [H * .69, 'Litros', l.toFixed(2)]]) { g.fillStyle = '#9db3a6'; g.font = '700 30px Letra'; g.textAlign = 'left'; g.fillText(n, 26, y); g.fillStyle = '#ffd56b'; g.font = '800 84px Letra'; g.textAlign = 'right'; g.fillText(v, W - 24, y + 4); } g.fillStyle = TIPOS[t]?.[1] || '#2b3a33'; g.fillRect(0, H - 22, W, 22); };
+export class Gas extends Turno {
+  constructor(w, i, h, niv = 0) {
+    super(); this.turno(h, niv, 105, 125); this.w = w; this.i = i; [this.x] = PUEBLO.gas.pu[i]; this.d = i ? -1 : 1; this.nc = 0; this.et = 'carga'; this.te = 0; this.on = false; this.got = []; this.pun = new T.Vector2(); this.ma = []; this.$ = 0; this.lt = 0;
+    const g = this.g = new T.Group(); w.Z.pueblo.g.add(g); this.pan = lienzo(512, 256, (c, W, H) => pinta(c, W, H, 0, 0)); const pa = new T.Mesh(new T.PlaneGeometry(.84, .42), new T.MeshBasicMaterial({ map: this.pan, color: new T.Color(.95, .95, .95) })); pa.position.set(this.x, 1.74, CARA - .012); pa.rotation.y = PI; g.add(pa);
+    KT.forEach((k, j) => { const b = boquilla(TIPOS[k][1]), x = this.x + (1 - j) * .34; b.position.set(x, 1.12, CARA - .12); b.rotation.set(-1.25, 0, 0); b.scale.setScalar(.92); b.k = k; b.x0 = x; g.add(b); this.ma.push(b); });
+    this.so = new T.Mesh(new T.RingGeometry(.185, .207, 48), new T.MeshBasicMaterial({ color: new T.Color(2.2, 1.7, .6), transparent: true, opacity: .9, depthWrite: false })); this.so.rotation.y = PI; this.so.visible = false; g.add(this.so);
+    { // limpiavidrios: mango, cabeza y hule
+      const m = this.hu = new T.Group(), ne = est('#1b1d20', .6), ro = est('#c8281f', .4); m.add(malla(new T.BoxGeometry(.3, .035, .03), ro, 0, .018, .02), malla(new T.BoxGeometry(.31, .02, .012), ne, 0, .002, .008)); const t = malla(new T.CylinderGeometry(.012, .014, .5, 12), ne, 0, .2, .16); t.rotation.x = .7; m.add(t); m.visible = false; g.add(m); }
+    const l = w.LT; l.intensity = 7; l.distance = 8; l.angle = 1.1; l.position.set(this.x + .6, 3.6, 12.6); l.target.position.set(this.x, .9, 11.4); this.otro();
+  }
+  otro() {
+    this.et = 'carga'; this.te = 0; const M = Math.min(LISTA_A.length, 16 + this.niv * 2 + this.nc * 5), al = () => [LISTA_A[R() * M | 0], (R() * 16 | 0) + 16 * (R() * 8 | 0)], nc = ++this.nc; this.kn = this.sigue || al(); do this.sigue = al(); while (this.sigue[0] === this.kn[0]);
+    const va = c => { if (this.muerto || nc !== this.nc) return c.suelta(); this.c?.suelta(); this.c = c; c.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); this.lista(); precarga(this.sigue[0], 1); }; carro(this.w, ...this.kn).then(va, () => carro(this.w, this.kn[0] = 'sedan', 4).then(va, () => this.termina()));
+  }
+  lista() {
+    const c = this.c, C = c.C, n = this.nc; this.g.add(c.g); this.tip = DIES.has(this.kn[0]) ? 'diesel' : R() < (AUTOS[this.kn[0]]?.v > 2e5 ? .75 : .4) ? 'premium' : 'regular'; if (n > 2 && R() < .14) this.tip = 'diesel'; this.pide = n === 1 ? 200 : [100, 150, 200, 250, 300, 350, 400][R() * (n < 4 ? 4 : 7) | 0]; this.paga_ = this.pide < 200 ? 200 : this.pide === 200 ? [500, 200][n === 1 ? 0 : R() < .5 ? 0 : 1] : 500; this.cam_ = this.paga_ - this.pide;
+    this.serv = n === 1 ? 'vidrio' : n === 2 ? 'aire' : R() < .5 ? 'vidrio' : 'aire'; this.tl = ['elige', 'llena', this.serv, 'cobra']; this.kt = -1; this.err = 0; c.g.position.set(0, 0, 0); c.g.rotation.set(0, this.d > 0 ? 0 : PI, 0); c.g.updateMatrixWorld(true); this.$ = this.lt = 0; this.ve = null;
+    const rc = new T.Raycaster(), y = Math.max(C.R * 2 + .13, (C.yt || .8) * .86), x = (C.wx[1] - .06) * this.d; rc.set(V(x, y, 3), V(0, 0, -1)); const q = rc.intersectObject(c.g, true)[0], nn = q ? q.face.normal.clone().transformDirection(q.object.matrixWorld) : V(0, 0, 1); if (nn.z < .3) nn.set(0, 0, 1); this.tp = q ? q.point.clone() : V(x, y, C.W); this.tn = nn;
+    { // tapa abierta: la boca del tanque
+      const t = this.tq = new T.Group(), pl = est('#8c9196', .32, { metalness: .85 }), la = est('#c9a23c', .28, { metalness: .85 }); t.add(malla(new T.CircleGeometry(.062, 30), pl), malla(new T.CircleGeometry(.036, 26), new T.MeshBasicMaterial({ color: '#050505' }), 0, 0, .003), malla(new T.TorusGeometry(.04, .006, 10, 28), la, 0, 0, .004)); const pu = malla(new T.CylinderGeometry(.066, .066, .008, 30), pl, .1, .015, .03); pu.rotation.set(PI / 2, 0, -1.1); t.add(pu); t.position.copy(this.tp).addScaledVector(nn, .006); t.lookAt(t.position.clone().add(nn)); c.g.attach(t); }
+    if (this.serv === 'vidrio') this.ensucia(rc, C); this.et = 'entra'; this.te = 0; this.mueveC(0);
+  }
+  /** Busca el parabrisas con rayos y le pega mugre: polvo y mosquitos, cada uno acostado sobre su vidrio */
+  ensucia(rc, C) {
+    const d = this.d, g = this.c.g, ba = V(d * 6, 0, 0), D = V(-d, -.12, 0).normalize(); let hr = 0; rc.set(V(0, 5, 0), V(0, -1, 0)); hr = 5 - (rc.intersectObject(g, true)[0]?.distance ?? 3.7); const da = z => y => { rc.set(ba.clone().set(d * 6, y + .72, z), D); return rc.intersectObject(g, true)[0]; }, L = [];
+    for (let f = .7; f <= .93; f += .045) for (let u = -.62; u <= .63; u += .155) { const h = da(u * C.W)(hr * f); if (!h || h.object.name !== 'vidrio') continue; const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (n.x * d < .12 || n.y < .12 || n.y > .97) continue; L.push({ p: h.point.clone(), n }); }
+    const m = L.length ? L.map(q => q.p.x * d).sort((a, b) => a - b)[L.length >> 1] : 0, B = L.filter(q => Math.abs(q.p.x * d - m) < .55); if (B.length < 9) { this.serv = this.tl[2] = 'aire'; return; } const o = V(); for (const q of B) o.add(q.p); this.vc = o.divideScalar(B.length); this.mu = []; const t = mugre();
+    B.sort(() => R() - .5).slice(0, 15).forEach((q, i) => { const e = new T.Mesh(QU, new T.MeshBasicMaterial({ map: t[i % 3], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); e.position.copy(q.p).addScaledVector(q.n, .014); e.lookAt(e.position.clone().add(q.n)); e.rotateZ(R() * 6); e.scale.setScalar(.2 + R() * .1); e.q = 1; e.n = q.n; e.renderOrder = 3; g.attach(e); this.mu.push(e); });
+  }
+  mueveC(u) { const [x, z, a] = ruta(this.i, u), g = this.c.g; g.position.set(x, PISO, z); g.rotation.set(0, a, 0); }
+  paso() {
+    this.kt++; const k = this.et = this.tl[this.kt] || 'va'; this.te = 0; this.on = this.tk = false; this.so.visible = k === 'elige'; this.hu.visible = false; this.c.g.updateMatrixWorld(true); this.pw = this.tq.getWorldPosition(V()); this.pd = this.tq.getWorldDirection(V());
+    if (k === 'elige') this.h.son('campana', .5); if (k === 'llena') { this.fl = 0; this.so_ = 0; this.li = V(this.pw.x, this.pw.y, this.pw.z); } if (k === 'vidrio') { this.hu.visible = true; this.mw = this.mu.map(e => e.getWorldPosition(V())); this.vw = this.c.g.localToWorld(this.vl()); this.hp = this.vw.clone(); }
+    if (k === 'aire') { this.rk = R() < .5 ? 0 : 1; const l = this.c.rued.filter(r => r.lado === (this.d > 0 ? 1 : -1)).sort((a, b) => b.parent.position.x - a.parent.position.x); this.ru = l[this.rk] || this.c.rued[0]; this.rw = this.ru.getWorldPosition(V()); this.ai = .3 + R() * .18; this.zn = .68 + R() * .1; this.ej = this.ru.parent; this.ej.scale.y = .9; }
+    if (k === 'cobra') { this.da = []; if (!this.cam_) { this.gana(3, V(this.pw.x, 1.7, this.pw.z), 'Pago exacto'); this.h.son('moneda'); this.fin1(); } } if (k === 'va') this.h.son('turno', .6);
+  }
+  vl() { return this.vc.clone().applyAxisAngle(V(0, 1, 0), this.d > 0 ? 0 : -PI); }
+  fin1() { this.hizo('carro'); if (!this.err) this.hizo('limpio'); this.et = 'va'; this.te = 0; this.so.visible = false; this.tq.visible = false; this.h.son('turno', .6); }
+  /* ---------- mano ---------- */
+  mueve(ray) {
+    this.pun.copy(ray.pun); if (this.et === 'elige') { let m = null, d = .2; const o = ray.ray; for (const b of this.ma) { const z = CARA - .12, t = (z - o.origin.z) / o.direction.z, e = Math.hypot(o.origin.x + o.direction.x * t - b.x0, (o.origin.y + o.direction.y * t - 1.27) * .6); if (e < d) { d = e; m = b; } } this.sob = m; }
+    if (this.et === 'vidrio' && this.on) this.limpia(ray.ray); return null;
+  }
+  baja(ray) { this.on = true; if (ray) this.mueve(ray); if (this.et === 'elige' && this.sob) this.toma(this.sob); }
+  sube() { this.on = false; if (this.et === 'llena') this.so_ = this.te; if (this.et === 'aire' && this.ai > this.zn - .07) this.cierraA(); }
+  tecla(k, on) { if (this.et === 'elige' && on) { const n = { a: 0, s: 1, d: 2, 1: 0, 2: 1, 3: 2 }[k]; if (n !== undefined) this.toma(this.ma[n]); return; } if (this.et === 'cobra' && on && '1234'.includes(k)) return this.toca(BILL[k - 1]); if (k !== ' ' && k !== 'e') return; if (this.et === 'vidrio') { this.tk = on; return; } this.tk = on; if (!on) this.sube(); }
+  toma(b) { if (this.te < .25) return; const p = V(b.x0, 1.5, CARA - .2); if (b.k !== this.tip) { this.err++; this.falla(p, `Pidió ${TIPOS[this.tip][0]}`); return; } this.mg = b; this.h.son('traba'); this.gana(2, p, 'Ésa es'); this.paso(); }
+  /** Lo que se junta de mugre en la punta del hule se va quitando por donde pasa */
+  limpia(ry) { let m = null, e = .32; const d = new T.Vector3(); this.mw.forEach((p, i) => { d.copy(p).sub(ry.origin); const a = d.dot(ry.direction), x = Math.sqrt(Math.max(0, d.lengthSq() - a * a)); if (x < e) { e = x; m = p; } }); const t = V(); const pl = this.pl_ ||= new T.Plane(), n = this.mu[0] && V(this.d * .55, .8, 0).normalize(); pl.setFromNormalAndCoplanarPoint(n, this.vw); if (ry.intersectPlane(pl, t) && t.distanceTo(this.vw) < 1.3) this.hp.copy(t); this.talla(this.hp, .19); }
+  talla(p, r) { let n = 0; this.mu.forEach((e, i) => { if (e.q <= 0) return; const q = this.mw[i], D = Math.hypot(q.x - p.x, q.z - p.z); if (D < r) { e.q -= .34; e.material.opacity = Math.max(0, e.q); if (e.q <= 0) { e.visible = false; n++; } } }); if (n && this.t > (this.sn || 0)) { this.sn = this.t + .09; this.h.son('tic', .3); } }
+  cierraA() { const d = Math.abs(this.ai - this.zn), p = this.rw.clone().add(V(0, .45, .2)); if (d < .035) { this.h.son('top', .8); this.gana(4, p, '¡Presión exacta!'); } else if (d < .09) this.gana(3, p, 'Bien inflada'); else { this.premia('Le pusiste de más', 1, p, 'no'); this.combo = 0; } this.h.nivel('agua', 0); this.h.son('traba', .6); this.paso(); }
+  /** Los botones de abajo: billetes para el cambio */
+  toca(k) { if (this.et !== 'cobra') return; if (k === 'x') { this.da = []; this.h.son('clic'); return; } const s = this.da.reduce((a, b) => a + b, 0) + +k, p = V(this.pw.x, 1.75, this.pw.z); if (s > this.cam_) { this.err++; this.falla(p, 'Es mucho cambio'); this.da = []; return; } this.da.push(+k); this.h.son('moneda', .6); if (s === this.cam_) { this.gana(4, p, 'Cambio exacto'); this.fin1(); } }
+  /* ---------- cámara y avisos ---------- */
+  cam() {
+    const an = Math.max(1, 1.7 / (innerWidth / innerHeight)), x = this.x; if (!this.c || ['carga', 'entra', 'va'].includes(this.et)) return { p: V(x - this.d * 1.9, 1.95, 13.15), o: V(x + this.d * (this.et === 'va' ? 2.2 : -1.4), .95, 8.6), f: 50 };
+    if (this.et === 'elige') return { p: V(x + .02, 1.62, CARA - 1.72 * an), o: V(x, 1.53, CARA), f: 46 };
+    if (this.et === 'llena' || this.et === 'cobra') { const p = this.pw, c = this.et === 'cobra'; return { p: V(p.x + .55 * this.d, p.y + (c ? .72 : .45), Math.min(13.3, p.z + (c ? 1.7 : 1.3) * an)), o: V(p.x + .07 * this.d, p.y + (c ? .22 : .04), p.z), f: 46 }; }
+    if (this.et === 'vidrio') { const p = this.vw; return { p: V(p.x + this.d * 1.5 * an, p.y + .78, p.z + .42), o: V(p.x - this.d * .1, p.y - .02, p.z), f: 46 }; }
+    return { p: V(this.rw.x + .35 * this.d, .78, Math.min(13.2, this.rw.z + 1.45 * an)), o: V(this.rw.x + .04, this.rw.y + .06, this.rw.z), f: 44 };
+  }
+  yo() { return { x: this.x - this.d * (this.et === 'vidrio' ? -2.6 : .9), z: this.et === 'vidrio' ? 12.3 : 12.75, g: PI }; } pr() { return lim(this.t / this.dur); }
+  au() { return this.c && this.et !== 'carga' ? `${this.kn[0]},${this.kn[1]},${this.et === 'va' ? 'x' : 'q'},${this.i}` : ''; }
+  hud() {
+    let x = this.tira(); if (!this.c || this.et === 'carga') return x; const no = { elige: 'Manguera', llena: 'Carga', vidrio: 'Parabrisas', aire: 'Llanta', cobra: 'Cobro' }; x += `<div class="coche pasos"><b>${AUTOS[this.kn[0]]?.n || ''}</b>${this.tl.map((k, i) => `<span class="${i < this.kt || this.et === 'va' ? 'h' : i === this.kt ? 'a' : ''}">${no[k]}</span>`).join('')}</div>`;
+    const ar = t => `<div class="arma abajo"><span>${t}</span></div>`, esc = (v, a, b, t) => `<div class="hilo"><span>${t}</span><div class="esc"><i style="left:${(a * 100).toFixed(1)}%;width:${((b - a) * 100).toFixed(1)}%"></i><b style="left:${(lim(v) * 100).toFixed(1)}%"></b></div></div>`, q = TIPOS[this.tip];
+    if (this.et === 'entra') return x + ar('Ahí viene un cliente'); if (this.et === 'va') return x + ar('¡Buen viaje!');
+    if (this.et === 'elige') return x + `<div class="arma abajo pego"><span>«$${this.pide} de <b style="--g:${q[1]}">${q[0]}</b>, por favor»</span></div>`;
+    if (this.et === 'llena') return x + `<div class="hilo lleva"><span>${this.$ >= this.pide - 12 && this.$ < this.pide - .5 ? 'Ya casi: suelta' : `Mantén para cargar y suelta en <b>$${this.pide}</b>`}</span><div class="esc"><u style="width:${(lim(this.$ / (this.pide * 1.15)) * 100).toFixed(1)}%"></u><i style="left:${((this.pide - 6) / (this.pide * 1.15) * 100).toFixed(1)}%;width:${Math.max(3.2, 12 / (this.pide * 1.15) * 100).toFixed(1)}%"></i></div></div>`;
+    if (this.et === 'vidrio') return x + ar(`Pasa el hule por el parabrisas: ${Math.round((1 - this.mu.filter(e => e.q > 0).length / this.mu.length) * 100)} %`); if (this.et === 'aire') return x + esc(this.ai, this.zn - .035, this.zn + .035, 'Mantén para inflar y suelta en lo verde');
+    const s = this.da.reduce((a, b) => a + b, 0); return x + `<div class="arma abajo cambio"><span>Paga con $${this.paga_}. Da <b>$${this.cam_ - s}</b> de cambio</span><div>${BILL.map(b => `<button data-t="${b}" style="--b:${NB[b]}">$${b}</button>`).join('')}</div></div>`;
+  }
+  tic(dt) {
+    this.corre(dt); this.te += dt; const c = this.c; if (!c || this.et === 'carga') return; const rueda = v => { for (const r of c.rued) r.rotation.y += r.lado * v * dt / c.C.R; };
+    for (const b of this.ma) if (!(this.et === 'llena' && b === this.mg) && b !== this.vu) { b.position.lerp(AU.set(b.x0, 1.12, CARA - .12), amort(9, dt)); b.rotation.set(-1.25, 0, 0); b.scale.setScalar(mez(b.scale.x, this.et === 'elige' && this.sob === b ? 1.04 : .92, amort(12, dt))); }
+    if (this.et === 'entra') { const u = lim(this.te / 2.1), e = 1 - (1 - u) ** 2, x0 = c.g.position.x; this.mueveC(e); rueda(Math.abs(c.g.position.x - x0) / Math.max(dt, .001)); this.h.nivel('motor', .05 * (1 - u * .7), 70 + 40 * (1 - u)); if (u >= 1) { this.h.nivel('motor', 0); this.paso(); } return; }
+    if (this.et === 'va') { const u = lim((this.te - .25) / 2), x0 = c.g.position.x; this.mueveC(1 + u * u); rueda(Math.abs(c.g.position.x - x0) / Math.max(dt, .001)); this.h.nivel('motor', .07 * (1 - u), 80 + u * 90); if (u >= 1) { c.g.visible = false; this.h.nivel('motor', 0); if (this.fin_) this.et = 'carga'; else this.otro(); } return; }
+    if (this.et === 'elige') { const b = this.ma.find(q => q.k === this.tip); this.so.position.set(b.x0, 1.29, CARA - .3); this.so.visible = this.nc < 3 || this.err > 0; this.so.scale.setScalar(1 + Math.sin(this.t * 5) * .06); }
+    if (this.et === 'llena') {
+      const on = (this.on || this.tk) && this.te > .35, q = this.mg, me = this.pide; q.position.lerp(AU.copy(this.pw).addScaledVector(this.pd, on ? -.03 : .05), amort(11, dt)); q.scale.setScalar(1); q.lookAt(AU.copy(q.position).add(this.pd)); const ve = this.$ > me - 45 ? mez(26, 92, lim((me - 8 - this.$) / 37)) : 92 + Math.min(40, this.nc * 6); this.fl = mez(this.fl, on ? 1 : 0, amort(on ? 6 : 22, dt)); if (on || this.fl > .05) this.$ += ve * this.fl * dt * (me > 250 ? 1.35 : 1); this.lt = this.$ / TIPOS[this.tip][2]; this.h.nivel('agua', this.fl * .1, 800 + this.$ / me * 1300);
+      if (this.t > (this.tp_ || 0)) { this.tp_ = this.t + .06; this.pan.pinta((g, W, H) => pinta(g, W, H, this.$, this.lt, this.tip)); if (on) this.h.son('tic', .12); } const p = this.pw.clone().add(V(0, .32, 0)), x = this.$ - me;
+      if (!on && this.te - this.so_ > .28 && this.fl < .06 && x > -6.5) { this.h.nivel('agua', 0); if (Math.abs(x) <= 6.5) { this.hizo('exacta'); this.h.son('top', .8); this.gana(5, p, '¡Exacto!'); } else { this.err++; this.premia('Te pasaste un poco', 2, p, 'no'); this.combo = 0; } this.$ = me; this.lt = me / TIPOS[this.tip][2]; this.pan.pinta((g, W, H) => pinta(g, W, H, this.$, this.lt, this.tip)); this.h.son('traba', .6); this.paso(); } else if (x > 42) { this.on = this.tk = false; }
+    }
+    if (this.et === 'vidrio') { if (this.tk) { const u = this.te * 2.6, L = this.mw.find((_, i) => this.mu[i].q > 0) || this.vw; this.hp.lerp(L, amort(12, dt)); this.talla(this.hp, .17); void u; } const o = this.hu, k = V(this.d * .55, .8, 0).normalize(); o.position.lerp(AU.copy(this.hp).addScaledVector(k, .035), amort(24, dt)); o.up.set(-this.d, .6, 0); o.lookAt(AU.copy(o.position).add(k)); if (this.mu.every(e => e.q <= 0) || this.te > 9) { const ok = this.te <= 9; this.gana(ok ? this.te < 4.5 ? 4 : 3 : 1, this.vw.clone().add(V(0, .3, 0)), ok ? '¡Rechinando!' : 'Ya se ve'); if (ok) this.hizo('vidrio'); this.h.son('bien'); this.hu.visible = false; for (const e of this.mu) e.visible = false; this.paso(); } }
+    if (this.et === 'aire') { const on = (this.on || this.tk) && this.te > .3; this.ej.scale.y = mez(.9, 1, lim((this.ai - .3) / (this.zn - .3))); if (on) { this.ai += dt * (.3 + Math.min(.1, this.nc * .012)); if (this.t > (this.sn || 0)) { this.sn = this.t + .1; this.h.son('tic', .25); } } this.h.nivel('agua', on ? .06 : 0, 2400); if (this.ai >= 1) { this.on = this.tk = false; this.cierraA(); } }
+  }
+  quita() { this.muerto = true; this.h.nivel('motor', 0); this.h.nivel('agua', 0); this.c?.suelta(); this.pan.dispose(); this.w.LT.intensity = 0; for (const e of this.mu || []) e.material.dispose(); tira3(this.g); }
+}
+const AU = V(), QU = new T.PlaneGeometry(1, 1); QU.dispose = () => { }; let mg_ = null;
+/** Tres manchas: polvo, gota seca y mosquito */
+const mugre = () => mg_ ||= [0, 1, 2].map(k => lienzo(128, 128, g => { const q = g.createRadialGradient(64, 64, 4, 64, 64, 60); q.addColorStop(0, k === 1 ? 'rgba(214,202,176,.85)' : 'rgba(150,126,90,.9)'); q.addColorStop(.6, k === 1 ? 'rgba(196,182,152,.5)' : 'rgba(138,114,80,.55)'); q.addColorStop(1, 'rgba(130,108,76,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 40; i++) { g.globalAlpha = .1 + R() * .3; g.beginPath(); g.arc(R() * 128, R() * 128, 1 + R() * 7, 0, 7); g.fill(); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; if (k === 2) { g.fillStyle = '#1e1a12'; g.beginPath(); g.ellipse(64, 64, 7, 3.4, .6, 0, 7); g.fill(); g.strokeStyle = '#1e1a12'; g.lineWidth = 1.6; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.cos(i + .3) * 13, 64 + Math.sin(i + .3) * 11); g.stroke(); } } }));
+/** El carro que otra persona está despachando */
+export function bombaDe(w, c, au) { const [k, n, e, i] = String(au || '').split(','); if (!Object.hasOwn(AUTOS, k) || !(+n >= 0 && +n < 128) || !(i === '0' || i === '1')) return; const id = k + n + i; if (c.id !== id && e !== 'x') { c.id = id; c.u = 0; carro(w, k, +n).then(v => { if (c.id !== id || c.fin) return v.suelta(); c.v?.suelta(); c.v = v; c.g.add(v.g); }).catch(() => { c.id = null; }); } if (!c.v) return; const t = performance.now(), dt = Math.min(.1, (t - (c.t || t)) / 1000); c.t = t; c.u = e === 'x' ? Math.min(2, Math.max(1, c.u) + dt * .5) : c.id === id ? Math.min(1, c.u + dt * .5) : c.u; const [x, z, a] = ruta(+i, c.u <= 1 ? 1 - (1 - c.u) ** 2 : 1 + (c.u - 1) ** 2); c.v.g.position.set(x, PISO, z); c.v.g.rotation.y = a; c.v.g.visible = c.u < 2; }

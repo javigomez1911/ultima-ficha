@@ -10,6 +10,7 @@ export const MENU = {
   nieve: { nom: 'Nevería', l: [['nieve', 'Nieve de limón', 40, 14, 'cono'], ['malteada', 'Malteada', 75, 28, 'vaso']] },
   elote: { nom: 'Elotes y esquites', l: [['elote', 'Elote con todo', 40, 20, 'elote'], ['esquite', 'Esquite grande', 55, 27, 'vaso']] },
   dogos: { nom: 'Dogos del Puerto', l: [['dogo', 'Dogo clásico', 45, 22, 'dogo'], ['sonora', 'Dogo con tocino', 75, 35, 'dogo'], ['chilidog', 'Dogo con chili y cebolla', 90, 42, 'dogo'], ['salchipapas', 'Salchipapas', 65, 28, 'vaso'], ['horchata', 'Agua de horchata', 30, 8, 'vaso']] },
+  pizza: { nom: 'Pizzería La Leña', l: [['rebanada', 'Rebanada de pepperoni', 45, 22, 'pizza'], ['margarita', 'Pizza margarita', 130, 55, 'pizza'], ['calzone', 'Calzone de jamón y queso', 110, 48, 'torta'], ['italiana', 'Limonada italiana', 35, 9, 'vaso']] },
   curva: { nom: 'La Curva', l: [['burger', 'Hamburguesa doble', 150, 60, 'torta'], ['papas', 'Papas con queso', 70, 25, 'vaso'], ['refresco', 'Refresco', 30, 8, 'vaso']] },
   casa: { nom: 'Tu cocina', l: [['chilaquiles', 'Chilaquiles', 28, 45, 'plato'], ['pasta', 'Pasta con albóndigas', 50, 70, 'plato'], ['salmon', 'Salmón al horno', 95, 100, 'plato']] },
   barra: { nom: 'Barra del casino', l: [['cafe', 'Café', 60, 10, 'taza'], ['limon', 'Limonada mineral', 80, 14, 'copa'], ['alitas', 'Alitas al chipotle', 190, 38, 'alitas'], ['club', 'Club sándwich', 240, 50, 'torta'], ['corte', 'Corte a la parrilla', 1200, 85, 'plato'], ['langosta', 'Langosta del puerto', 7500, 100, 'plato']] },
@@ -27,7 +28,7 @@ export const lejos = (j, p) => j.lugar !== donde(p.l) ? NOES[donde(p.l)] : null;
 export const corre = j => !!(j?.co && !j.mesa && !j.si && !j.trab && !j.du && j.lugar !== 'casa');
 /** Pasa el tiempo. Regresa el nivel de aviso que se acaba de cruzar, o null */
 export function pasa(j, ms) { const a = hambre(j), b = j.ha = Math.max(0, a - BAJA * (corre(j) ? CORRE : 1) * ms / 6e4); for (const n of [0, MUY, POCO]) if (a > n && b <= n) return n; return null; }
-export const fian = j => j.fichas + j.pesos < BARATO && hambre(j) < POCO + 5;
+export const fian = j => j.fichas + j.pesos + (j.ho?.b || 0) < BARATO && hambre(j) < POCO + 5;
 /** Comer. Cambia la cuenta y regresa lo que pasó, o el texto de por qué no se pudo */
 export function come(j, x, coc) {
   const p = Object.hasOwn(PLATOS, x) ? PLATOS[x] : null, h = hambre(j); if (!p) return; { const x = lejos(j, p); if (x) return x; } if (p.l === 'casa' && MENU.casa.l.findIndex(q => q[0] === x) >= (coc || 0)) return 'Para eso necesitas una cocina mejor.';

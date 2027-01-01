@@ -2,6 +2,8 @@
 const L = globalThis.location, Q = new URLSearchParams(L?.search || '');
 /** En la computadora donde se hace el juego las pruebas usan todo. Con ?candado se prueba como en el enlace */
 const CASA = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(L?.hostname || '') && !Q.has('candado');
+/** La computadora donde se hace el juego nunca entra a los pueblos de verdad */
+export const TALLER = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(L?.hostname || '');
 /** Modo de prueba. En el enlace no abre cuentas, guarda aparte y entra a otros pueblos: nada de lo que pase ahí llega al juego de verdad */
 export const PRUEBA = Q.has('prueba'), APARTE = PRUEBA && !CASA;
 /** Un navegador manejado por un programa */

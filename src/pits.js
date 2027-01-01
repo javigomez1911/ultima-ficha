@@ -2,7 +2,7 @@
 import { T, V, PI, lim, mez, sua, amort, lienzo, LIG } from './mundo.js'; import { PUEBLO } from './planos.js'; import { AUTOS } from './garaje.js'; import { carro } from './costa.js'; import { precarga } from './coches.js'; import { R, est, malla, Turno } from './piezas.js';
 const PISO = .06, ORD = [0, 2, 4, 1, 3], VERDE = [.6, .93], SALE = 2.7;
 /** Los modelos que llegan al taller, de lo sencillo a lo caro: conforme sube el oficio, llegan mejores */
-const ZB = V(), LISTA = Object.keys(AUTOS).sort((a, b) => AUTOS[a].v - AUTOS[b].v);
+const ZB = V(), LISTA = Object.keys(AUTOS).sort((a, b) => AUTOS[a].v - AUTOS[b].v); export const LISTA_A = LISTA;
 export const paga = k => 1 + Math.min(1, LISTA.indexOf(k) / LISTA.length * 1.2);
 const TA = { llanta: 'Llanta', tanque: 'Tanque', motor: 'Motor', salida: 'Salida' };
 /** Humo: unas cuantas nubes que se reusan */
@@ -14,7 +14,7 @@ export class Humo {
 }
 /** Pistola neumática y pistola de gasolina */
 const pistola = () => { const g = new T.Group(), ro = est('#c8321f', .35), ne = est('#17181a', .6), ac = est('#b9bfc2', .28, { metalness: .85 }), c = (r1, r2, l, m, z) => { const o = malla(new T.CylinderGeometry(r1, r2, l, 22), m, 0, 0, z); o.rotation.x = PI / 2; g.add(o); return o; }; g.dado = c(.026, .026, .07, ac, .035); c(.034, .024, .035, ac, .085); c(.05, .042, .13, ro, .165); c(.046, .05, .05, ne, .255); const m = malla(new T.BoxGeometry(.042, .15, .055), ne, 0, -.1, .19); m.rotation.x = -.16; g.add(m); g.add(malla(new T.BoxGeometry(.016, .035, .02), ac, 0, -.06, .15)); g.man = malla(new T.TubeGeometry(new T.CatmullRomCurve3([V(0, -.17, .2), V(.02, -.32, .24), V(.1, -.52, .3), V(.34, -.66, .32)]), 22, .012, 8), est('#e9b32c', .5)); g.add(g.man); return g; };
-const boquilla = () => { const g = new T.Group(), ne = est('#17181a', .55), ac = est('#c3c8cb', .25, { metalness: .85 }), ro = est('#1d6b46', .4); const t = malla(new T.TubeGeometry(new T.CatmullRomCurve3([V(0, 0, 0), V(0, .012, .09), V(0, .05, .17), V(0, .07, .22)]), 20, .015, 12), ac); g.add(t); const b = malla(new T.BoxGeometry(.05, .075, .17), ro, 0, .085, .29); b.rotation.x = -.12; g.add(b); const a = malla(new T.TorusGeometry(.055, .011, 10, 22, PI), ne, 0, .05, .3); a.rotation.set(PI, PI / 2, 0); g.add(a); g.add(malla(new T.TubeGeometry(new T.CatmullRomCurve3([V(0, .09, .37), V(.01, .1, .46), V(.05, .0, .58), V(.12, -.3, .66), V(.2, -.8, .6)]), 26, .02, 10), ne)); return g; };
+export const boquilla = (co = '#1d6b46') => { const g = new T.Group(), ne = est('#17181a', .55), ac = est('#c3c8cb', .25, { metalness: .85 }), ro = est(co, .4); const t = malla(new T.TubeGeometry(new T.CatmullRomCurve3([V(0, 0, 0), V(0, .012, .09), V(0, .05, .17), V(0, .07, .22)]), 20, .015, 12), ac); g.add(t); const b = malla(new T.BoxGeometry(.05, .075, .17), ro, 0, .085, .29); b.rotation.x = -.12; g.add(b); const a = malla(new T.TorusGeometry(.055, .011, 10, 22, PI), ne, 0, .05, .3); a.rotation.set(PI, PI / 2, 0); g.add(a); g.add(malla(new T.TubeGeometry(new T.CatmullRomCurve3([V(0, .09, .37), V(.01, .1, .46), V(.05, .0, .58), V(.12, -.3, .66), V(.2, -.8, .6)]), 26, .02, 10), ne)); return g; };
 export class Pits extends Turno {
   static LISTA_ = LISTA;
   constructor(w, i, h, niv = 0) {

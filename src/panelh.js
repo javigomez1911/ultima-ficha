@@ -47,7 +47,7 @@ export class PanelH {
   }
   cierra() { if (this.fin) return; this.fin = true; removeEventListener('keydown', this.tecla); this.r.hidden = true; this.r.classList.remove('agen', 'hogp'); this.r.replaceChildren(); const j = this.j(); if (j) this.hogar.pon(j.ho); this.sale(); }
 }
-/** Las cuatro propiedades, de la más sencilla a la más grande: la lista a un lado y la que escoges, en grande. f: { vive, compra(k), entra(k), elige(k) } */
+/** Las propiedades, de la más sencilla a la más grande: la lista a un lado y la que escoges, en grande. f: { vive, compra(k), entra(k), elige(k) } */
 export function propiedades(j, f) {
   const c = el('div', 'props'), hay = dinero(j), r = rango(j.fa), L = el('div', 'pli'), D = el('section', 'pde'), mia = k => !!j.ho?.c[k], B = {}; L.setAttribute('role', 'radiogroup'); L.setAttribute('aria-label', 'Propiedades');
   const edo = k => mia(k) ? j.ho.e === k ? ['Aquí vives', 'ya'] : ['Es tuya', 'ya'] : r < HOGAR[k].r ? [`Rango ${HOGAR[k].r}`, 'caro'] : ['En venta', HOGAR[k].v > hay ? 'caro' : ''];
@@ -59,5 +59,5 @@ export function propiedades(j, f) {
     D.replaceChildren(im, t, a);
   };
   for (const k of CLAVES) { const H = HOGAR[k], b = B[k] = el('button', 'pfi' + (mia(k) ? ' mia' : '')), im = el('img'), t = el('div'), [x, q] = edo(k); im.src = con(`menu/casa-${k}.webp`); im.alt = ''; t.append(el('b', '', H.n), el('span', '', mia(k) ? `Descanso +${descanso(j.ho, k)} %` : corta(H.v))); b.append(im, t, el('small', q, x)); b.dataset.k = k; b.setAttribute('role', 'radio'); b.onclick = () => ve(k); L.append(b); }
-  c.append(L, D); ve(f.vive || (j.ho?.e && mia(j.ho.e) ? j.ho.e : CLAVES.find(k => !mia(k) && r >= HOGAR[k].r) || CLAVES[0])); return c;
+  const k0 = f.vive || (j.ho?.e && mia(j.ho.e) ? j.ho.e : CLAVES.find(k => !mia(k) && r >= HOGAR[k].r) || CLAVES[0]); c.append(L, D); ve(k0); requestAnimationFrame(() => B[k0].scrollIntoView({ block: 'nearest' })); return c;
 }

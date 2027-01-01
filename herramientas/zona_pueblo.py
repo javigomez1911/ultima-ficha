@@ -217,7 +217,7 @@ for s in (-1, 1):
 for x in (-12, -7, 7, 12): palma(x, -7.2, rg.uniform(5.6, 6.8)); caja(x - .55, AB, -7.75, x + .55, AB + .3, -6.65, 'granito')
 for x, z in ((-49, 6.1), (-29, -6.1), (31.5, 6.1), (52, -6.1), (-42, -6.1), (40, 6.1)): arbol(x, z)
 for z in (18.7, 35, 47): arbol(-4.7 if z != 35 else 4.7, z)
-for x, z in ((-70, 9), (-68, -10), (-78, -12), (-80, 14), (18.5, -17.5), (-24, 63), (24, 63), (-33, 61), (33, 61)): arbol(x, z, rg.uniform(5, 7.5), 0)
+for x, z in ((18.5, -17.5), (-24, 63), (24, 63), (-33, 61), (33, 61)): arbol(x, z, rg.uniform(5, 7.5), 0)
 # --- Taquería El Compadre
 f = Fren(18, 8.5, 'N'); W, H = 10, 4.3; f.muro(W, H, [(1, 1.0, 9, 3.1)], 'pared', '#d8472f'); f.vano(1, 1.0, 9, 3.1, .25, 'pared', '#f0e2c4'); f.c(0, 0, 0, W, .95, .03, 'azulejo'); f.c(.8, .95, -.6, 9.2, 1.02, .25, 'acero'); f.c(0, H, -.2, W, H + .5, 0, 'pared', '#d8472f'); f.c(-.03, H + .5, -.23, W + .03, H + .57, .04, 'pintura', '#efe6d2')
 f.c(0, 3.12, 0, W, 3.17, 1.5, 'lamina', '#e04a34'); [f.c(u - .02, 2.75, .02, u + .02, 3.12, .06, 'hierro') for u in (.3, 5, 9.7)]
@@ -389,13 +389,13 @@ caja(hx + 1.42, AB, hz - .28, hx + 1.92, AB + .44, hz + .1, 'pintura', '#2f6a86'
 # --- vida de la calle
 [pon('covered_car', x, 0, z, PI / 2 + r, 1, True, 6000) for x, z, r in ((-36, 3.7, 0), (37, 3.7, PI))]; [pon('metal_trash_can', x, AB, z, 0, 1, True, 1500) for x, z in ((-22, 7.9), (-14, -8), (5.9, 16.5))]; pon('fire_hydrant', 7.6, AB, 5.5, 0, 1, True, 2500); pon('fire_hydrant', -34, AB, -5.5, 0, 1, True, 2500)
 [pon('painted_wooden_bench', x, AB, z, r, 1, True, 1800) for x, z, r in ((-9.5, -9.6, 0), (9.5, -9.6, 0), (-5.9, 31, PI / 2), (5.9, 43, -PI / 2), (5.9, 34, -PI / 2), (-5.9, 48.5, PI / 2))]; [pon('planter_box_01', x, AB, -13.4, 0, 1.2, True, 1800) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('shrub_02', x, AB + .3, -13.4, x, .8, meta=3500) for x in (-13.6, 13.6, -5.7, 5.7)]; [pon('trashbag', x, AB, 8, x, 1, meta=800) for x in (-21.1, 28.9)]
-for s in (-1,): [pon('concrete_road_barrier', s * 59.4, 0, z, PI / 2, 1, meta=900) for z in (-4, -2, 0, 2, 4)]
+# la calle del poniente sigue: ahí empieza el barrio (zona_barrio.py)
 # postes y cables
 PO = [(-55, 5.5), (-40.5, 5.5), (-24.5, 5.5), (29.2, 5.5), (43, 5.5), (56, 5.5)]
 for x, z in PO: torno(x, 0, z, [(.15, 0), (.1, 8.2), (.001, 8.21)], 'concreto', n=12); caja(x - .05, 7.6, z - .8, x + .05, 7.72, z + .8, 'tabla'); COL.append([x - .15, z - .15, x + .15, z + .15, 8])
 for (a, z), (b, _) in list(zip(PO, PO[1:])):
     for dz in (-.7, 0, .7): tubo([(a + (b - a) * t / 14, 7.75 - (abs(b - a) * .028) * 4 * (t / 14) * (1 - t / 14), z + dz) for t in range(15)], .014, 'negro', n=4)
-COL += [[-62, -9, -59.2, 9, 4], [15, -20, 22, -8.45, 4], [-26, -20, -15, -8.45, 4], [20, 8.2, 28, 18.5, 4], [42, -20, 43, -8.6, 4], [-20.2, 8.6, -18, 20, 4], [18, 8.6, 20.2, 20, 4], [-8, 18.4, -6.5, 20.5, 4], [6.5, 18.4, 8, 20.5, 4], [-8.1, 8.6, -6.5, 19, 4], [6.5, 8.6, 8.1, 19, 4], [58.5, -20, 62, -8.4, 4], [-61, -20, -59.5, -8.4, 4], [-61, 8.4, -53, 20, 4], [53.5, 8.4, 62, 20, 4]]
+COL += [[15, -20, 22, -8.45, 4], [-26, -20, -15, -8.45, 4], [20, 8.2, 28, 18.5, 4], [42, -20, 43, -8.6, 4], [-20.2, 8.6, -18, 20, 4], [18, 8.6, 20.2, 20, 4], [-8, 18.4, -6.5, 20.5, 4], [6.5, 18.4, 8, 20.5, 4], [-8.1, 8.6, -6.5, 19, 4], [6.5, 8.6, 8.1, 19, 4], [58.5, -20, 62, -8.4, 4], [-61, -20, -59.5, -8.4, 4], [-61, 8.4, -53, 20, 4], [53.5, 8.4, 62, 20, 4]]
 EXTRA = dict(focos=[[round(float(v), 2) for v in p] for p in FOCOS], numeros=[[round(float(v), 3) for v in p] for p in NUMS], faroles=FAR, sillas=[[round(float(v), 3) for v in p] for p in SILLAS])
 # cielo al anochecer
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; t = w.node_tree; e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(os.path.abspath(PH + 'c/qwantani_dusk_2_puresky.hdr')); t.links.new(e.outputs[0], t.nodes['Background'].inputs[0]); t.nodes['Background'].inputs[1].default_value = .17

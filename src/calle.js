@@ -1,11 +1,12 @@
 // Los carros en la calle: el tuyo, el de tus amigos, subirse, bajarse, ir de copiloto y dónde queda estacionado.
-import { PI, V, lim, mez, amort, gira } from './mundo.js'; import { Auto, Manejo, camara, salida } from './manejo.js'; import { Costera } from './costa.js'; import { AUTOS } from './garaje.js'; import { COSTA } from './planos.js';
+import { PI, V, lim, mez, amort, gira } from './mundo.js'; import { Auto, Manejo, camara, salida } from './manejo.js'; import { Costera } from './costa.js'; import { Barrio } from './barrio.js'; import { AUTOS } from './garaje.js'; import { COSTA } from './planos.js';
 const ok = (a, n) => Array.isArray(a) && a.length >= n && a.slice(0, n).every(x => Number.isFinite(x) && Math.abs(x) < 400);
 export class Calle {
   /** o: { J(), yo(), Y, otros, npc, son, aviso, ac, entra(), sale() } */
-  constructor(w, o) { Object.assign(this, o); this.w = w; this.costa = new Costera(w); this.man = null; this.mio = null; this.cop = null; this.de = new Map(); this.t = 0; }
+  constructor(w, o) { Object.assign(this, o); this.w = w; this.costa = new Costera(w); this.barrio = new Barrio(w); w.barrio = this.barrio; this.man = null; this.mio = null; this.cop = null; this.de = new Map(); this.t = 0; }
   /** La Costera se baja sola unos segundos después de llegar al pueblo */
-  baja_(dt) { if (this.costa.va || this.w.zona !== 'pueblo') return; if ((this.t += dt) < 3) return; this.t = -20; this.costa.carga().catch(() => { }); }
+  /** Primero baja lo que te queda más cerca: si vas al poniente, el barrio; si no, La Costera. Una a la vez, para no dar tirones */
+  baja_(dt) { if (this.w.zona !== 'pueblo' || this.costa.lista && this.barrio.lista || this.baj) return; if ((this.t += dt) < 3) return; this.t = 1; const l = [this.costa, this.barrio].filter(z => !z.lista); if (l.length > 1 && this.Y.x < -18) l.reverse(); this.baj = true; l[0].carga().catch(() => { this.t = -20; }).finally(() => { this.baj = false; }); }
   get au() { return this.J()[this.yo()]?.au; }
   /** Todos los carros que estorban. sin: el id del que no cuenta */
   carros(sin) { const l = []; if (this.mio && sin !== this.yo()) l.push([this.mio.x, this.mio.z, this.mio.g]); for (const [id, o] of this.de) if (id !== sin && o.v) l.push([o.x, o.z, o.g]); return l; }

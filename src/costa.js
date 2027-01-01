@@ -8,13 +8,13 @@ export class Costera {
   constructor(w) { this.w = w; this.lista = false; this.vis = []; }
   async carga() {
     if (this.va) return this.va; return this.va = (async () => {
-      const w = this.w, z = await w.suma('costa'), P = w.Z.pueblo; this.z = z; cuelga(z.g, LETREROSC); const c = (t, a, b, x, y, zz, g, k = .85) => { const m = w.cartel('pueblo', t, a, b, x, y, zz, g, k, false); m.castShadow = false; return m; };
+      const w = this.w, z = await w.suma('costa'), P = w.Z.pueblo; this.z = w.costa_ = z; cuelga(z.g, LETREROSC); const c = (t, a, b, x, y, zz, g, k = .85) => { const m = w.cartel('pueblo', t, a, b, x, y, zz, g, k, false); m.castShadow = false; return m; };
       // el arco de salida
       const [mx, mz] = PISTA.p[PISTA.meta], arco = lienzo(2048, 215, g => { g.fillStyle = '#8e1f2e'; g.fillRect(0, 0, 2048, 215); for (const x of [0, 1856]) for (let i = 0; i < 8; i++) for (let j = 0; j < 9; j++) if ((i + j) % 2) { g.fillStyle = '#f1ece0'; g.fillRect(x + i * 24, j * 24, 24, 24); } pon(g, 'LA COSTERA', 1024, 116, 168, 'Racing Sans One', '#fff3d6', { an: 1500 }); }); for (const s of [1, -1]) c(arco, 13.8, 1.45, mx, 6.275, mz + s * .315, s > 0 ? 0 : PI, .8);
       // tablero de tiempos, por las dos caras
       this.tab = lienzo(1024, 530, () => { }); const [tx, tz] = COSTA.tablero; c(this.tab, 5.7, 2.95, tx + .115, 3.7, tz, PI / 2, .9); c(this.tab, 5.7, 2.95, tx - .175, 3.7, tz, -PI / 2, .9); this.tiempos([]);
       const me = lienzo(1536, 290, g => { g.fillStyle = '#1d2b26'; g.fillRect(0, 0, 1536, 290); g.textBaseline = 'middle'; MENU.curva.l.slice(0, 6).forEach((p, i) => { const x = i % 2 ? 800 : 50, y = 58 + (i >> 1) * 88; g.font = '700 50px Letra'; g.fillStyle = '#f7ecd2'; g.textAlign = 'left'; g.fillText(p[1], x, y); g.fillStyle = '#ffd35c'; g.textAlign = 'right'; g.fillText('$' + p[2], x + 680, y); }); }); c(me, 5.7, 1.05, 85, 2.45, 12.505, PI, .8);
-      const D = P.D.col, i = D.indexOf(w.tranca); if (i >= 0) D.splice(i, 1); this.lista = true;
+      const D = P.D.col, i = D.indexOf(w.tranca); if (i >= 0) D.splice(i, 1); this.lista = true; if (w.casa) w.despeja();
     })().catch(e => { this.va = null; console.warn('sin La Costera', e); throw e; });
   }
   /** l: [[nombre, ms]] ya en orden */

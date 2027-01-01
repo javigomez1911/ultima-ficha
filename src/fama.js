@@ -7,7 +7,7 @@ export const PUNTOS = { turno: 10, encargo: 6, cofre: 10, propina: 3 }, PROPINAS
 export const MAXF = 1e6;
 export const rango = f => { let r = 1; while (r < RANGOS.length && (f || 0) >= RANGOS[r].n) r++; return r; };
 /** Rango que pide cada negocio */
-export const PIDE = { elote: 1, dogos: 2, nieve: 2, tacos: 3, autos: 4, cajas: 5, taxi: 6, luz: 7, pits: 8, pesca: 9, hotel: 10 };
+export const PIDE = { elote: 1, dogos: 2, nieve: 2, tacos: 3, autos: 4, pizza: 5, cajas: 5, gas: 6, taxi: 6, luz: 7, posada: 8, pits: 8, pesca: 9, obra: 9, hotel: 10 };
 const grada = (v, l) => { let r = 1; for (const [p, q] of l) if (v >= p) r = q; return r; };
 export const pideAuto = v => grada(v, [[9e4, 3], [5.5e5, 5], [3e6, 7], [2.1e7, 9]]), pideRopa = v => grada(v, [[6.5e3, 2], [3.2e4, 4], [1.3e5, 6], [6.5e5, 8]]);
 /** Quien ya tenía avance antes de que existiera la reputación empieza donde le toca: nadie pierde lo que abrió */

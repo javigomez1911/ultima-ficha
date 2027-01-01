@@ -2,7 +2,7 @@
 // Nada de esto toca las cartas, la ruleta ni los dados.
 import { paga } from './pago.js';
 import { NEG, NIVEL, porMin, sucs } from './negocios.js'; import { rango } from './fama.js'; import * as RL from './reloj.js';
-const DIA = 864e5, MIN = 6e4, TR = { tacos: 'la taquería', autos: 'el autolavado', cajas: 'la paquetería', taxi: 'el taxi', luz: 'la eléctrica', nieve: 'la nevería', pits: 'el taller de carros', pesca: 'la pesca' };
+const DIA = 864e5, MIN = 6e4, TR = { tacos: 'la taquería', autos: 'el autolavado', cajas: 'la paquetería', taxi: 'el taxi', luz: 'la eléctrica', nieve: 'la nevería', pits: 'el taller de carros', pesca: 'la pesca', pizza: 'la pizzería', gas: 'la gasolinera', obra: 'la obra' };
 /** Lo que paga el regalo del día 1 al 7 seguido. Después se queda en el último */
 export const REGALO = [300, 400, 500, 700, 900, 1200, 1800];
 /** Los tres cofres de cada día del pueblo: cuántos objetivos pide cada uno y lo que trae */
@@ -25,9 +25,9 @@ const mayor = o => Math.max(0, ...Object.values(o || {})), cuantos = (o, m) => O
 export const METAS = [
   { t: 'Termina 5 turnos de trabajo', n: 5, v: j => j.turnos, p: 400 }, { t: 'Termina 50 turnos de trabajo', n: 50, v: j => j.turnos, p: 2000 },
   { t: 'Llega a oficio 5 en un trabajo', n: 5, v: j => oficio(mayor(j.exp)), p: 1500 }, { t: 'Llega a oficio 10 en un trabajo', n: 10, v: j => oficio(mayor(j.exp)), p: 6000 },
-  { t: 'Trabaja bien en los ocho oficios', n: 8, v: j => cuantos(j.exp, 1), p: 1500 },
-  { t: 'Ten 3 negocios', n: 3, v: j => cuantos(j.neg, 1), p: 800 }, { t: 'Ten los 11 negocios', n: 11, v: j => cuantos(j.neg, 1), p: 5000 },
-  { t: 'Abre tu segunda sucursal', n: 11, v: j => mayor(j.neg), p: 3000, u: 'nivel' }, { t: 'Ten 5 negocios con 2 sucursales', n: 5, v: j => cuantos(j.neg, 11), p: 5000 }, { t: 'Lleva un negocio al nivel 50', n: NIVEL, v: j => mayor(j.neg), p: 10000, u: 'nivel' }, { t: 'Lleva los 11 negocios al nivel 50', n: 11, v: j => cuantos(j.neg, NIVEL), p: 30000 },
+  { t: 'Trabaja bien en ocho oficios', n: 8, v: j => cuantos(j.exp, 1), p: 1500 },
+  { t: 'Ten 3 negocios', n: 3, v: j => cuantos(j.neg, 1), p: 800 }, { t: 'Ten 11 negocios', n: 11, v: j => cuantos(j.neg, 1), p: 5000 },
+  { t: 'Abre tu segunda sucursal', n: 11, v: j => mayor(j.neg), p: 3000, u: 'nivel' }, { t: 'Ten 5 negocios con 2 sucursales', n: 5, v: j => cuantos(j.neg, 11), p: 5000 }, { t: 'Lleva un negocio al nivel 50', n: NIVEL, v: j => mayor(j.neg), p: 10000, u: 'nivel' }, { t: 'Lleva 11 negocios al nivel 50', n: 11, v: j => cuantos(j.neg, NIVEL), p: 30000 },
   { t: 'Junta 50,000 fichas', n: 5e4, v: j => j.max, p: 800 }, { t: 'Junta 1 millón de fichas', n: 1e6, v: j => j.max, p: 4000 }, { t: 'Junta 1,000 millones de fichas', n: 1e9, v: j => j.max, p: 10000 },
   { t: 'Juega 50 manos en el casino', n: 50, v: j => j.dx?.j, p: 1000 }, { t: 'Juega 500 manos en el casino', n: 500, v: j => j.dx?.j, p: 6000 },
   { t: 'Recoge el regalo 7 días seguidos', n: 7, v: j => j.dx?.s, p: 2500 }, { t: 'Ten acciones de 5 negocios', n: 5, v: j => Object.keys(j.dx?.b || {}).length, p: 1200 },
@@ -35,7 +35,8 @@ export const METAS = [
   { t: 'Junta 100 niveles entre tus negocios', n: 100, v: j => suma(j.neg), p: 6000 }, { t: 'Junta 300 niveles entre tus negocios', n: 300, v: j => suma(j.neg), p: 15000 },
   { t: 'Juega 2,000 manos en el casino', n: 2000, v: j => j.dx?.j, p: 15000 }, { t: 'Llega al rango 5 de reputación', n: 5, v: j => rango(j.fa), p: 3000, u: 'nivel' }, { t: 'Llega al rango 10 de reputación', n: 10, v: j => rango(j.fa), p: 20000, u: 'nivel' },
   { t: 'Compra tu primer carro', n: 1, v: j => Object.keys(j.au?.c || {}).length, p: 2000 }, { t: 'Ten 5 carros en tu garage', n: 5, v: j => Object.keys(j.au?.c || {}).length, p: 10000 }, { t: 'Compra tu primera casa', n: 1, v: j => Object.keys(j.ho?.c || {}).length, p: 5000 },
-  { t: 'Gana 10 arrancones', n: 10, v: j => j.ar?.g, p: 3000 }, { t: 'Gánales a los ocho de La Lista', n: 8, v: j => j.ar?.n, p: 15000 } ];
+  { t: 'Gana 10 arrancones', n: 10, v: j => j.ar?.g, p: 3000 }, { t: 'Gánales a los ocho de La Lista', n: 8, v: j => j.ar?.n, p: 15000 },
+  { t: 'Trabaja bien en los once oficios', n: 11, v: j => cuantos(j.exp, 1), p: 3000 }, { t: 'Ten los 15 negocios', n: 15, v: j => cuantos(j.neg, 1), p: 12000 }, { t: 'Guarda $100,000 en tu baúl', n: 1e5, v: j => j.ho?.b, p: 4000 } ];
 export const vaMeta = (j, i) => Math.min(METAS[i].n, Math.floor(METAS[i].v(j) || 0));
 /** El bit de una meta. Con división y no con bits porque puede haber más de 31 */
 export const yaMeta = (j, i) => Math.floor((j?.dx?.l || 0) / 2 ** i) % 2 === 1;
@@ -62,10 +63,10 @@ export function encargos(d) {
 /** Qué lugares de los n posibles tienen moneda el día d */
 export const lugaresM = (d, n) => baraja(Array.from({ length: n }, (_, i) => i), d, 14).slice(0, MONEDAS);
 /* ---------- bolsa ---------- */
-const ruido = (s, x) => { const i = Math.floor(x), u = x - i, f = u * u * (3 - 2 * u), a = azar(s, i), b = azar(s, i + 1); return (a + (b - a) * f) * 2 - 1; }, LK = ['elote', 'nieve', 'tacos', 'autos', 'cajas', 'taxi', 'luz', 'pits', 'pesca', 'hotel', 'dogos']; /* el lugar en esta lista fija cómo se mueve cada acción: lo nuevo va al final */
+const ruido = (s, x) => { const i = Math.floor(x), u = x - i, f = u * u * (3 - 2 * u), a = azar(s, i), b = azar(s, i + 1); return (a + (b - a) * f) * 2 - 1; }, LK = ['elote', 'nieve', 'tacos', 'autos', 'cajas', 'taxi', 'luz', 'pits', 'pesca', 'hotel', 'dogos', 'pizza', 'gas', 'posada', 'obra']; /* el lugar en esta lista fija cómo se mueve cada acción: lo nuevo va al final */
 /** Precio de una acción a la hora t. Cambia cada minuto y es el mismo en todos los pueblos */
 /** Lo que vale en promedio cada acción. Va aparte de lo que cuesta abrir el negocio: si éste sube, la Bolsa no se mueve */
-const ACC = { elote: 12, dogos: 38, nieve: 80, tacos: 220, autos: 550, cajas: 1300, taxi: 2800, luz: 6000, pits: 13000, pesca: 27000, hotel: 60000 };
+const ACC = { elote: 12, dogos: 38, nieve: 80, tacos: 220, autos: 550, pizza: 840, cajas: 1300, gas: 2000, taxi: 2800, luz: 6000, posada: 9000, pits: 13000, pesca: 27000, obra: 41000, hotel: 60000 };
 export function precio(k, t) { const m = Math.floor(t / MIN), s = 100 + LK.indexOf(k) * 10, b = ACC[k]; return Math.max(1, Math.round(b * Math.exp(.2 * ruido(s, m / 1700) + .17 * ruido(s + 1, m / 310) + .08 * ruido(s + 2, m / 47) + .035 * ruido(s + 3, m / 7) + .012 * (azar(s + 4, m) * 2 - 1)) * 10) / 10); }
 /** Los últimos n precios, uno cada p minutos; el más nuevo al final */
 export const serie = (k, t, n = 48, p = 5) => Array.from({ length: n }, (_, i) => precio(k, t - (n - 1 - i) * p * MIN));

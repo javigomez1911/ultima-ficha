@@ -1,7 +1,7 @@
 // Las fotos del menú "Tu casa": cada una completa, sin letreros ni persona. node pruebas/fotoscasas.mjs casa,mansion [prueba]   → publico/menu/casa-<k>.webp
 import { abre, pagina } from './nav.mjs'; import sharp from 'sharp'; import { HOGAR } from '../src/casas.js'; const b = await abre(), p = await pagina(b, 'Foto', { vp: { width: 1280, height: 800 } }), es = t => p.waitForTimeout(t);
 /** x, z, hacia dónde mira, arriba o abajo, hora */
-const T = { depto: [.95, -.6, Math.PI + .72, .1, 10], casa: [-.5, -5.6, Math.PI + .62, .08, 11], suite: [-1.0, -3, Math.PI + .72, .08, 18.4], mansion: [5.6, 12.3, 0, .17, 18.9] };
+const T = { estudio: [1.0, -.9, Math.PI + .55, .1, 10], loft: [-1.1, -2.6, Math.PI + .8, .08, 17.6], resi: [-1, -8.2, 3.8, .08, 16.5], depto: [.95, -.6, Math.PI + .72, .1, 10], casa: [-.5, -5.6, Math.PI + .62, .08, 11], suite: [-1.0, -3, Math.PI + .72, .08, 18.4], mansion: [5.6, 12.3, 0, .17, 18.9] };
 await p.click('#solo'); await p.waitForFunction(() => UF.modo === 'juego'); for (const k of (process.argv[2] || Object.keys(T).join()).split(',')) {
   const t = process.argv[3] && process.argv[3] !== 'prueba' ? process.argv[3].split(',').map(Number) : T[k];
   await p.evaluate(([k, l, h]) => { const j = UF.sala.P.J[UF.yo]; j.fichas = 9e8; j.pesos = 9e8; j.fa = 6000; j.ha = 90; if (!j.ho.c[k]) UF.sala.accion({ a: 'casa', o: 'compra', k }); j.ho = { ...j.ho, c: { ...j.ho.c, [k]: { ...j.ho.c[k], n: Object.fromEntries(l.map(s => [s, 3])) } } }; UF.sala.P.marca('J'); UF.hora(h); UF.sala.accion({ a: 'casa', o: 'entra', k }); }, [k, HOGAR[k].l, t[4]]);
