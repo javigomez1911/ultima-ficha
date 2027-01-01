@@ -112,6 +112,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 106 | [Evento del casino sin máximo](106-evento-del-casino-sin-maximo.md) | Toda ganancia se multiplica, en cualquier apuesta y también en el póker. |
 | 107 | [Préstamos con castigo](107-prestamos-sin-limite.md) | Si no pagas: recargo, embargo y convenio. |
 | 108 | [Préstamo máximo de un millón](108-prestamo-maximo.md) | El tope del banco, y cuentas de regreso a antes del primer préstamo. |
+| 109 | [Cuadros que no se mueven](109-cuadros-que-no-se-mueven.md) | Objetivos y Metas igual de acomodados con cualquier fortuna, y préstamo máximo de $100,000. |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

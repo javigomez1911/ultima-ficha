@@ -1,5 +1,5 @@
 // La pantalla de los objetivos del día: tres cofres de verdad y una tarjeta con foto por objetivo. También la escena de abrir un cofre.
-import { con } from './marca.js'; import { media } from './numeros.js'; import { COFRE, NOBJ, abierto, encargos, hayCofre, hechos, porCobrar, premio } from './dinero.js'; import { el, n, pon, junta, barra, ancho, ico } from './negociosz.js'; import { ahora } from './guardia.js'; import { dice, dibE } from './evento.js'; import { limite } from './banco.js';
+import { con } from './marca.js'; import { chica, media } from './numeros.js'; import { COFRE, NOBJ, abierto, encargos, hayCofre, hechos, porCobrar, premio } from './dinero.js'; import { el, n, pon, junta, barra, ancho, ico } from './negociosz.js'; import { ahora } from './guardia.js'; import { dice, dibE } from './evento.js'; import { limite, MUCHO } from './banco.js';
 const NOM = ['Cofre de madera', 'Cofre de plata', 'Cofre de oro'], CUA = 10;
 /** La foto de cada objetivo: el local donde se trabaja, la mesa donde se juega o la cosa que hay que hacer */
 export const fotoO = q => q.k === 'turno' && q.q ? `locales/${q.q}.webp` : q.k === 'corre' ? 'locales/recta.webp' : q.k === 'come' ? 'menu/orden.webp' : `objetivos/${q.k === 'mano' ? q.q || 'mano' : q.k}.webp`;
@@ -18,17 +18,17 @@ export function objetivos(c, yo, ac, { falta, banco } = {}) {
   });
   c.append(ti, cam, li); let dia = null;
   return j => {
-    { const q = dice(ahora()); if (ek !== q.k) { ek = q.k; ei.innerHTML = dibE(q.k); } ev.classList.toggle('si', q.si); pon(et, q.t); pon(es, q.s); pon(bt, 'Banco Mirador'); pon(bs, j.pr ? j.pr.v > 0 ? `Atraso de $${media(j.pr.v)}` : `Debes $${media(Math.ceil(j.pr.d))}` : j.qb ? `Te presta hasta $${media(limite(j))}` : 'Te presta hasta un millón'); bk.classList.toggle('mal', j.pr?.v > 0); }
+    { const q = dice(ahora()); if (ek !== q.k) { ek = q.k; ei.innerHTML = dibE(q.k); } ev.classList.toggle('si', q.si); pon(et, q.t); pon(es, q.s); pon(bt, 'Banco Mirador'); pon(bs, j.pr ? j.pr.v > 0 ? `Atraso de $${media(j.pr.v)}` : `Debes $${media(Math.ceil(j.pr.d))}` : j.qb ? `Presta hasta $${media(limite(j))}` : `Presta hasta $${n(MUCHO)}`); bk.classList.toggle('mal', j.pr?.v > 0); }
     const x = j.dx, Q = encargos(x.d), he = hechos(j), por = porCobrar(j), nuevo = dia !== x.d, seg = falta?.();
-    pon(c1, String(he)); pon(fa, he === NOBJ ? 'Hiciste los nueve' : seg > 0 ? `Nuevos en ${seg < 90 ? '1 minuto' : `${Math.round(seg / 60)} minutos`}` : 'Cambian al amanecer'); ck.hidden = por.n + por.c < 2; pon(ck, `Cobrar todo $${media(por.v)}`);
+    pon(c1, String(he)); pon(fa, he === NOBJ ? 'Hiciste los nueve' : seg > 0 ? `Nuevos en ${seg < 90 ? '1 minuto' : `${Math.round(seg / 60)} minutos`}` : 'Cambian al amanecer'); ck.hidden = por.n + por.c < 2; pon(ck, `Cobrar todo $${chica(por.v)}`);
     CO.forEach((o, i) => {
-      const ya = abierto(j, i), ok = hayCofre(j, i), s = ya ? 'ya' : ok ? 'lis' : 'no', f = o.m - he, v = `$${media(premio(j, COFRE[i][1]))}`, fx = f === 1 ? 'Falta 1' : `Faltan ${f}`;
+      const ya = abierto(j, i), ok = hayCofre(j, i), s = ya ? 'ya' : ok ? 'lis' : 'no', f = o.m - he, v = `$${chica(premio(j, COFRE[i][1]))}`, fx = f === 1 ? 'Falta 1' : `Faltan ${f}`;
       if (o.s !== s) { o.s = s; o.b.className = 'cfr ' + s; o.b.disabled = !ok; o.im.src = cofreO(i, ya); }
       pon(o.v, v); pon(o.z, ya ? 'Abierto' : ok ? 'Abrir' : fx); for (const [e, k] of o.P) e.className = he > k ? 'si' : '';
       o.b.setAttribute('aria-label', `${NOM[i]}, ${v}. ${ya ? 'Abierto' : ok ? 'Listo para abrir' : `Se abre con ${o.m} objetivos. ${fx}`}`);
     });
     const R = Q.map((q, i) => {
-      const v = x.e[i], ya = !!(x.c >> i & 1), f = E[i], ok = v >= q.n, s = ya ? 2 : ok ? 0 : 1, o = x.d + q.t, p = `$${media(premio(j, q.p))}`;
+      const v = x.e[i], ya = !!(x.c >> i & 1), f = E[i], ok = v >= q.n, s = ya ? 2 : ok ? 0 : 1, o = x.d + q.t, p = `$${chica(premio(j, q.p))}`;
       if (f.o !== o) { f.o = o; f.f.src = con(fotoO(q)); f.q.classList.toggle('seg', q.n > 1 && q.n <= 10); f.q.style.setProperty('--n', q.n); f.e = -1; }
       pon(f.t, q.t); pon(f.pr, ya ? 'Cobrado' : p); ancho(f.u, v / q.n); pon(f.s, `${n(v)} de ${n(q.n)}`); pon(f.m, p);
       if (f.e !== s) { f.d.className = 'obj ' + ['lis', 'va', 'ya'][s] + (f.e === 0 && s === 2 ? ' nue' : ''); f.x.hidden = !!s; f.e = s; }

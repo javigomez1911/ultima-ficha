@@ -2,18 +2,18 @@
 import { NEG, compraN, enCaja, corta } from './negocios.js'; import { HOGAR, TRAE, mejora } from './casas.js'; import { AUTOS } from './garaje.js'; import { dinero, saca } from './pago.js'; import { rinde } from './dinero.js';
 const n_ = x => Math.ceil(x).toLocaleString('es-MX');
 /** El historial con el banco sube un escalón con cada préstamo bien pagado y baja el interés. top: con la mitad de esto ya cuenta como préstamo en serio; r: interés por día del pueblo */
-export const NIVEL = [['Nuevo', 10000, .05], ['Cumplido', 25000, .045], ['Confiable', 60000, .04], ['Preferente', 150000, .035], ['Oro', 400000, .03], ['Platino', 1000000, .025]].map(([n, top, r]) => ({ n, top, r }));
+export const NIVEL = [['Nuevo', 10000, .05], ['Cumplido', 25000, .045], ['Confiable', 50000, .04], ['Preferente', 100000, .035], ['Oro', 160000, .03], ['Platino', 200000, .025]].map(([n, top, r]) => ({ n, top, r }));
 /** En cuántos días del pueblo se paga y lo menos que se presta */
 export const PLAZOS = [3, 5, 10], MINIMO = 1000;
 /** Lo que se cobra de más por atrasarse, hasta dónde llega ese cargo, y qué parte de cada ingreso se queda el banco mientras haya atraso */
 export const RECARGO = .05, TOPER = .3, RETIENE = .4;
-/** Lo más que presta el banco es un millón (base/v21-prestamo-un-millon.sql lo cuida también). POCO, lo que se le presta a quien ya dejó a deber, hasta que cumpla con uno */
-export const MUCHO = 1e6, POCO = 10000, TOPE = 1e15;
+/** Lo más que presta el banco son $100,000 (base/v22-prestamo-cien-mil.sql lo cuida también). POCO, lo que se le presta a quien ya dejó a deber, hasta que cumpla con uno */
+export const MUCHO = 1e5, POCO = 10000, TOPE = 1e15;
 /** A qué parte de su precio toma el banco lo que embarga, y en cuánto queda la deuda cuando ya no hay nada que embargar */
 export const REMATE = .6, CONVENIO = 30000;
 /** Para subir de historial: lo pedido tiene que ser al menos esta parte de lo más que presta su escalón, y haber pagado estas cuotas */
 export const SERIO = .5, CUOTAS = 2;
-/** Lo más que le prestan hoy. Un millón, salvo a quien ya dejó a deber */
+/** Lo más que le prestan hoy. MUCHO, salvo a quien ya dejó a deber */
 export const limite = j => j?.qb ? POCO : Math.max(0, Math.min(MUCHO, Math.floor(TOPE - dinero(j))));
 /** Lo que de verdad es suyo: su dinero y sus fichas sin contar lo que debe. Lo prestado no se regala ni se juega contra amigos */
 export const suyo = j => !j?.pr ? Infinity : Math.max(0, Math.floor(dinero(j) + Math.max(0, (j.fichas || 0) - (j.rg || 0)) - j.pr.d));
@@ -64,7 +64,7 @@ function embarga(j, fa, t) {
 }
 /**
  * Amaneció: se cobra de la cartera y del baúl. Lo que no alcance queda atrasado, con recargo, y baja su historial. Si al segundo amanecer sigue el atraso, se embarga.
- * Si ya no queda nada que embargar y la deuda es impagable, se hace un convenio: debe CONVENIO y pierde el crédito de un millón. t: la hora; fuera: lo que tiene en una mesa o por llegarle; con eso no hay convenio todavía.
+ * Si ya no queda nada que embargar y la deuda es impagable, se hace un convenio: debe CONVENIO y pierde el crédito completo. t: la hora; fuera: lo que tiene en una mesa o por llegarle; con eso no hay convenio todavía.
  * v: lo cobrado en dinero; fa: lo atrasado; g: recargo; em: lo embargado; ca: el cambio que se le regresó; con: quedó en convenio
  */
 export function amaneceB(j, t = 0, fuera = 0) {
