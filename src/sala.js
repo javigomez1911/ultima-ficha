@@ -22,25 +22,29 @@ export class Sala {
   solo() { this.soy('SOLO'); this.abre(); }
   abre() { this.off = -performance.now(); this.P = new Partida(0, { hist: true, mundo: lee(KM + this.cod) }); this.P.entra(this.yo, this.ficha, cuenta(this.clave)); }
   /** Entra al pueblo con ese nombre. Si nadie lo tiene abierto, lo abre. */
-  async mundo(cod) { this.soy(cod); const r = this.pega(new Red(this.yo)); const q = await r.mundo(cod); if (this.fin) return r.cierra(); if (q === 'abre') { this.abre(); this.on.red?.(r.lista); } else this.hola(); return q; }
+  async mundo(cod, ids) { this.soy(cod); const r = this.pega(new Red(this.yo)); const q = await r.mundo(cod, ids); if (this.fin) return r.cierra(); if (q === 'abre') { this.abre(); this.on.red?.(r.lista); } else this.hola(); return q; }
   hola() { if (this.fin || this.P) return; const r = this.red; r.manda({ t: 'hola', k: this.k, c: cuenta(this.clave), ...this.ficha }, r.anf); clearTimeout(this.th); this.th = setTimeout(() => { if (this.red === r && !this.g) this.hola(); }, 2000); }
   get codigo() { return this.red ? this.cod : null; } get soyAnf() { return !!this.P; }
   pega(r) {
     this.red = r; r.on.lista = () => { if (this.P) for (const x of r.lista) if (x.id === r.id) x.j = this.yo; this.on.red?.(r.lista); };
-    r.on.msj = (id, d) => this.recibe(id, d); r.on.voz = (id, f) => this.on.voz?.(id, f); r.on.muda = () => this.muda(); r.on.hueco = id => { if (id === r.anf) this.hola(); }; /* se perdió un mensaje en el puente: se pide todo otra vez */
+    r.on.msj = (id, d) => this.recibe(id, d); r.on.voz = (id, f) => this.on.voz?.(id, f); r.on.muda = () => this.muda(); r.on.duerme = () => { this.vol = Date.now() + 30000; this.muda(true); }; r.on.hueco = id => { if (id === r.anf) this.hola(); }; /* se perdió un mensaje en el puente: se pide todo otra vez */
     r.on.cambio = (j, soy) => { this.mejor = -1e15; if (soy) { const t = this.reloj(), P = this.P = Partida.hereda(this.g || { J: [], dueno: null }, this.v, t); if (!P.J[this.yo]) P.entra(this.yo, this.ficha, cuenta(this.clave)); const viv = new Set(r.lista.map(x => x.j)); viv.add(this.yo); for (const k in P.J) { if (P.J[k].bot) continue; if (!viv.has(k)) P.sale(k); else P.J[k].aqui = true; } } this.on.aviso?.('Quien repartía se fue. Sigue la noche; lo apostado se devolvió.'); };
     r.on.sale = j => { if (this.P && j) this.P.sale(j); if (j) this.on.sale?.(j); }; return r;
   }
   /** Se abrió otro pueblo con el mismo nombre: hay que juntarse */
-  async muda() { if (this.mu) return; this.mu = true; const cod = this.cod; this.guarda(true); this.red.cierra(); this.P = null; this.g = null; this.v = {}; this.mejor = -1e15; this.on.aviso?.('Juntándote con los demás del pueblo'); try { await this.mundo(cod); } catch { this.cierra(); this.on.fuera?.('red'); } this.mu = false; }
+  async muda(v) {
+    if (this.mu || this.fin) return; this.mu = true; const cod = this.cod, R = this.red, ids = v ? [R.anf, ...R.lista.map(x => x.id)].filter((x, i, l) => x && x !== R.id && l.indexOf(x) === i) : null; this.guarda(true); R.cierra(); this.P = null; this.g = null; this.v = {}; this.mejor = -1e15; this.nd = 0; this.on.aviso?.(v ? 'Volviendo con tus amigos' : 'Juntándote con los demás del pueblo');
+    for (let n = 0; ; n++) { try { await this.mundo(cod, n < 2 ? ids : null); break; } catch (e) { if (this.fin) break; this.red?.cierra(); if (!v || n > 7 || e.message === 'llena') { this.cierra(); this.on.fuera?.('red'); break; } await new Promise(r => setTimeout(r, 1200)); } } /* al volver de otra app el internet tarda unos segundos: se insiste antes de sacarlo al menú */
+    this.mu = false;
+  }
   recibe(id, d) {
     const r = this.red;
     if (this.P) { // lo que le toca a quien reparte
-      if (d.t === 'hola') { const k = String(d.k || ''); if (k.length < 12 || k.length > 80) return; const j = idDe(k), e = r.lista.find(x => x.id === id); if (!e) return; if (j === this.yo || r.lista.some(x => x.j === j && x.id !== id)) return r.manda({ t: 'doble' }, id); const ya = e.j === j; e.j = j; if (!ya) this.P.entra(j, d, d.c); r.difunde(); this.ms(j, id, true); return; }
+      if (d.t === 'hola') { const k = String(d.k || ''); if (k.length < 12 || k.length > 80) return; const j = idDe(k), e = r.lista.find(x => x.id === id); if (!e) return; const vi = r.lista.find(x => x.j === j && x.id !== id); if (vi && r.callado(vi.id)) r.cae(vi.id, true); /* es la misma persona que vuelve: su conexión de antes ya no contesta */ if (j === this.yo || r.lista.some(x => x.j === j && x.id !== id)) return r.manda({ t: 'doble' }, id); const ya = e.j === j; e.j = j; if (!ya) this.P.entra(j, d, d.c); r.difunde(); this.ms(j, id, true); return; }
       if (d.t === 'a') { const j = r.de(id); if (!j) return; const x = this.P.accion(j, d.a); if (x) r.manda({ t: 'avi', x }, id); return; }
     } else if (id === r.anf) { if (d.t === 'e' || d.t === 'av') d = sinHtml(d);
       if (d.t === 'e') { const o = d.h - performance.now(); if (o > this.mejor || Math.abs(o - this.mejor) > 1500) this.mejor = o; else this.mejor -= .5; this.off = this.mejor; if (d.g) { this.g = d.g; this.guarda(); this.on.gente(d.g); } for (const m in d.m || {}) { this.v[m] = d.m[m]; this.on.mesa(m, d.m[m], d.ya); } return; }
-      if (d.t === 'av') { for (const e of d.l) this.on.evento(e); return; } if (d.t === 'avi') return this.on.aviso?.(String(d.x)); if (d.t === 'doble') { if (nube.on && (this.nd = (this.nd || 0) + 1) < 14) { if (this.nd === 1) this.on.aviso?.('Cerrando tu cuenta en el otro aparato'); return; } /* el otro aparato suelta la cuenta en unos segundos y hola() insiste */ this.cierra(); return this.on.fuera?.('doble'); }
+      if (d.t === 'av') { for (const e of d.l) this.on.evento(e); return; } if (d.t === 'avi') return this.on.aviso?.(String(d.x)); if (d.t === 'doble') { const vu = Date.now() < (this.vol || 0); if ((nube.on || vu) && (this.nd = (this.nd || 0) + 1) < 14) { if (this.nd === 1 && !vu) this.on.aviso?.('Cerrando tu cuenta en el otro aparato'); return; } /* el otro aparato suelta la cuenta en unos segundos y hola() insiste */ this.cierra(); return this.on.fuera?.('doble'); }
     }
     const j = r.de(id); if (!j) return; if (d.t === 'p' && [d.x, d.z, d.g].every(Number.isFinite)) this.on.pos?.(j, sinHtml(d)); if (d.t === 'chat') this.on.chat?.(j, String(d.x).slice(0, 140)); if (d.t === 'gesto') this.on.gesto?.(j, d.n | 0);
   }
