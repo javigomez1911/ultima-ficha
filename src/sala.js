@@ -3,7 +3,7 @@
 import { nube } from './nube.js'; import { APARTE } from './candado.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js'; import { AJUSTE, ajusta } from './ajuste.js'; import { marca, vetado } from './veto.js';
 const copia = x => structuredClone(x), KC = APARTE ? 'uf-prueba-cuenta' : 'uf-cuenta-2', KM = APARTE ? 'uf-prueba-mundo-' : 'uf-mundo-', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 /* antes de leer nada: si hay un ajuste para quien juega sin cuenta en este aparato, se aplica una vez */
-if (globalThis.localStorage && !nube.on && lee('uf-ajuste') !== AJUSTE.n) { const e = ajusta(lee(KC), lee('uf-aj')?.nom, Date.now(), AJUSTE, lee('uf-ajuste') || 0); if (e) { pon(KC, e); pon('uf-ajuste', AJUSTE.n); } }
+if (globalThis.localStorage && !nube.on && lee('uf-ajuste') !== AJUSTE.n) { const e = ajusta(lee(KC), lee('uf-aj')?.nom, Date.now()); if (e) { pon(KC, e); pon('uf-ajuste', AJUSTE.n); } }
 /** Este aparato ya no puede jugar */
 export const FUERA = globalThis.localStorage ? marca(lee, pon) : false;
 /** Reloj que no se duerme aunque la pestaña quede atrás */

@@ -122,7 +122,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 116 | [Caja de cambio y teclado](116-caja-y-teclado.md) | Entregas, recibes, y un teclado propio lejos de la orilla del iPhone. |
 | 117 | [Tarjeta del evento](117-tarjeta-del-evento.md) | Una foto, un número grande y aire. Sin lucecitas. |
 | 118 | [Apuestas extra en el evento](118-apuestas-extra-en-evento.md) | Cada apuesta ganadora se multiplica, aunque la principal pierda. |
-| 119 | [Segundo ajuste sin cuenta](119-segundo-ajuste.md) | Quita la casa y baja los negocios de una persona, una sola vez. |
+| 119 | [Segundo ajuste sin cuenta](119-segundo-ajuste.md) | Sólo quita: fichas, dinero, casa y negocios de más, una sola vez. |
 | 120 | [Cerrarle la entrada a alguien](120-cerrar-entrada.md) | Una persona sin cuenta queda fuera, aunque se cambie el nombre. |
 
 ## Reglas que valen para todos
