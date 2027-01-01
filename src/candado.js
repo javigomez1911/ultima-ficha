@@ -6,6 +6,8 @@ const CASA = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(L?.hostname || '') && !Q.
 export const TALLER = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(L?.hostname || '');
 /** Modo de prueba. En el enlace no abre cuentas, guarda aparte y entra a otros pueblos: nada de lo que pase ahí llega al juego de verdad */
 export const PRUEBA = Q.has('prueba'), APARTE = PRUEBA && !CASA;
+/** Al pueblo de todos sólo se entra con cuenta. Las pruebas, que van a pueblos aparte, no la necesitan; en la computadora del juego se prueba con ?pide */
+export const PIDE = !APARTE && (!CASA || Q.has('pide'));
 /** Un navegador manejado por un programa */
 export const robot = () => !CASA && !PRUEBA && navigator.webdriver === true;
 /** Los toques que inventa un programa dentro de la página no cuentan: sólo los del dedo, el ratón y el teclado */

@@ -1,6 +1,6 @@
 // El pueblo: quien lo abre lleva la partida; los demás piden y dibujan. Si se va, otra persona la toma.
 // Cada quien guarda su cuenta en su propio aparato y la trae consigo a donde vaya.
-import { nube } from './nube.js'; import { APARTE } from './candado.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js'; import { AJUSTE, ajusta } from './ajuste.js'; import { marca, vetado } from './veto.js';
+import { nube } from './nube.js'; import { APARTE, PIDE } from './candado.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js'; import { AJUSTE, ajusta } from './ajuste.js'; import { marca, vetado } from './veto.js';
 const copia = x => structuredClone(x), KC = APARTE ? 'uf-prueba-cuenta' : 'uf-cuenta-2', KM = APARTE ? 'uf-prueba-mundo-' : 'uf-mundo-', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 /* antes de leer nada: si hay un ajuste para quien juega sin cuenta en este aparato, se aplica una vez */
 if (globalThis.localStorage && !nube.on && lee('uf-ajuste') !== AJUSTE.n) { const e = ajusta(lee(KC), lee('uf-aj')?.nom, Date.now()); if (e) { pon(KC, e); pon('uf-ajuste', AJUSTE.n); } }
@@ -20,12 +20,12 @@ export class Sala {
   reloj() { return performance.now() + this.off; }
   /** La clave se mezcla con el nombre del pueblo: quien reparte en uno no puede usarla en otro */
   llave(cod) { return idDe(this.clave + '|' + cod) + idDe(cod + '|' + this.clave + 'x'); }
-  soy(cod) { this.cod = cod; this.k = this.llave(cod); this.yo = idDe(this.k); this.on.yo?.(this.yo); }
+  soy(cod) { if (cod !== this.cod) this.pa = null; this.cod = cod; this.k = this.llave(cod); this.yo = idDe(this.k); this.on.yo?.(this.yo); }
   solo() { this.soy('SOLO'); this.abre(); }
   abre() { this.off = -performance.now(); this.P = new Partida(0, { hist: true, mundo: lee(KM + this.cod) }); this.P.entra(this.yo, this.ficha, cuenta(this.clave)); }
   /** Entra al pueblo con ese nombre. Si nadie lo tiene abierto, lo abre. */
   async mundo(cod, ids) { this.soy(cod); const r = this.pega(new Red(this.yo)); const q = await r.mundo(cod, ids); if (this.fin) return r.cierra(); if (q === 'abre') { this.abre(); this.on.red?.(r.lista); } else this.hola(); return q; }
-  hola() { if (this.fin || this.P) return; const r = this.red; r.manda({ t: 'hola', k: this.k, c: cuenta(this.clave), ...this.ficha }, r.anf); clearTimeout(this.th); this.th = setTimeout(() => { if (this.red === r && !this.g) this.hola(); }, 2000); }
+  async hola() { if (this.fin || this.P) return; const r = this.red; if (PIDE && !this.pa) { this.pa = await nube.pase(this.k); if (this.fin || this.P || this.red !== r) return; } r.manda({ t: 'hola', k: this.k, pa: this.pa || '', c: cuenta(this.clave), ...this.ficha }, r.anf); clearTimeout(this.th); this.th = setTimeout(() => { if (this.red === r && !this.g) this.hola(); }, 2000); }
   get codigo() { return this.red ? this.cod : null; } get soyAnf() { return !!this.P; }
   pega(r) {
     this.red = r; r.on.lista = () => { if (this.P) for (const x of r.lista) if (x.id === r.id) x.j = this.yo; this.on.red?.(r.lista); };
@@ -39,14 +39,19 @@ export class Sala {
     for (let n = 0; ; n++) { try { await this.mundo(cod, n < 2 ? ids : null); break; } catch (e) { if (this.fin) break; this.red?.cierra(); if (!v || n > 7 || e.message === 'llena') { this.cierra(); this.on.fuera?.('red'); break; } await new Promise(r => setTimeout(r, 1200)); } } /* al volver de otra app el internet tarda unos segundos: se insiste antes de sacarlo al menú */
     this.mu = false;
   }
+  /** Quien reparte comprueba que quien llega tiene cuenta. Si las cuentas no contestan, lo deja pasar: no es culpa suya */
+  async revisa(id, k, d) {
+    const r = this.red, j = idDe(k); if ((this.viendo ||= new Set()).has(id)) return; this.viendo.add(id); const q = await nube.ve(k, String(d.pa || '').slice(0, 200)); this.viendo.delete(id); if (this.fin || this.red !== r || !this.P) return;
+    if (q === false) { r.manda({ t: 'sincuenta' }, id); setTimeout(() => { if (this.red === r && !this.fin) r.cae(id, true); }, 800); return; } (this.vale ||= new Set()).add(j); this.recibe(id, d);
+  }
   recibe(id, d) {
     const r = this.red;
     if (this.P) { // lo que le toca a quien reparte
-      if (d.t === 'hola') { const k = String(d.k || ''); if (k.length < 12 || k.length > 80) return; if (vetado(d.nom)) return r.cae(id, true); const j = idDe(k), e = r.lista.find(x => x.id === id); if (!e) return; const vi = r.lista.find(x => x.j === j && x.id !== id); if (vi && r.callado(vi.id)) r.cae(vi.id, true); /* es la misma persona que vuelve: su conexión de antes ya no contesta */ if (j === this.yo || r.lista.some(x => x.j === j && x.id !== id)) return r.manda({ t: 'doble' }, id); const ya = e.j === j; e.j = j; if (!ya) this.P.entra(j, d, d.c); r.difunde(); this.ms(j, id, true); return; }
+      if (d.t === 'hola') { const k = String(d.k || ''); if (k.length < 12 || k.length > 80) return; if (vetado(d.nom)) return r.cae(id, true); if (PIDE && !this.vale?.has(idDe(k))) { this.revisa(id, k, d); return; } const j = idDe(k), e = r.lista.find(x => x.id === id); if (!e) return; const vi = r.lista.find(x => x.j === j && x.id !== id); if (vi && r.callado(vi.id)) r.cae(vi.id, true); /* es la misma persona que vuelve: su conexión de antes ya no contesta */ if (j === this.yo || r.lista.some(x => x.j === j && x.id !== id)) return r.manda({ t: 'doble' }, id); const ya = e.j === j; e.j = j; if (!ya) this.P.entra(j, d, d.c); r.difunde(); this.ms(j, id, true); return; }
       if (d.t === 'a') { const j = r.de(id); if (!j) return; const x = this.P.accion(j, d.a); if (x) r.manda({ t: 'avi', x }, id); return; }
     } else if (id === r.anf) { if (d.t === 'e' || d.t === 'av') d = sinHtml(d);
       if (d.t === 'e') { const o = d.h - performance.now(); if (o > this.mejor || Math.abs(o - this.mejor) > 1500) this.mejor = o; else this.mejor -= .5; this.off = this.mejor; if (d.g) { this.g = d.g; this.guarda(); this.on.gente(d.g); } for (const m in d.m || {}) { this.v[m] = d.m[m]; this.on.mesa(m, d.m[m], d.ya); } return; }
-      if (d.t === 'av') { for (const e of d.l) this.on.evento(e); return; } if (d.t === 'avi') return this.on.aviso?.(String(d.x)); if (d.t === 'doble') { const vu = Date.now() < (this.vol || 0); if ((nube.on || vu) && (this.nd = (this.nd || 0) + 1) < 14) { if (this.nd === 1 && !vu) this.on.aviso?.('Cerrando tu cuenta en el otro aparato'); return; } /* el otro aparato suelta la cuenta en unos segundos y hola() insiste */ this.cierra(); return this.on.fuera?.('doble'); }
+      if (d.t === 'av') { for (const e of d.l) this.on.evento(e); return; } if (d.t === 'avi') return this.on.aviso?.(String(d.x)); if (d.t === 'sincuenta') { this.cierra(); return this.on.fuera?.('cuenta'); } if (d.t === 'doble') { const vu = Date.now() < (this.vol || 0); if ((nube.on || vu) && (this.nd = (this.nd || 0) + 1) < 14) { if (this.nd === 1 && !vu) this.on.aviso?.('Cerrando tu cuenta en el otro aparato'); return; } /* el otro aparato suelta la cuenta en unos segundos y hola() insiste */ this.cierra(); return this.on.fuera?.('doble'); }
     }
     const j = r.de(id); if (!j) return; if (d.t === 'p' && [d.x, d.z, d.g].every(Number.isFinite)) this.on.pos?.(j, sinHtml(d)); if (d.t === 'chat') this.on.chat?.(j, String(d.x).slice(0, 140)); if (d.t === 'gesto') this.on.gesto?.(j, d.n | 0);
   }
