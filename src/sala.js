@@ -1,7 +1,9 @@
 // El pueblo: quien lo abre lleva la partida; los demás piden y dibujan. Si se va, otra persona la toma.
 // Cada quien guarda su cuenta en su propio aparato y la trae consigo a donde vaya.
-import { nube } from './nube.js'; import { APARTE } from './candado.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js';
+import { nube } from './nube.js'; import { APARTE } from './candado.js'; import { Red } from './red.js'; import { Partida, idDe, MESAS, sinHtml } from './sim.js'; import { AJUSTE, ajusta } from './ajuste.js';
 const copia = x => structuredClone(x), KC = APARTE ? 'uf-prueba-cuenta' : 'uf-cuenta-2', KM = APARTE ? 'uf-prueba-mundo-' : 'uf-mundo-', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+/* antes de leer nada: si hay un ajuste para quien juega sin cuenta en este aparato, se aplica una vez */
+if (globalThis.localStorage && !nube.on && lee('uf-ajuste') !== AJUSTE.n) { const e = ajusta(lee(KC), lee('uf-aj')?.nom, Date.now()); if (e) { pon(KC, e); pon('uf-ajuste', AJUSTE.n); } }
 /** Reloj que no se duerme aunque la pestaña quede atrás */
 const latido = f => { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = f; return () => w.terminate(); };
 /** Fichas, pesos y experiencia guardados en este aparato */

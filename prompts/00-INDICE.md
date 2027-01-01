@@ -113,6 +113,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 107 | [Préstamos con castigo](107-prestamos-sin-limite.md) | Si no pagas: recargo, embargo y convenio. |
 | 108 | [Préstamo máximo de un millón](108-prestamo-maximo.md) | El tope del banco, y cuentas de regreso a antes del primer préstamo. |
 | 109 | [Cuadros que no se mueven](109-cuadros-que-no-se-mueven.md) | Objetivos y Metas igual de acomodados con cualquier fortuna, y préstamo máximo de $100,000. |
+| 110 | [Ajustar a quien juega sin cuenta](110-ajuste-sin-cuenta.md) | Un ajuste a mano que llega una vez, en su propio aparato. |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.
