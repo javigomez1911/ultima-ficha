@@ -1,5 +1,5 @@
 // Las apuestas secundarias dentro de una partida real. node --test pruebas/lado-mesa.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, PASO } from '../src/sim.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, PASO } from '../src/sim.js';
 const C = { s: 0, h: 13, c: 26, d: 39 }, V = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], cod = t => C[t.at(-1)] + V.indexOf(t.slice(0, -1));
 /** cartas en el orden en que salen: jugador, dealer, jugador, dealer tapada, resto */
 function mesa(cartas) { const p = new Partida(); p.entra('a', {}, { fichas: 1000, rg: 0, rev: 1 }); p.accion('a', { a: 'lugar', l: 'casino' }); p.accion('a', { a: 'sienta', m: 'b', i: 0 }); p.zap.b = [...Array(80).fill(0), ...cartas.split(' ').map(cod).reverse()]; let t = 0; const pasa = ms => { for (let i = 0; i < ms; i += 50) p.tic(t += 50); }; return { p, pasa, j: p.J.a, ap: (z, v) => p.accion('a', { a: 'apuesta', m: 'b', z, v }), reparte: () => { p.accion('a', { a: 'listo', m: 'b' }); pasa(600 + 4 * PASO + 850); } }; }

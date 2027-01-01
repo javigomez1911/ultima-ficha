@@ -1,5 +1,5 @@
 // Las mesas de póker dentro de una partida, y las mesas nuevas. node --test pruebas/salap.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, MESAS } from '../src/sim.js'; import { esNpc } from '../src/salap.js'; import * as DT from '../src/dragon.js'; import * as DD from '../src/dados.js'; import { azar } from '../src/reglas.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, MESAS } from '../src/sim.js'; import { esNpc } from '../src/salap.js'; import * as DT from '../src/dragon.js'; import * as DD from '../src/dados.js'; import { azar } from '../src/reglas.js';
 const mundo = n => { const p = new Partida(); for (let i = 0; i < n; i++) { p.entra('j' + i, { nom: 'J' + i }); p.J['j' + i].fichas = 1e6; p.accion('j' + i, { a: 'lugar', l: 'casino' }); } let t = 0; return { p, pasa: ms => { for (let i = 0; i < ms; i += 100) p.tic(t += 100); } }; };
 const npcs = p => p.M.p.as.filter(esNpc).length, sienta = (p, id, v = 2000) => p.accion(id, { a: 'sienta', m: 'p', i: p.M.p.as.indexOf(null), v });
 test('NPCs = 6 menos personas conectadas', () => { for (let n = 1; n <= 7; n++) { const { p, pasa } = mundo(n); pasa(1500); assert.equal(npcs(p), Math.max(0, 6 - n), n + ' personas'); assert.equal(p.M.p2.as.filter(esNpc).length, Math.max(0, 6 - n)); } });

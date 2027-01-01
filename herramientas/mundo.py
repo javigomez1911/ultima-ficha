@@ -137,7 +137,7 @@ def separa(paso=.006, gran=.02):  # la más chica es el detalle: sale seis milí
 separa()
 if os.environ.get('REVISA'): sys.exit()
 # --- acomoda cada rectángulo en el mapa de luz
-T = (1536 if ZONA in ('mansion', 'resi') and not RAP else 1024) if HOG else 2048 if RAP else 4096 if ZONA == 'casino' else 2048 if ZONA == 'recta' else 3072; q = sorted(range(len(Q)), key=lambda i: -min(Q[i][3], Q[i][4]))
+T = (1536 if ZONA in ('mansion', 'resi') and not RAP else 1024) if HOG else 2048 if RAP else 4096 if ZONA == 'casino' else 2048 if ZONA in ('recta', 'banco') else 3072; q = sorted(range(len(Q)), key=lambda i: -min(Q[i][3], Q[i][4]))
 def acomoda(d):
     R = {}; x = y = h = 0
     for i in q:

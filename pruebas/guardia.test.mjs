@@ -1,5 +1,5 @@
 // Que nadie deje un programa trabajando por él.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, TRAB } from '../src/sim.js'; import * as H from '../src/guardia.js'; import { DURA } from '../src/nomina.js'; import { dia } from '../src/dinero.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, TRAB } from '../src/sim.js'; import * as H from '../src/guardia.js'; import { DURA } from '../src/nomina.js'; import { dia } from '../src/dinero.js';
 const nuevo = (hu = {}) => { const p = new Partida(0); p.entra('a', { nom: 'A' }); const j = p.J.a; Object.assign(j.hu, hu); p.s0 = 0; p.hora = () => 12; return [p, j]; };
 const turno = (p, j, tr = 'nieve', q = 1) => { j.ha = 100; const x = p.accion('a', { a: 'trabaja', tr }); if (j.trab) { p.t += DURA[tr] * 1000; assert.equal(p.accion('a', { a: 'paga', q }), undefined); } return x; };
 const ev = (p, e) => p.ev.filter(x => x.e === e);

@@ -1,4 +1,4 @@
-import { test } from 'node:test'; import assert from 'node:assert/strict'; import { Partida, MESAS } from '../src/sim.js';
+import './sin.mjs'; import { test } from 'node:test'; import assert from 'node:assert/strict'; import { Partida, MESAS } from '../src/sim.js';
 test('póker alto: se entra con lo que tengas y los NPCs traen con qué pagarlo', () => { let t = 0; const P = new Partida(0), pasa = ms => { for (let k = 0; k < ms; k += 50) P.tic(t += 50); }; P.entra('a', { nom: 'A' }, { fichas: 5e6, rg: 0, rev: 1 }); P.J.a.lugar = 'casino'; pasa(1500); const M = P.M.p2, i = M.as.findIndex(x => !x); P.accion('a', { a: 'lugar', l: 'casino' }); const r = P.siente ? P.siente('a', 'p2', i, 3e6) : P.accion('a', { a: 'sienta', m: 'p2', i, v: 3e6 }); assert.equal(M.st.a, 3e6, String(r)); assert.equal(P.J.a.fichas, 2e6); assert.equal(MESAS.p2.max, Infinity); for (let k = 0; k < 600 && !M.as.some(x => x?.[0] === '~' && M.st[x] >= 4e5); k++) pasa(500); assert.ok(M.as.some(x => x?.[0] === '~' && M.st[x] >= 4e5)); });
 
 test('mesas altas sin límite: cabe todo lo que traes, principal y de lado, y no más', () => {

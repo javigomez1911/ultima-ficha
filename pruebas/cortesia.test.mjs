@@ -1,5 +1,5 @@
 // Las fichas de cortesía: se apuestan, pero no se cambian ni se regalan. node --test pruebas/cortesia.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, REG } from '../src/sim.js'; import { falta } from '../src/pago.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, REG } from '../src/sim.js'; import { falta } from '../src/pago.js';
 const nuevo = (c, o) => { const p = new Partida(0); const j = p.entra('a', { nom: 'A' }, c); if (o) Object.assign(j, o); p.accion('a', { a: 'lugar', l: 'casino' }); return [p, j]; }, cam = (p, v, de = 'fichas') => p.accion('a', { a: 'cambia', de, v }), ev = (p, e) => p.ev.filter(x => x.e === e);
 test('la bienvenida es una por cuenta, también para quien ya jugaba', () => {
   const [p, j] = nuevo(); assert.deepEqual([j.fichas, j.rg, j.pesos], [REG.inicio, REG.inicio, REG.dinero]); assert.equal(ev(p, 'bienvenida').length, 1);

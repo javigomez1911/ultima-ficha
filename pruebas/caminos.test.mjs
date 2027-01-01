@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import * as C from '../src/caminos.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import * as C from '../src/caminos.js';
 const H = s => s.split('');
 test('cuentas: ganadores, parejas y naturales', () => { const c = C.cuentas([C.anota('j', true, false, 9), C.anota('b', true, true, 0), 'e', C.anota('b', false, false, 8)]); assert.deepEqual(c, { n: 4, j: 1, b: 2, e: 1, pj: 2, pb: 1, nat: 2 }); });
 test('camino grande: una columna por racha y el empate no abre columna', () => { const r = C.rachas(H('jjebbbej')); assert.deepEqual(r.map(c => c[0].g + c.length), ['j2', 'b3', 'j1']); assert.equal(r[0][1].e, 1); assert.equal(r[1][2].e, 1); assert.equal(C.rachas(H('eej'))[0][0].e, 2); });

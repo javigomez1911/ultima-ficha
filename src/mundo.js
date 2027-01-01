@@ -110,7 +110,7 @@ export class Mundo {
       Lo fijo se mide una vez al entrar; lo que se mueve, cada tanto, por si se acerca. Se usa la capa y no «visible», que cada quien maneja por su cuenta */
   despeja() { const P = this.Z.pueblo?.g; if (!P) return; for (const z of this.fijas()) z.traverse(o => this.capa(o, 2)); this.lejanos(); }
   /** Las zonas que nunca se mueven */
-  fijas() { return [this.Z.pueblo.g.children[0], this.barrio?.z?.g, this.costa_?.g].filter(Boolean); }
+  fijas() { return [this.Z.pueblo.g.children[0], this.barrio?.z?.g, this.costa_?.g, this.sede?.z?.g].filter(Boolean); }
   /** 0 no se dibuja; 1 lo ven todos; 2 lo ve la persona pero no el espejo, que así no vuelve a dibujar el pueblo entero; 3 es 1 si está cerca y 2 si está lejos */
   capa(o, m) { if (!o.isMesh || o.isSkinnedMesh) return; const c = this.casa?.g.position; if (!c) m = 1; else if (o.frustumCulled) { if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); } else if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const s = ES.copy(o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); const d = Math.hypot(s.center.x - c.x, s.center.z - c.z); if (m === 3) m = d < 30 ? 1 : 2; if (s.radius > 0 && d - s.radius > LEJOS) m = 0; } else if (m === 3) m = 1; if (o.layers.mask !== m) o.layers.mask = m; }
   lejanos() { const F = this.fijas(), c = this.casa?.g; for (const g of this.Z.pueblo.g.children) if (g !== c && !F.includes(g) && !vista.gente.has(g)) g.traverse(o => this.capa(o, g.isMesh ? 1 : 3)); }

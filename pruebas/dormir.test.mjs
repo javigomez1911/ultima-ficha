@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, CIERRA } from '../src/sim.js'; import * as RL from '../src/reloj.js'; import { NOCHE, CUARTO } from '../src/casas.js'; import { AGUANTA, CUENTA } from '../src/comida.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, CIERRA } from '../src/sim.js'; import * as RL from '../src/reloj.js'; import { NOCHE, CUARTO } from '../src/casas.js'; import { AGUANTA, CUENTA } from '../src/comida.js';
 const P = (n = 1, h = 22) => { const p = new Partida(0); for (const i of 'abcde'.slice(0, n)) { p.entra(i, { nom: i, per: 1, col: 1 }); Object.assign(p.J[i], { pesos: 5000, fichas: 5000, fa: 5000 }); } p.s0 += RL.faltan(p.hora(), h); p.nn = RL.esNoche(p.hora()); p.ev = []; return p; };
 const corre = (p, s, f) => { for (let k = 0; k < s; k++) { p.tic(p.t + 1000); f?.(); } }, ev = (p, e) => p.ev.filter(x => x.e === e), cama = (p, i, d = 'banca') => p.accion(i, { a: 'duerme', d });
 const cerca = (a, b, d = .12) => assert.ok(Math.abs(a - b) < d, `${a} contra ${b}`);

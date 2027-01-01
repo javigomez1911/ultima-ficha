@@ -1,5 +1,5 @@
 // Las propinas nunca bajan a medio turno, y ningún trabajo guarda un tope viejo
-import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 test('ningún trabajo recorta las propinas con un tope propio', () => { for (const f of ['nieve', 'banda', 'pesca', 'taxi', 'trabajos', 'taqueria', 'luz', 'pits']) { const s = fs.readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8'); assert.doesNotMatch(s, /this\.pts\s*(\+=|=\s*Math\.min)/, f); } });
 import { propinas, PROPINA } from '../src/negocios.js'; import { Partida } from '../src/sim.js';
 const cobra = (q, ex) => { const p = new Partida(), L = []; p.entra('a', 'Ana'); p.avisa = e => L.push(e); const j = p.J.a; j.ha = 50; p.accion('a', { a: 'trabaja', tr: 'luz' }); p.t += 1e6; p.accion('a', { a: 'paga', q, ex }); return L.find(e => e.e === 'sueldo'); };

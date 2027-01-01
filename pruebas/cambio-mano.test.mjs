@@ -1,5 +1,5 @@
 // A media mano se puede cambiar dinero para doblar, dividir, tomar seguro o jugar en Hold'em. node --test pruebas/cambio-mano.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida } from '../src/sim.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida } from '../src/sim.js';
 const mesa = (m, f, d) => { const p = new Partida(0), j = p.entra('a', { nom: 'A' }); p.accion('a', { a: 'lugar', l: 'casino' }); Object.assign(j, { fichas: f, pesos: d, rg: 0 }); p.accion('a', { a: 'sienta', m, i: 2 }); return [p, j]; };
 /* deja una mano de blackjack en turno con dos cartas a la medida. Regresa la mano */
 const turno = (p, c, ap = 100) => { const M = p.M.b; M.fase = 'turnos'; M.ord = ['a']; M.ap = { a: { a: ap } }; M.H = { a: [{ c: c.map(x => [x, 0]), ap }] }; M.D = [[8, 0], [9, 0]]; M.tapada = true; M.seg = { a: 0 }; M.tu = { id: 'a', q: 'a', k: 0 }; M.lado = {}; p.sucio.clear(); return M.H.a; };

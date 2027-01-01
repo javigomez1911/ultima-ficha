@@ -1,5 +1,5 @@
 // Bar, mesero y propinas: se cobra una vez, siempre llega, y nadie pierde dinero ni comida.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida } from '../src/sim.js'; import { PLATOS } from '../src/comida.js'; import { BANCOS, ofrece, buena, tarda, VENTANA } from '../src/servicio.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida } from '../src/sim.js'; import { PLATOS } from '../src/comida.js'; import { BANCOS, ofrece, buena, tarda, VENTANA } from '../src/servicio.js';
 const nuevo = (c = {}) => { const p = new Partida(0); p.entra('a', { nom: 'A' }, { fichas: 700, pesos: 5000, rg: 0, rev: 1, ha: 30, ...c }); p.accion('a', { a: 'lugar', l: 'casino' }); return [p, p.J.a]; };
 const corre = (p, s) => { const t = p.t; for (let i = 1; i <= s; i++) p.tic(t + i * 1001); }, ev = (p, e) => p.ev.filter(x => x.e === e);
 const P = PLATOS.club;

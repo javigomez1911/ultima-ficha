@@ -1,5 +1,5 @@
 // Caos: cinco personas piden de todo, bien y mal, mientras pasan los días. Nada truena, nadie queda en negativo y el dinero no sale de la nada. node --test pruebas/caos.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, MESAS } from '../src/sim.js'; import { TRAB } from '../src/sim.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, MESAS } from '../src/sim.js'; import { TRAB } from '../src/sim.js';
 const semilla = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const RARO = [undefined, null, NaN, Infinity, -1, 0, 1.5, 1e20, '', 'a', '__proto__', 'constructor', 'toString', [], {}, [1, 2], { a: 5 }, true, '500', '5e3', -Infinity];
 const corre = (s, n, malo) => {

@@ -1,5 +1,5 @@
 // Negocios: lo que ganan, su tope, los relojes chuecos y que cada peso cuadre.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { NEG, NIVEL, LLENO, gana, costo, porMin, enCaja, corta, conCl, porMinYa, limpiaN } from '../src/negocios.js'; import { Partida } from '../src/sim.js'; import { LISTA } from '../src/moda.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { NEG, NIVEL, LLENO, gana, costo, porMin, enCaja, corta, conCl, porMinYa, limpiaN } from '../src/negocios.js'; import { Partida } from '../src/sim.js'; import { LISTA } from '../src/moda.js';
 const M = 60000, con = f => { const r = Date.now; let t = r(); Date.now = () => t; try { f(m => { t += m * M; }, () => t); } finally { Date.now = r; } };
 const nuevo = (c = {}) => { const p = new Partida(0); p.entra('a', { nom: 'A' }, { fichas: 1000, rg: 0, rev: 1, fa: 1e6, cl: { elote: Date.now() + 9e9, tacos: Date.now() + 9e9, hotel: Date.now() + 9e9 }, ...c }); return [p, p.J.a]; };
 test('todos empiezan con el carrito de elotes ganando', () => con(pasa => { const [p, j] = nuevo(); assert.deepEqual(j.neg, { elote: 1 }); pasa(10); p.accion('a', { a: 'cobra' }); assert.equal(j.pesos, 30); assert.match(p.accion('a', { a: 'cobra' }), /nada/); }));

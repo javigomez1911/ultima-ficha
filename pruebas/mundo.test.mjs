@@ -1,5 +1,5 @@
 // Cuenta que regresa, dar fichas, quiebra con amigos, mesas altas y clientes. node --test pruebas/mundo.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, MESAS, limite } from '../src/sim.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida, MESAS, limite } from '../src/sim.js';
 const dos = (a, b) => { const p = new Partida(); p.entra('a', { nom: 'Ana' }, a); p.entra('b', { nom: 'Beto' }, b); return p; };
 test('quien regresa trae sus fichas; sólo la primera vez hay bienvenida', () => { const p = new Partida(); const n = p.entra('a', {}); assert.deepEqual([n.fichas, n.pesos, n.rg], [25000, 10000, 25000]); const q = new Partida(), j = q.entra('b', {}, { fichas: 7325, pesos: 40, exp: { tacos: 3 }, racha: 2, rg: 0, rev: 9 }); assert.deepEqual([j.fichas, j.pesos, j.exp.tacos, j.racha, j.rev], [7325, 40, 3, 2, 10]); });
 test('una cuenta vieja no pisa a la nueva', () => { const p = new Partida(); const j = p.entra('a', {}, { fichas: 500, rg: 0, rev: 4 }); j.fichas = 80; const v = j.rev; p.sale('a'); p.entra('a', {}, { fichas: 500, rev: v - 1 }); assert.equal(p.J.a.fichas, 80); p.sale('a'); p.entra('a', {}, { fichas: 900, rev: v + 50 }); assert.equal(p.J.a.fichas, 900); });

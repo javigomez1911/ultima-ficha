@@ -1,5 +1,5 @@
 // node --test pruebas/sidebets.test.mjs
-import test, { describe } from 'node:test';
+import './sin.mjs'; import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluatePerfectPairs, evaluate21Plus3, SIDE_BET_PAYOUTS } from '../src/sidebets.js';
 

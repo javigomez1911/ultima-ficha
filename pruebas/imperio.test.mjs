@@ -1,5 +1,5 @@
 // Sucursales, oficio, metas, Bolsa que crece y fichas que siempre cuadran.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { NEG, NIVEL, SUC, POR, gana, costo, compraN, porMin, PARTE, sucs, enCaja, limpiaN } from '../src/negocios.js'; import * as D from '../src/dinero.js'; import { Partida, TOPE, TRAB } from '../src/sim.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { NEG, NIVEL, SUC, POR, gana, costo, compraN, porMin, PARTE, sucs, enCaja, limpiaN } from '../src/negocios.js'; import * as D from '../src/dinero.js'; import { Partida, TOPE, TRAB } from '../src/sim.js';
 import { sueldo } from '../src/nomina.js';
 const nuevo = (c = {}) => { const p = new Partida(0); p.entra('a', { nom: 'A' }, { fichas: 1000, rg: 0, rev: 1, fa: 1e6, cl: { elote: Date.now() + 9e9, tacos: Date.now() + 9e9, hotel: Date.now() + 9e9 }, ...c }); return [p, p.J.a]; }, lleno = n => Object.fromEntries(Object.keys(NEG).map(k => [k, n]));
 test('los números de referencia de la economía larga', () => { assert.equal(gana('hotel', 1), 2050); assert.equal(gana('hotel', 10), 6662.5); assert.equal(costo("hotel", 1), 4400000); });

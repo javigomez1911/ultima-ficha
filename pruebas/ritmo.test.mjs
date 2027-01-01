@@ -1,5 +1,5 @@
 // El ritmo del juego: cuánto tarda en crecer alguien que juega un rato diario sin apostar. Si alguien mueve un precio, esto avisa.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { NEG, NIVEL, POCO, GIRO, gana, costo, porMin } from '../src/negocios.js'; import { oficio, REGALO, premio } from '../src/dinero.js'; import { REG } from '../src/sim.js'; import { AUTOS, ORDEN } from '../src/garaje.js'; import { rango, PIDE, PUNTOS } from '../src/fama.js'; import { nomina, parteDe, apunta } from '../src/nomina.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { NEG, NIVEL, POCO, GIRO, gana, costo, porMin } from '../src/negocios.js'; import { oficio, REGALO, premio } from '../src/dinero.js'; import { REG } from '../src/sim.js'; import { AUTOS, ORDEN } from '../src/garaje.js'; import { rango, PIDE, PUNTOS } from '../src/fama.js'; import { nomina, parteDe, apunta } from '../src/nomina.js';
 const TR = ['tacos', 'autos', 'cajas', 'taxi', 'luz', 'nieve', 'pits', 'pesca', 'pizza', 'gas', 'obra'], POR_H = 25;
 /** h: horas al día, 25 turnos por hora casi perfectos, primero en lo suyo para tener clientela; cumple los encargos y compra lo que antes se paga */
 export function vive(h = .75, tope = 2500) {

@@ -1,5 +1,5 @@
 // La paga: pareja entre trabajos, sin turnos de mil pesos ni de miseria y mejor para quien cambia de negocio.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { nomina, rota, apunta, limpiaU, sueldo, DURA, ROTA, ULTIMOS } from '../src/nomina.js'; import { Partida } from '../src/sim.js'; import { conviene, renglones } from '../src/cobrar.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { nomina, rota, apunta, limpiaU, sueldo, DURA, ROTA, ULTIMOS } from '../src/nomina.js'; import { Partida } from '../src/sim.js'; import { conviene, renglones } from '../src/cobrar.js';
 const TR = Object.keys(DURA), total = z => z.s + z.ex + z.racha + z.ofi + z.bien + z.des + z.rot + z.comp, fijo = (tr, o = {}) => ({ ha: 50, racha: 0, exp: {}, ul: [], ...o });
 test('quien empieza gana entre 280 y 460', () => { for (const tr of TR) { const v = total(nomina(fijo(tr), tr, .8, 40)); assert.ok(v >= 280 && v <= 460, `${tr} ${v}`); } });
 test('ni un maestro que descansó y comió bien pasa de ochocientos', () => { for (const tr of TR) { const v = total(nomina(fijo(tr, { ha: 95, racha: 9, exp: { [tr]: 999 }, de: 10 }), tr, 1, 999)); assert.ok(v <= 800, `${tr} ${v}`); } });

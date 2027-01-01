@@ -60,9 +60,11 @@ export const PISTA = (() => {
   let meta = 0; p.forEach((q, i) => { if (q[0] < 105 && Math.abs(q[1] + 14) < Math.abs(p[meta][1] + 14)) meta = i; }); return { p, L: +T.toFixed(1), paso: T / N, an: 5, meta };
 })();
 /** El campo que rodea la pista: por dentro de su barda se puede andar */
+/** Banco Mirador. caja: donde se para quien va a la ventanilla; cred: frente al escritorio de crédito */
+export const BANCO = { x0: 62.8, x1: 77, z0: 8.62, z1: 23.2, y: .43, caja: [66.9, 16.1], cred: [72.9, 16.6], puerta: [69.9, 11.5] };
 export const COSTA = { x0: 62, x1: 222, z0: -66, z1: 58, agencia: { p: [77, -11.4], gira: [77, -18.6], lados: [[69.8, -20.4, .55], [84.2, -20.4, -.55]] }, curva: { p: [85, 7.3] }, tablero: [96.4, -22] };
 /** La Recta: arrancones, detrás de la barda norte del circuito. x: de dónde a dónde hay asfalto; sal y meta: las dos líneas; car: el centro de cada carril; cas: la caseta donde uno se apunta; cam: el camino que llega desde el circuito */
 export const RECTA = { x: [62, 900], z: [-84, -74], sal: 90, meta: 810, arcos: [270, 450, 630], anun: [[200, 0], [325, 1], [390, 2], [505, 0], [575, 1], [700, 2]], car: [-76.6, -81.4], cas: [83.4, -70.6], patio: [64, -74.2, 88, -66], cam: [[72.5, -66.2, 79.5, -31], [72.5, -38, 99.4, -31]], arbol: 93.5, lug: [[66.4, -69.6, 0], [69.2, -69.6, 0]] };
-if (typeof process !== 'undefined' && process.argv?.[2] === 'json') console.log(JSON.stringify({ PISTA, COSTA, RECTA, BARRIO, MESA, SALON, FORO, CASINO, CASAS, PUERTAS, PUEBLO, ALTOM, LOCAL, TALLER }));
+if (typeof process !== 'undefined' && process.argv?.[2] === 'json') console.log(JSON.stringify({ PISTA, COSTA, RECTA, BARRIO, BANCO, MESA, SALON, FORO, CASINO, CASAS, PUERTAS, PUEBLO, ALTOM, LOCAL, TALLER }));
 /** Donde puede salir una moneda de plata. Se calcula con herramientas/monedas.mjs */
 export const MONEDA = [[0.5,-8],[-1.5,87],[-58.5,7.5],[58.5,7.5],[6,39.5],[32.5,-10.5],[-27,8],[-16,60.5],[16,65],[-3.5,16.5],[18.5,8],[-42.5,-8],[39,8],[-18,-8],[50,-8],[-1,69.5],[-43,8],[-58,-8],[-6,49],[16,-7],[-5,30.5],[6,55.5],[-13.5,7],[6,24.5],[-30,-5.5],[6,9],[28.5,4.5],[58.5,-2.5],[49,8],[-3,58.5],[-8.5,-10.5],[-35.5,2],[-4,40],[1.5,78.5],[6.5,64.5],[41.5,-10.5],[24,-10],[-8.5,65],[8.5,-10.5],[5.5,47.5],[-6,9],[4.5,16.5],[14.5,57.5],[-12,54]];

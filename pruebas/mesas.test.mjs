@@ -1,5 +1,5 @@
 // Que nada quede chueco ni encimado. node --test pruebas/mesas.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'fs'; import { MESA, orilla } from '../src/planos.js'; import { CAS, UTH, PANEL, COM, punto, casTh, centro, casilla } from '../src/panos.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'fs'; import { MESA, orilla } from '../src/planos.js'; import { CAS, UTH, PANEL, COM, punto, casTh, centro, casilla } from '../src/panos.js';
 const src = fs.readFileSync(new URL('../src/mesas.js', import.meta.url), 'utf8'), lin = src.split('\n').filter(l => /^export const (ZONAS|CARTAS)/.test(l)).join('\n').replaceAll('export const', 'var'), { ZONAS, CARTAS, MONTON } = Function('UTH', lin + ';return { ZONAS, CARTAS, MONTON }')(UTH);
 const RAD = { b: { a: .05, pp: .033, t3: .033 }, h: { a: UTH.a[2], b: UTH.b[2], t: UTH.t[2], j: UTH.j[2] } }, [, W, H] = src.match(/CW = ([.\d]+), CHI = ([.\d]+)/).map(Number), FI = .0235, n1 = src.match(/^  base\(i\).*$/m)[0];
 const base_ = Function('orilla', `return { ${n1.trim()} }`)(orilla).base, base = (k, i) => { const [x, z, g] = base_.call({ m: MESA[k] }, i); return [x, z - MESA[k].z0, g]; };

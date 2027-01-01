@@ -1,11 +1,12 @@
 // La pantalla de los objetivos del día: tres cofres de verdad y una tarjeta con foto por objetivo. También la escena de abrir un cofre.
-import { con } from './marca.js'; import { media } from './numeros.js'; import { COFRE, NOBJ, abierto, encargos, hayCofre, hechos, porCobrar, premio } from './dinero.js'; import { el, n, pon, junta, barra, ancho } from './negociosz.js';
+import { con } from './marca.js'; import { media } from './numeros.js'; import { COFRE, NOBJ, abierto, encargos, hayCofre, hechos, porCobrar, premio } from './dinero.js'; import { el, n, pon, junta, barra, ancho, ico } from './negociosz.js'; import { ahora } from './guardia.js'; import { dice, dibE } from './evento.js'; import { limite } from './banco.js';
 const NOM = ['Cofre de madera', 'Cofre de plata', 'Cofre de oro'], CUA = 10;
 /** La foto de cada objetivo: el local donde se trabaja, la mesa donde se juega o la cosa que hay que hacer */
 export const fotoO = q => q.k === 'turno' && q.q ? `locales/${q.q}.webp` : q.k === 'corre' ? 'locales/recta.webp' : q.k === 'come' ? 'menu/orden.webp' : `objetivos/${q.k === 'mano' ? q.q || 'mano' : q.k}.webp`;
 const cofreO = (i, a) => con(`cofres/${i}${a ? 'a' : 'c'}.webp`);
 /** falta(): segundos reales para que amanezca en el pueblo */
-export function objetivos(c, yo, ac, { falta } = {}) {
+export function objetivos(c, yo, ac, { falta, banco } = {}) {
+  /* arriba de todo: el evento que hay o el que sigue, y el banco */ const ti = el('div', 'tira'), ev = el('div', 'tev'), ei = el('i'), et = el('b'), es = el('small'), bk = el('button', 'tbk'), bt = el('b'), bs = el('small'); let ek = ''; ev.append(ei, junta(el('span'), et, es)); bk.append(ico('banco'), junta(el('span'), bt, bs)); bk.onclick = () => banco?.(); ti.append(ev, bk);
   const cam = el('section', 'cam'), inf = el('div', 'cif'), cu = el('p', 'ccu'), c1 = el('b'), fa = el('small'), ck = el('button', 'oro'), fi = el('div', 'cfs'); cu.append(c1, ` de ${NOBJ}`); inf.append(junta(el('div', 'cih'), el('h3', '', 'Objetivos de hoy'), cu, fa), ck); cam.append(inf, fi); ck.onclick = () => ac({ a: 'todo' });
   const CO = COFRE.map(([m], i) => {
     const b = el('button', 'cfr'), im = el('img'), v = el('b'), z = el('small'), p = el('span', 'cps'), de = COFRE[i - 1]?.[0] || 0, P = Array.from({ length: m - de }, (_, k) => { const x = el('i'); p.append(x); return [x, de + k]; });
@@ -15,8 +16,9 @@ export function objetivos(c, yo, ac, { falta } = {}) {
     const d = el('article', 'obj'), f = el('img', 'ofo'), pr = el('span', 'ope'), t = el('b', 'oti'), [q, u] = barra(), s = el('small'), x = el('button', 'oro'), m = el('b'); x.append(el('span', '', 'Cobrar'), ' ', m);
     f.alt = ''; f.decoding = 'async'; d.append(f, pr, t, junta(el('div', 'opi'), q, s), x); x.onclick = () => ac({ a: 'encargo', i, d: yo()?.dx.d }); li.append(d); return { d, f, pr, t, q, u, s, x, m, o: '', e: -1 };
   });
-  c.append(cam, li); let dia = null;
+  c.append(ti, cam, li); let dia = null;
   return j => {
+    { const q = dice(ahora()); if (ek !== q.k) { ek = q.k; ei.innerHTML = dibE(q.k); } ev.classList.toggle('si', q.si); pon(et, q.t); pon(es, q.s); pon(bt, 'Banco Mirador'); pon(bs, j.pr ? j.pr.v > 0 ? `Atraso de $${media(j.pr.v)}` : `Debes $${media(Math.ceil(j.pr.d))}` : `Te presta hasta $${media(limite(j))}`); bk.classList.toggle('mal', j.pr?.v > 0); }
     const x = j.dx, Q = encargos(x.d), he = hechos(j), por = porCobrar(j), nuevo = dia !== x.d, seg = falta?.();
     pon(c1, String(he)); pon(fa, he === NOBJ ? 'Hiciste los nueve' : seg > 0 ? `Nuevos en ${seg < 90 ? '1 minuto' : `${Math.round(seg / 60)} minutos`}` : 'Cambian al amanecer'); ck.hidden = por.n + por.c < 2; pon(ck, `Cobrar todo $${media(por.v)}`);
     CO.forEach((o, i) => {

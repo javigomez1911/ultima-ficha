@@ -1,5 +1,5 @@
 // La Percha: que cobre lo justo, una sola vez, y que nadie se ponga lo que no compró.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { MODA, SECC, LISTA, RVACIA, limpiaR, tiene, compradas, suma, huella } from '../src/moda.js'; import { Partida } from '../src/sim.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { MODA, SECC, LISTA, RVACIA, limpiaR, tiene, compradas, suma, huella } from '../src/moda.js'; import { Partida } from '../src/sim.js';
 const nuevo = (c = {}) => { const p = new Partida(0); p.entra('a', { nom: 'A' }, { fichas: 1000, rg: 0, rev: 1, fa: 1e6, ...c }); const j = p.J.a; j.lugar = 'pueblo'; j.trab = null; return [p, j]; }, ro = (p, o, x, c) => p.accion('a', { a: 'ropa', o, x, c });
 const barato = LISTA.filter(i => MODA[i].v <= 1000), de = s => LISTA.filter(i => MODA[i].s === s);
 

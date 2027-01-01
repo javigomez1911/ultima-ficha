@@ -1,5 +1,5 @@
 // Orden, retirada y varias manos en blackjack. node --test pruebas/manos.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida } from '../src/sim.js'; import { MESA } from '../src/planos.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { Partida } from '../src/sim.js'; import { MESA } from '../src/planos.js';
 const C = { s: 0, h: 13, c: 26, d: 39 }, V = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], cod = t => C[t.at(-1)] + V.indexOf(t.slice(0, -1));
 /** sientos: { nombre: lugar }; las cartas van en el orden en que salen */
 function mesa(cartas, sientos = { a: 3 }) { const p = new Partida(); let t = 0; for (const id in sientos) { p.entra(id, {}, { fichas: 1000, rg: 0, rev: 1 }); p.accion(id, { a: 'lugar', l: 'casino' }); p.accion(id, { a: 'sienta', m: 'b', i: sientos[id] }); } p.zap.b = [...Array(90).fill(0), ...cartas.split(' ').map(cod).reverse()]; const pasa = ms => { for (let i = 0; i < ms; i += 50) p.tic(t += 50); };

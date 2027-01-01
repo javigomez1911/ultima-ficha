@@ -105,6 +105,10 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 99 | [Gasolina, pizza y obra](99-gasolina-pizza-obra.md) | Tres trabajos nuevos, entretenidos y fáciles de entender. |
 | 100 | [El baúl, la llave y los robos](100-baul-llave-y-robos.md) | Dinero guardado en casa, y quien no cierra con llave se arriesga. |
 | 101 | [Casas que corren bien en celular](101-casas-ligeras.md) | Adentro de una casa ya no se dibuja lo que nadie ve: el pueblo lejano, el pueblo en el espejo y el baúl pieza por pieza. |
+| 102 | [La etiqueta de lo que llevas apostado](102-etiqueta-de-apuesta.md) | La mancha negra junto a la cantidad ahora es una píldora verde con filo de latón. |
+| 103 | [Banco Mirador](103-banco-mirador.md) | Un banco en el pueblo que presta dinero, cobra al amanecer y sube tu límite si cumples. |
+| 104 | [Eventos de quince minutos](104-eventos-de-quince-minutos.md) | Cada 45 minutos, turnos o casino al doble (a veces x3 o x5), con marquesina y cuenta regresiva. |
+| 105 | [Placas que se quedaban en memoria](105-placas-y-memoria.md) | Un dibujo por placa; los turnos del autolavado ya no llenan la memoria. |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

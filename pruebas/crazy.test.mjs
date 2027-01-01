@@ -1,5 +1,5 @@
 // Crazy Time: casillas, sorteos, shows y máquina de estados. node --test pruebas/crazy.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import * as Z from '../src/crazymath.js'; import { Partida, TZ } from '../src/sim.js';
+import './sin.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import * as Z from '../src/crazymath.js'; import { Partida, TZ } from '../src/sim.js';
 test('54 casillas exactas y nunca dos iguales juntas', () => { const n = {}; Z.WHEEL_SEGMENTS.forEach((s, i, l) => { n[s] = (n[s] || 0) + 1; assert.notEqual(s, l[(i + 1) % 54]); }); assert.deepEqual(n, Z.CONTEO); assert.equal(Z.WHEEL_SEGMENTS.length, 54); });
 test('Top Slot: 65 % alineado y sólo multiplica si coincide', () => { let ok = 0, N = 40000; for (let i = 0; i < N; i++) { const g = Z.giro(); ok += g.top.ok; assert.equal(g.mul, g.top.ok && g.top.o === g.r ? g.top.x : 1); assert.equal(g.r, Z.WHEEL_SEGMENTS[g.seg]); } assert.ok(Math.abs(ok / N - .65) < .012, ok / N); assert.equal(Z.paga(10, 5 * 3), 160); });
 test('retorno de cada apuesta igual al publicado del juego real', () => {
