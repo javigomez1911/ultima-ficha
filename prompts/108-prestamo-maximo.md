@@ -15,3 +15,5 @@ Sin tope de préstamo, mesas altas sin máximo y ganancias multiplicadas durante
 
 ## Dónde quedó
 `MUCHO` en `src/banco.js`, `base/v21-prestamo-un-millon.sql`. Pruebas: `pruebas/banco.test.mjs` y `pruebas/prestamo.mjs`.
+
+Después el tope bajó a $100,000: ver el 109.
