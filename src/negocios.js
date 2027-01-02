@@ -3,7 +3,7 @@
 export const NEG = {
   elote: { nom: 'Carrito de elotes', costo: 1200, gana: 3 }, dogos: { nom: 'Dogos del Puerto', costo: 4000, gana: 5 }, nieve: { nom: 'Nevería Copo', costo: 9000, gana: 8 }, tacos: { nom: 'Taquería El Compadre', costo: 26000, gana: 17 },
   autos: { nom: 'Autolavado La Espuma', costo: 65000, gana: 36 }, pizza: { nom: 'Pizzería La Leña', costo: 105000, gana: 53 }, cajas: { nom: 'Paquetería Rápido', costo: 160000, gana: 72 }, gas: { nom: 'Gasolinera La Bomba', costo: 250000, gana: 102 }, taxi: { nom: 'Sitio Mirador', costo: 380000, gana: 140 },
-  luz: { nom: 'Eléctrica Don Volta', costo: 880000, gana: 270 }, posada: { nom: 'Hotel Los Pinos', costo: 1350000, gana: 390 }, pits: { nom: 'Taller Los Pits', costo: 2000000, gana: 545 }, pesca: { nom: 'El Anzuelo', costo: 4600000, gana: 1010 }, obra: { nom: 'Constructora La Viga', costo: 7000000, gana: 1400 }, hotel: { nom: 'Hotel Bahía', costo: 11000000, gana: 2050 } };
+  luz: { nom: 'Eléctrica Don Volta', costo: 1150000, gana: 270 }, posada: { nom: 'Hotel Los Pinos', costo: 1750000, gana: 390 }, pits: { nom: 'Taller Los Pits', costo: 2600000, gana: 545 }, pesca: { nom: 'El Anzuelo', costo: 6000000, gana: 1010 }, obra: { nom: 'Constructora La Viga', costo: 9000000, gana: 1400 }, hotel: { nom: 'Hotel Bahía', costo: 14500000, gana: 2050 } };
 /** Nivel más alto, niveles por sucursal, cuánto multiplica cada sucursal nueva y minutos que dura el lleno después de un buen turno */
 export const NIVEL = 50, SUC = 10, POR = 2, LLENO = 30;
 /** Lo más que guarda la caja. Igual que en base/v6-imperio.sql */
@@ -20,10 +20,16 @@ export const atiende = (j, tr, t) => { const cl = { ...j.cl }; let n = 0; for (c
 export const sucs = n => n > 0 ? Math.min(NIVEL / SUC, 1 + Math.floor((n - 1) / SUC)) : 0;
 const cent = x => Math.round(x * 100) / 100;
 export const gana = (k, n) => n > 0 ? cent(NEG[k].gana * (1 + .25 * (n - 1)) * POR ** (sucs(n) - 1)) : 0;
+/** Cuánto encarece cada sucursal sus propias mejoras, y cuántas veces cuesta el nivel que la abre: es un local nuevo, no una mejora */
+export const CARO = [1, 1.25, 1.5, 1.75, 2], ABRIR = 3;
+/** ¿Del nivel n se pasa a una sucursal nueva? */
+export const abreS = n => n > 0 && n < NIVEL && n % SUC === 0;
+/** Rango que pide la sucursal que sigue: 3, 5, 7 y 9. La reputación se gana jugando, así que una buena noche en el casino ayuda pero no se la salta */
+export const pideS = n => abreS(n) ? 2 * (n / SUC) + 1 : 0;
 /** Lo que cuesta pasar del nivel n al siguiente. Nulo si ya no hay más */
-export const costo = (k, n) => n >= NIVEL ? null : n ? Math.round(NEG[k].costo * .4 * 1.15 ** (n - 1) / 50) * 50 : NEG[k].costo;
-/** Cuántos niveles se compran de un jalón (hasta c) con ese dinero, y lo que cuestan */
-export function compraN(k, n, c, din = Infinity) { let q = 0, v = 0; while (q < c) { const x = costo(k, n + q); if (x === null || v + x > din) break; v += x; q++; } return { q, v }; }
+export const costo = (k, n) => n >= NIVEL ? null : n ? Math.round(NEG[k].costo * .4 * 1.15 ** (n - 1) * CARO[Math.floor(n / SUC)] * (abreS(n) ? ABRIR : 1) / 50) * 50 : NEG[k].costo;
+/** Cuántos niveles se compran de un jalón (hasta c) con ese dinero y ese rango, y lo que cuestan */
+export function compraN(k, n, c, din = Infinity, r = Infinity) { let q = 0, v = 0; while (q < c) { const x = costo(k, n + q); if (x === null || v + x > din || pideS(n + q) > r) break; v += x; q++; } return { q, v }; }
 /** Minutos de lo que ganan todos tus negocios que te llevas por un turno perfecto en uno tuyo */
 export const PARTE = 3;
 /** Pesos por minuto de todo lo que tiene una persona */

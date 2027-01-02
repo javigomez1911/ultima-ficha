@@ -126,6 +126,7 @@ Un prompt por cada cambio pedido. Se construyen en este orden y cada uno trae su
 | 120 | [Cerrarle la entrada a alguien](120-cerrar-entrada.md) | Una persona sin cuenta queda fuera, aunque se cambie el nombre. |
 | 121 | [Al pueblo sólo con cuenta](121-entrada-con-cuenta.md) | Entrar con los demás pide cuenta, y la cuenta nueva pide clave de invitación. |
 | 122 | [Cuentas desde cero y regalos con límite](122-regalos-con-limite.md) | La cuenta nueva no trae nada de fuera; dar y recibir tienen tope por día y quedan anotados. |
+| 123 | [Sucursales con rango](123-sucursales-con-rango.md) | El X2 ayuda, pero no se salta el pueblo: cada sucursal cuesta más y pide reputación. |
 
 ## Reglas que valen para todos
 1. Todo resultado sale de `crypto.getRandomValues`. Nadie tiene más suerte por trabajar, por pagar ni por ir perdiendo.

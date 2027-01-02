@@ -12,7 +12,7 @@ export function vive(h = .75, tope = 2500) {
     for (const x of [1e6, 1e8, 1e9]) if (junto >= x) r.din[x] ??= d; if (Object.keys(NEG).every(k => neg[k] === NIVEL)) { r.fin = d; break; }
   } r.tienes = Object.keys(neg).length; return r;
 }
-test('cuarenta y cinco minutos al día', () => { const r = vive(); console.log('# ritmo', JSON.stringify(r)); assert.ok(r.hora[2] <= 1, 'el segundo negocio cae en la primera hora'); assert.ok(r.neg[6] >= 3 && r.neg[6] <= 7, 'el sexto, en los primeros siete días'); assert.ok(r.neg[15] >= 13 && r.neg[15] <= 24, 'los quince, de dos a tres semanas'); assert.ok(r.fin >= 60 && r.fin <= 140, 'todo al máximo, en unos cuatro meses'); });
+test('cuarenta y cinco minutos al día', () => { const r = vive(); console.log('# ritmo', JSON.stringify(r)); assert.ok(r.hora[2] <= 1, 'el segundo negocio cae en la primera hora'); assert.ok(r.neg[6] >= 3 && r.neg[6] <= 7, 'el sexto, en los primeros siete días'); assert.ok(r.neg[15] >= 13 && r.neg[15] <= 24, 'los quince, de dos a tres semanas'); assert.ok(r.fin >= 200 && r.fin <= 330, 'todo al máximo, en unos nueve meses'); });
 test('sentarse a esperar no es el camino', () => { const a = vive(), b = vive(0, 150); assert.ok(b.tienes === 1, 'sin reputación no se abre nada'); assert.ok((b.din[1e8] || 1e9) > a.din[1e8] * 3); });
-test('jugar el triple no lo termina en días', () => { const r = vive(2.25); console.log('# triple', JSON.stringify(r)); assert.ok(r.neg[11] >= 9); assert.ok(r.fin >= 50); });
+test('jugar el triple no lo termina en días', () => { const r = vive(2.25); console.log('# triple', JSON.stringify(r)); assert.ok(r.neg[11] >= 9); assert.ok(r.fin >= 180); });
 test('el primer carro sale de unos días de trabajo y el más caro es para el final', () => { assert.ok(AUTOS.vocho.v >= 40000 && AUTOS.vocho.v <= 80000); const m = Object.fromEntries(Object.keys(NEG).map(k => [k, NIVEL])); assert.ok(AUTOS[ORDEN.at(-1)].v > porMin({ neg: m }) * 1440); });
